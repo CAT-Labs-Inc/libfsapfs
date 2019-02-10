@@ -1,7 +1,7 @@
 /*
  * Extended attribute functions
  *
- * Copyright (C) 2018, Joachim Metz <joachim.metz@gmail.com>
+ * Copyright (C) 2018-2019, Joachim Metz <joachim.metz@gmail.com>
  *
  * Refer to AUTHORS for acknowledgements.
  *
@@ -121,7 +121,7 @@ int libfsapfs_extended_attribute_initialize(
 		 error,
 		 LIBCERROR_ERROR_DOMAIN_RUNTIME,
 		 LIBCERROR_RUNTIME_ERROR_INITIALIZE_FAILED,
-		 "%s: unable to intialize read/write lock.",
+		 "%s: unable to initialize read/write lock.",
 		 function );
 
 		goto on_error;
@@ -689,7 +689,7 @@ int libfsapfs_extended_attribute_get_data_stream(
      libcerror_error_t **error )
 {
 	libfsapfs_internal_extended_attribute_t *internal_extended_attribute = NULL;
-	static char *function                                                = "libfsapfs_extended_attribute_get_identifier";
+	static char *function                                                = "libfsapfs_extended_attribute_get_data_stream";
 
 	if( extended_attribute == NULL )
 	{

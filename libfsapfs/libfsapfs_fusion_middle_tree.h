@@ -1,7 +1,7 @@
 /*
- * The container space manager functions
+ * The Fusion middle tree functions
  *
- * Copyright (C) 2018, Joachim Metz <joachim.metz@gmail.com>
+ * Copyright (C) 2018-2019, Joachim Metz <joachim.metz@gmail.com>
  *
  * Refer to AUTHORS for acknowledgements.
  *
@@ -19,8 +19,8 @@
  * along with this software.  If not, see <http://www.gnu.org/licenses/>.
  */
 
-#if !defined( _LIBFSAPFS_CONTAINER_SPACE_MANAGER_H )
-#define _LIBFSAPFS_CONTAINER_SPACE_MANAGER_H
+#if !defined( _LIBFSAPFS_FUSION_MIDDLE_TREE_H )
+#define _LIBFSAPFS_FUSION_MIDDLE_TREE_H
 
 #include <common.h>
 #include <types.h>
@@ -32,31 +32,31 @@
 extern "C" {
 #endif
 
-typedef struct libfsapfs_container_space_manager libfsapfs_container_space_manager_t;
+typedef struct libfsapfs_fusion_middle_tree libfsapfs_fusion_middle_tree_t;
 
-struct libfsapfs_container_space_manager
+struct libfsapfs_fusion_middle_tree
 {
 	/* Dummy
 	 */
 	int dummy;
 };
 
-int libfsapfs_container_space_manager_initialize(
-     libfsapfs_container_space_manager_t **container_space_manager,
+int libfsapfs_fusion_middle_tree_initialize(
+     libfsapfs_fusion_middle_tree_t **fusion_middle_tree,
      libcerror_error_t **error );
 
-int libfsapfs_container_space_manager_free(
-     libfsapfs_container_space_manager_t **container_space_manager,
+int libfsapfs_fusion_middle_tree_free(
+     libfsapfs_fusion_middle_tree_t **fusion_middle_tree,
      libcerror_error_t **error );
 
-int libfsapfs_container_space_manager_read_file_io_handle(
-     libfsapfs_container_space_manager_t *container_space_manager,
+int libfsapfs_fusion_middle_tree_read_file_io_handle(
+     libfsapfs_fusion_middle_tree_t *fusion_middle_tree,
      libbfio_handle_t *file_io_handle,
      off64_t file_offset,
      libcerror_error_t **error );
 
-int libfsapfs_container_space_manager_read_data(
-     libfsapfs_container_space_manager_t *container_space_manager,
+int libfsapfs_fusion_middle_tree_read_data(
+     libfsapfs_fusion_middle_tree_t *fusion_middle_tree,
      const uint8_t *data,
      size_t data_size,
      libcerror_error_t **error );
@@ -65,5 +65,5 @@ int libfsapfs_container_space_manager_read_data(
 }
 #endif
 
-#endif /* !defined( _LIBFSAPFS_CONTAINER_SPACE_MANAGER_H ) */
+#endif /* !defined( _LIBFSAPFS_FUSION_MIDDLE_TREE_H ) */
 

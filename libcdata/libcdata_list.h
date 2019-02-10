@@ -1,7 +1,7 @@
 /*
  * List functions
  *
- * Copyright (C) 2006-2018, Joachim Metz <joachim.metz@gmail.com>
+ * Copyright (C) 2006-2019, Joachim Metz <joachim.metz@gmail.com>
  *
  * Refer to AUTHORS for acknowledgements.
  *
@@ -70,13 +70,6 @@ int libcdata_list_free(
             libcerror_error_t **error ),
      libcerror_error_t **error );
 
-int libcdata_internal_list_empty(
-     libcdata_internal_list_t *internal_list,
-     int (*value_free_function)(
-            intptr_t **value,
-            libcerror_error_t **error ),
-     libcerror_error_t **error );
-
 LIBCDATA_EXTERN \
 int libcdata_list_empty(
      libcdata_list_t *list,
@@ -115,11 +108,6 @@ int libcdata_internal_list_set_first_element(
      libcdata_list_element_t *element,
      libcerror_error_t **error );
 
-int libcdata_list_set_first_element(
-     libcdata_list_t *list,
-     libcdata_list_element_t *element,
-     libcerror_error_t **error );
-
 LIBCDATA_EXTERN \
 int libcdata_list_get_last_element(
      libcdata_list_t *list,
@@ -128,11 +116,6 @@ int libcdata_list_get_last_element(
 
 int libcdata_internal_list_set_last_element(
      libcdata_internal_list_t *internal_list,
-     libcdata_list_element_t *element,
-     libcerror_error_t **error );
-
-int libcdata_list_set_last_element(
-     libcdata_list_t *list,
      libcdata_list_element_t *element,
      libcerror_error_t **error );
 
@@ -162,11 +145,6 @@ int libcdata_list_prepend_value(
      intptr_t *value,
      libcerror_error_t **error );
 
-int libcdata_internal_list_append_element(
-     libcdata_internal_list_t *internal_list,
-     libcdata_list_element_t *element,
-     libcerror_error_t **error );
-
 LIBCDATA_EXTERN \
 int libcdata_list_append_element(
      libcdata_list_t *list,
@@ -179,20 +157,28 @@ int libcdata_list_append_value(
      intptr_t *value,
      libcerror_error_t **error );
 
-int libcdata_internal_list_insert_element(
+int libcdata_internal_list_insert_element_find_element(
      libcdata_internal_list_t *internal_list,
-     libcdata_list_element_t *element,
+     intptr_t *value_to_insert,
      int (*value_compare_function)(
-            intptr_t *first,
-            intptr_t *second,
+            intptr_t *first_value,
+            intptr_t *second_value,
             libcerror_error_t **error ),
      uint8_t insert_flags,
+     int *element_index,
+     libcdata_list_element_t **element,
+     libcerror_error_t **error );
+
+int libcdata_internal_list_insert_element_before_element(
+     libcdata_internal_list_t *internal_list,
+     libcdata_list_element_t *list_element,
+     libcdata_list_element_t *element_to_insert,
      libcerror_error_t **error );
 
 LIBCDATA_EXTERN \
 int libcdata_list_insert_element(
      libcdata_list_t *list,
-     libcdata_list_element_t *element,
+     libcdata_list_element_t *element_to_insert,
      int (*value_compare_function)(
             intptr_t *first,
             intptr_t *second,
@@ -214,7 +200,7 @@ int libcdata_list_insert_value(
 LIBCDATA_EXTERN \
 int libcdata_list_remove_element(
      libcdata_list_t *list,
-     libcdata_list_element_t *element,
+     libcdata_list_element_t *element_to_remove,
      libcerror_error_t **error );
 
 #if defined( __cplusplus )

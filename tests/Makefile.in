@@ -95,13 +95,13 @@ check_PROGRAMS = fsapfs_test_btree_entry$(EXEEXT) \
 	fsapfs_test_checkpoint_map$(EXEEXT) \
 	fsapfs_test_checkpoint_map_entry$(EXEEXT) \
 	fsapfs_test_checksum$(EXEEXT) \
+	fsapfs_test_chunk_information_block$(EXEEXT) \
 	fsapfs_test_compressed_data_handle$(EXEEXT) \
 	fsapfs_test_compression$(EXEEXT) \
 	fsapfs_test_container$(EXEEXT) \
 	fsapfs_test_container_data_handle$(EXEEXT) \
 	fsapfs_test_container_key_bag$(EXEEXT) \
 	fsapfs_test_container_reaper$(EXEEXT) \
-	fsapfs_test_container_space_manager$(EXEEXT) \
 	fsapfs_test_container_superblock$(EXEEXT) \
 	fsapfs_test_data_block$(EXEEXT) \
 	fsapfs_test_directory_record$(EXEEXT) \
@@ -117,6 +117,7 @@ check_PROGRAMS = fsapfs_test_btree_entry$(EXEEXT) \
 	fsapfs_test_object_map$(EXEEXT) \
 	fsapfs_test_object_map_btree$(EXEEXT) \
 	fsapfs_test_object_map_descriptor$(EXEEXT) \
+	fsapfs_test_space_manager$(EXEEXT) \
 	fsapfs_test_support$(EXEEXT) fsapfs_test_volume$(EXEEXT) \
 	fsapfs_test_volume_key_bag$(EXEEXT) \
 	fsapfs_test_volume_superblock$(EXEEXT)
@@ -200,6 +201,13 @@ am_fsapfs_test_checksum_OBJECTS = fsapfs_test_checksum.$(OBJEXT) \
 	fsapfs_test_memory.$(OBJEXT)
 fsapfs_test_checksum_OBJECTS = $(am_fsapfs_test_checksum_OBJECTS)
 fsapfs_test_checksum_DEPENDENCIES = ../libfsapfs/libfsapfs.la
+am_fsapfs_test_chunk_information_block_OBJECTS =  \
+	fsapfs_test_chunk_information_block.$(OBJEXT) \
+	fsapfs_test_functions.$(OBJEXT) fsapfs_test_memory.$(OBJEXT)
+fsapfs_test_chunk_information_block_OBJECTS =  \
+	$(am_fsapfs_test_chunk_information_block_OBJECTS)
+fsapfs_test_chunk_information_block_DEPENDENCIES =  \
+	../libfsapfs/libfsapfs.la
 am_fsapfs_test_compressed_data_handle_OBJECTS =  \
 	fsapfs_test_compressed_data_handle.$(OBJEXT) \
 	fsapfs_test_memory.$(OBJEXT)
@@ -237,13 +245,6 @@ am_fsapfs_test_container_reaper_OBJECTS =  \
 fsapfs_test_container_reaper_OBJECTS =  \
 	$(am_fsapfs_test_container_reaper_OBJECTS)
 fsapfs_test_container_reaper_DEPENDENCIES = ../libfsapfs/libfsapfs.la
-am_fsapfs_test_container_space_manager_OBJECTS =  \
-	fsapfs_test_container_space_manager.$(OBJEXT) \
-	fsapfs_test_functions.$(OBJEXT) fsapfs_test_memory.$(OBJEXT)
-fsapfs_test_container_space_manager_OBJECTS =  \
-	$(am_fsapfs_test_container_space_manager_OBJECTS)
-fsapfs_test_container_space_manager_DEPENDENCIES =  \
-	../libfsapfs/libfsapfs.la
 am_fsapfs_test_container_superblock_OBJECTS =  \
 	fsapfs_test_container_superblock.$(OBJEXT) \
 	fsapfs_test_functions.$(OBJEXT) fsapfs_test_memory.$(OBJEXT)
@@ -342,6 +343,12 @@ fsapfs_test_object_map_descriptor_OBJECTS =  \
 	$(am_fsapfs_test_object_map_descriptor_OBJECTS)
 fsapfs_test_object_map_descriptor_DEPENDENCIES =  \
 	../libfsapfs/libfsapfs.la
+am_fsapfs_test_space_manager_OBJECTS =  \
+	fsapfs_test_functions.$(OBJEXT) fsapfs_test_memory.$(OBJEXT) \
+	fsapfs_test_space_manager.$(OBJEXT)
+fsapfs_test_space_manager_OBJECTS =  \
+	$(am_fsapfs_test_space_manager_OBJECTS)
+fsapfs_test_space_manager_DEPENDENCIES = ../libfsapfs/libfsapfs.la
 am_fsapfs_test_support_OBJECTS = fsapfs_test_functions.$(OBJEXT) \
 	fsapfs_test_getopt.$(OBJEXT) fsapfs_test_memory.$(OBJEXT) \
 	fsapfs_test_support.$(OBJEXT)
@@ -388,13 +395,13 @@ am__depfiles_remade = ./$(DEPDIR)/fsapfs_test_btree_entry.Po \
 	./$(DEPDIR)/fsapfs_test_checkpoint_map.Po \
 	./$(DEPDIR)/fsapfs_test_checkpoint_map_entry.Po \
 	./$(DEPDIR)/fsapfs_test_checksum.Po \
+	./$(DEPDIR)/fsapfs_test_chunk_information_block.Po \
 	./$(DEPDIR)/fsapfs_test_compressed_data_handle.Po \
 	./$(DEPDIR)/fsapfs_test_compression.Po \
 	./$(DEPDIR)/fsapfs_test_container.Po \
 	./$(DEPDIR)/fsapfs_test_container_data_handle.Po \
 	./$(DEPDIR)/fsapfs_test_container_key_bag.Po \
 	./$(DEPDIR)/fsapfs_test_container_reaper.Po \
-	./$(DEPDIR)/fsapfs_test_container_space_manager.Po \
 	./$(DEPDIR)/fsapfs_test_container_superblock.Po \
 	./$(DEPDIR)/fsapfs_test_data_block.Po \
 	./$(DEPDIR)/fsapfs_test_directory_record.Po \
@@ -418,6 +425,7 @@ am__depfiles_remade = ./$(DEPDIR)/fsapfs_test_btree_entry.Po \
 	./$(DEPDIR)/fsapfs_test_object_map_btree.Po \
 	./$(DEPDIR)/fsapfs_test_object_map_descriptor.Po \
 	./$(DEPDIR)/fsapfs_test_rwlock.Po \
+	./$(DEPDIR)/fsapfs_test_space_manager.Po \
 	./$(DEPDIR)/fsapfs_test_support.Po \
 	./$(DEPDIR)/fsapfs_test_volume.Po \
 	./$(DEPDIR)/fsapfs_test_volume_key_bag.Po \
@@ -449,13 +457,13 @@ SOURCES = $(fsapfs_test_btree_entry_SOURCES) \
 	$(fsapfs_test_checkpoint_map_SOURCES) \
 	$(fsapfs_test_checkpoint_map_entry_SOURCES) \
 	$(fsapfs_test_checksum_SOURCES) \
+	$(fsapfs_test_chunk_information_block_SOURCES) \
 	$(fsapfs_test_compressed_data_handle_SOURCES) \
 	$(fsapfs_test_compression_SOURCES) \
 	$(fsapfs_test_container_SOURCES) \
 	$(fsapfs_test_container_data_handle_SOURCES) \
 	$(fsapfs_test_container_key_bag_SOURCES) \
 	$(fsapfs_test_container_reaper_SOURCES) \
-	$(fsapfs_test_container_space_manager_SOURCES) \
 	$(fsapfs_test_container_superblock_SOURCES) \
 	$(fsapfs_test_data_block_SOURCES) \
 	$(fsapfs_test_directory_record_SOURCES) \
@@ -472,6 +480,7 @@ SOURCES = $(fsapfs_test_btree_entry_SOURCES) \
 	$(fsapfs_test_object_map_SOURCES) \
 	$(fsapfs_test_object_map_btree_SOURCES) \
 	$(fsapfs_test_object_map_descriptor_SOURCES) \
+	$(fsapfs_test_space_manager_SOURCES) \
 	$(fsapfs_test_support_SOURCES) $(fsapfs_test_volume_SOURCES) \
 	$(fsapfs_test_volume_key_bag_SOURCES) \
 	$(fsapfs_test_volume_superblock_SOURCES)
@@ -483,13 +492,13 @@ DIST_SOURCES = $(fsapfs_test_btree_entry_SOURCES) \
 	$(fsapfs_test_checkpoint_map_SOURCES) \
 	$(fsapfs_test_checkpoint_map_entry_SOURCES) \
 	$(fsapfs_test_checksum_SOURCES) \
+	$(fsapfs_test_chunk_information_block_SOURCES) \
 	$(fsapfs_test_compressed_data_handle_SOURCES) \
 	$(fsapfs_test_compression_SOURCES) \
 	$(fsapfs_test_container_SOURCES) \
 	$(fsapfs_test_container_data_handle_SOURCES) \
 	$(fsapfs_test_container_key_bag_SOURCES) \
 	$(fsapfs_test_container_reaper_SOURCES) \
-	$(fsapfs_test_container_space_manager_SOURCES) \
 	$(fsapfs_test_container_superblock_SOURCES) \
 	$(fsapfs_test_data_block_SOURCES) \
 	$(fsapfs_test_directory_record_SOURCES) \
@@ -506,6 +515,7 @@ DIST_SOURCES = $(fsapfs_test_btree_entry_SOURCES) \
 	$(fsapfs_test_object_map_SOURCES) \
 	$(fsapfs_test_object_map_btree_SOURCES) \
 	$(fsapfs_test_object_map_descriptor_SOURCES) \
+	$(fsapfs_test_space_manager_SOURCES) \
 	$(fsapfs_test_support_SOURCES) $(fsapfs_test_volume_SOURCES) \
 	$(fsapfs_test_volume_key_bag_SOURCES) \
 	$(fsapfs_test_volume_superblock_SOURCES)
@@ -1255,6 +1265,28 @@ fsapfs_test_checksum_LDADD = \
 	../libfsapfs/libfsapfs.la \
 	@LIBCERROR_LIBADD@
 
+fsapfs_test_chunk_information_block_SOURCES = \
+	fsapfs_test_chunk_information_block.c \
+	fsapfs_test_functions.c fsapfs_test_functions.h \
+	fsapfs_test_libbfio.h \
+	fsapfs_test_libcerror.h \
+	fsapfs_test_libfsapfs.h \
+	fsapfs_test_macros.h \
+	fsapfs_test_memory.c fsapfs_test_memory.h \
+	fsapfs_test_unused.h
+
+fsapfs_test_chunk_information_block_LDADD = \
+	@LIBBFIO_LIBADD@ \
+	@LIBCPATH_LIBADD@ \
+	@LIBCFILE_LIBADD@ \
+	@LIBUNA_LIBADD@ \
+	@LIBCSPLIT_LIBADD@ \
+	@LIBCNOTIFY_LIBADD@ \
+	@LIBCLOCALE_LIBADD@ \
+	@LIBCDATA_LIBADD@ \
+	../libfsapfs/libfsapfs.la \
+	@LIBCERROR_LIBADD@
+
 fsapfs_test_compressed_data_handle_SOURCES = \
 	fsapfs_test_compressed_data_handle.c \
 	fsapfs_test_libcerror.h \
@@ -1354,28 +1386,6 @@ fsapfs_test_container_reaper_SOURCES = \
 	fsapfs_test_unused.h
 
 fsapfs_test_container_reaper_LDADD = \
-	@LIBBFIO_LIBADD@ \
-	@LIBCPATH_LIBADD@ \
-	@LIBCFILE_LIBADD@ \
-	@LIBUNA_LIBADD@ \
-	@LIBCSPLIT_LIBADD@ \
-	@LIBCNOTIFY_LIBADD@ \
-	@LIBCLOCALE_LIBADD@ \
-	@LIBCDATA_LIBADD@ \
-	../libfsapfs/libfsapfs.la \
-	@LIBCERROR_LIBADD@
-
-fsapfs_test_container_space_manager_SOURCES = \
-	fsapfs_test_container_space_manager.c \
-	fsapfs_test_functions.c fsapfs_test_functions.h \
-	fsapfs_test_libbfio.h \
-	fsapfs_test_libcerror.h \
-	fsapfs_test_libfsapfs.h \
-	fsapfs_test_macros.h \
-	fsapfs_test_memory.c fsapfs_test_memory.h \
-	fsapfs_test_unused.h
-
-fsapfs_test_container_space_manager_LDADD = \
 	@LIBBFIO_LIBADD@ \
 	@LIBCPATH_LIBADD@ \
 	@LIBCFILE_LIBADD@ \
@@ -1663,6 +1673,28 @@ fsapfs_test_object_map_descriptor_LDADD = \
 	../libfsapfs/libfsapfs.la \
 	@LIBCERROR_LIBADD@
 
+fsapfs_test_space_manager_SOURCES = \
+	fsapfs_test_functions.c fsapfs_test_functions.h \
+	fsapfs_test_libbfio.h \
+	fsapfs_test_libcerror.h \
+	fsapfs_test_libfsapfs.h \
+	fsapfs_test_macros.h \
+	fsapfs_test_memory.c fsapfs_test_memory.h \
+	fsapfs_test_space_manager.c \
+	fsapfs_test_unused.h
+
+fsapfs_test_space_manager_LDADD = \
+	@LIBBFIO_LIBADD@ \
+	@LIBCPATH_LIBADD@ \
+	@LIBCFILE_LIBADD@ \
+	@LIBUNA_LIBADD@ \
+	@LIBCSPLIT_LIBADD@ \
+	@LIBCNOTIFY_LIBADD@ \
+	@LIBCLOCALE_LIBADD@ \
+	@LIBCDATA_LIBADD@ \
+	../libfsapfs/libfsapfs.la \
+	@LIBCERROR_LIBADD@
+
 fsapfs_test_support_SOURCES = \
 	fsapfs_test_functions.c fsapfs_test_functions.h \
 	fsapfs_test_getopt.c fsapfs_test_getopt.h \
@@ -1840,6 +1872,10 @@ fsapfs_test_checksum$(EXEEXT): $(fsapfs_test_checksum_OBJECTS) $(fsapfs_test_che
 	@rm -f fsapfs_test_checksum$(EXEEXT)
 	$(AM_V_CCLD)$(LINK) $(fsapfs_test_checksum_OBJECTS) $(fsapfs_test_checksum_LDADD) $(LIBS)
 
+fsapfs_test_chunk_information_block$(EXEEXT): $(fsapfs_test_chunk_information_block_OBJECTS) $(fsapfs_test_chunk_information_block_DEPENDENCIES) $(EXTRA_fsapfs_test_chunk_information_block_DEPENDENCIES) 
+	@rm -f fsapfs_test_chunk_information_block$(EXEEXT)
+	$(AM_V_CCLD)$(LINK) $(fsapfs_test_chunk_information_block_OBJECTS) $(fsapfs_test_chunk_information_block_LDADD) $(LIBS)
+
 fsapfs_test_compressed_data_handle$(EXEEXT): $(fsapfs_test_compressed_data_handle_OBJECTS) $(fsapfs_test_compressed_data_handle_DEPENDENCIES) $(EXTRA_fsapfs_test_compressed_data_handle_DEPENDENCIES) 
 	@rm -f fsapfs_test_compressed_data_handle$(EXEEXT)
 	$(AM_V_CCLD)$(LINK) $(fsapfs_test_compressed_data_handle_OBJECTS) $(fsapfs_test_compressed_data_handle_LDADD) $(LIBS)
@@ -1863,10 +1899,6 @@ fsapfs_test_container_key_bag$(EXEEXT): $(fsapfs_test_container_key_bag_OBJECTS)
 fsapfs_test_container_reaper$(EXEEXT): $(fsapfs_test_container_reaper_OBJECTS) $(fsapfs_test_container_reaper_DEPENDENCIES) $(EXTRA_fsapfs_test_container_reaper_DEPENDENCIES) 
 	@rm -f fsapfs_test_container_reaper$(EXEEXT)
 	$(AM_V_CCLD)$(LINK) $(fsapfs_test_container_reaper_OBJECTS) $(fsapfs_test_container_reaper_LDADD) $(LIBS)
-
-fsapfs_test_container_space_manager$(EXEEXT): $(fsapfs_test_container_space_manager_OBJECTS) $(fsapfs_test_container_space_manager_DEPENDENCIES) $(EXTRA_fsapfs_test_container_space_manager_DEPENDENCIES) 
-	@rm -f fsapfs_test_container_space_manager$(EXEEXT)
-	$(AM_V_CCLD)$(LINK) $(fsapfs_test_container_space_manager_OBJECTS) $(fsapfs_test_container_space_manager_LDADD) $(LIBS)
 
 fsapfs_test_container_superblock$(EXEEXT): $(fsapfs_test_container_superblock_OBJECTS) $(fsapfs_test_container_superblock_DEPENDENCIES) $(EXTRA_fsapfs_test_container_superblock_DEPENDENCIES) 
 	@rm -f fsapfs_test_container_superblock$(EXEEXT)
@@ -1944,6 +1976,10 @@ fsapfs_test_object_map_descriptor$(EXEEXT): $(fsapfs_test_object_map_descriptor_
 	@rm -f fsapfs_test_object_map_descriptor$(EXEEXT)
 	$(AM_V_CCLD)$(LINK) $(fsapfs_test_object_map_descriptor_OBJECTS) $(fsapfs_test_object_map_descriptor_LDADD) $(LIBS)
 
+fsapfs_test_space_manager$(EXEEXT): $(fsapfs_test_space_manager_OBJECTS) $(fsapfs_test_space_manager_DEPENDENCIES) $(EXTRA_fsapfs_test_space_manager_DEPENDENCIES) 
+	@rm -f fsapfs_test_space_manager$(EXEEXT)
+	$(AM_V_CCLD)$(LINK) $(fsapfs_test_space_manager_OBJECTS) $(fsapfs_test_space_manager_LDADD) $(LIBS)
+
 fsapfs_test_support$(EXEEXT): $(fsapfs_test_support_OBJECTS) $(fsapfs_test_support_DEPENDENCIES) $(EXTRA_fsapfs_test_support_DEPENDENCIES) 
 	@rm -f fsapfs_test_support$(EXEEXT)
 	$(AM_V_CCLD)$(LINK) $(fsapfs_test_support_OBJECTS) $(fsapfs_test_support_LDADD) $(LIBS)
@@ -1974,13 +2010,13 @@ distclean-compile:
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/fsapfs_test_checkpoint_map.Po@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/fsapfs_test_checkpoint_map_entry.Po@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/fsapfs_test_checksum.Po@am__quote@ # am--include-marker
+@AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/fsapfs_test_chunk_information_block.Po@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/fsapfs_test_compressed_data_handle.Po@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/fsapfs_test_compression.Po@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/fsapfs_test_container.Po@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/fsapfs_test_container_data_handle.Po@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/fsapfs_test_container_key_bag.Po@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/fsapfs_test_container_reaper.Po@am__quote@ # am--include-marker
-@AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/fsapfs_test_container_space_manager.Po@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/fsapfs_test_container_superblock.Po@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/fsapfs_test_data_block.Po@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/fsapfs_test_directory_record.Po@am__quote@ # am--include-marker
@@ -2004,6 +2040,7 @@ distclean-compile:
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/fsapfs_test_object_map_btree.Po@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/fsapfs_test_object_map_descriptor.Po@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/fsapfs_test_rwlock.Po@am__quote@ # am--include-marker
+@AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/fsapfs_test_space_manager.Po@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/fsapfs_test_support.Po@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/fsapfs_test_volume.Po@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/fsapfs_test_volume_key_bag.Po@am__quote@ # am--include-marker
@@ -2401,13 +2438,13 @@ maintainer-clean: maintainer-clean-am
 	-rm -f ./$(DEPDIR)/fsapfs_test_checkpoint_map.Po
 	-rm -f ./$(DEPDIR)/fsapfs_test_checkpoint_map_entry.Po
 	-rm -f ./$(DEPDIR)/fsapfs_test_checksum.Po
+	-rm -f ./$(DEPDIR)/fsapfs_test_chunk_information_block.Po
 	-rm -f ./$(DEPDIR)/fsapfs_test_compressed_data_handle.Po
 	-rm -f ./$(DEPDIR)/fsapfs_test_compression.Po
 	-rm -f ./$(DEPDIR)/fsapfs_test_container.Po
 	-rm -f ./$(DEPDIR)/fsapfs_test_container_data_handle.Po
 	-rm -f ./$(DEPDIR)/fsapfs_test_container_key_bag.Po
 	-rm -f ./$(DEPDIR)/fsapfs_test_container_reaper.Po
-	-rm -f ./$(DEPDIR)/fsapfs_test_container_space_manager.Po
 	-rm -f ./$(DEPDIR)/fsapfs_test_container_superblock.Po
 	-rm -f ./$(DEPDIR)/fsapfs_test_data_block.Po
 	-rm -f ./$(DEPDIR)/fsapfs_test_directory_record.Po
@@ -2431,6 +2468,7 @@ maintainer-clean: maintainer-clean-am
 	-rm -f ./$(DEPDIR)/fsapfs_test_object_map_btree.Po
 	-rm -f ./$(DEPDIR)/fsapfs_test_object_map_descriptor.Po
 	-rm -f ./$(DEPDIR)/fsapfs_test_rwlock.Po
+	-rm -f ./$(DEPDIR)/fsapfs_test_space_manager.Po
 	-rm -f ./$(DEPDIR)/fsapfs_test_support.Po
 	-rm -f ./$(DEPDIR)/fsapfs_test_volume.Po
 	-rm -f ./$(DEPDIR)/fsapfs_test_volume_key_bag.Po

@@ -1,7 +1,7 @@
 /*
  * The volume superblock functions
  *
- * Copyright (C) 2018, Joachim Metz <joachim.metz@gmail.com>
+ * Copyright (C) 2018-2019, Joachim Metz <joachim.metz@gmail.com>
  *
  * Refer to AUTHORS for acknowledgements.
  *
@@ -47,6 +47,14 @@ struct libfsapfs_volume_superblock
 	/* The file system root object identifier
 	 */
 	uint64_t file_system_root_object_identifier;
+
+	/* The extent-reference tree block number
+	 */
+	uint64_t extent_reference_tree_block_number;
+
+	/* The snapshot metadata tree block number
+	 */
+	uint64_t snapshot_metadata_tree_block_number;
 
 	/* The next file system object identifier
 	 */

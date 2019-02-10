@@ -1,7 +1,7 @@
 /*
  * The object map functions
  *
- * Copyright (C) 2018, Joachim Metz <joachim.metz@gmail.com>
+ * Copyright (C) 2018-2019, Joachim Metz <joachim.metz@gmail.com>
  *
  * Refer to AUTHORS for acknowledgements.
  *
@@ -317,9 +317,17 @@ int libfsapfs_object_map_read_data(
 
 		return( -1 );
 	}
+	byte_stream_copy_to_uint32_little_endian(
+	 ( (fsapfs_object_map_t *) data )->number_of_snapshots,
+	 object_map->number_of_snapshots );
+
 	byte_stream_copy_to_uint64_little_endian(
-	 ( (fsapfs_object_map_t *) data )->object_map_btree_block_number,
-	 object_map->object_map_btree_block_number );
+	 ( (fsapfs_object_map_t *) data )->btree_block_number,
+	 object_map->btree_block_number );
+
+	byte_stream_copy_to_uint64_little_endian(
+	 ( (fsapfs_object_map_t *) data )->snapshots_btree_block_number,
+	 object_map->snapshots_btree_block_number );
 
 #if defined( HAVE_DEBUG_OUTPUT )
 	if( libcnotify_verbose != 0 )
@@ -359,55 +367,65 @@ int libfsapfs_object_map_read_data(
 		 object_subtype );
 
 		byte_stream_copy_to_uint32_little_endian(
+		 ( (fsapfs_object_map_t *) data )->flags,
+		 value_32bit );
+		libcnotify_printf(
+		 "%s: flags\t\t\t\t\t: 0x%08" PRIx32 "\n",
+		 function,
+		 value_32bit );
+
+		libcnotify_printf(
+		 "%s: number of snapshots\t\t\t: %" PRIu32 "\n",
+		 function,
+		 object_map->number_of_snapshots );
+
+		byte_stream_copy_to_uint32_little_endian(
+		 ( (fsapfs_object_map_t *) data )->btree_type,
+		 value_32bit );
+		libcnotify_printf(
+		 "%s: B-tree type\t\t\t\t: 0x%08" PRIx32 "\n",
+		 function,
+		 value_32bit );
+
+		byte_stream_copy_to_uint32_little_endian(
+		 ( (fsapfs_object_map_t *) data )->snaphots_btree_type,
+		 value_32bit );
+		libcnotify_printf(
+		 "%s: snapshots B-tree type\t\t\t: 0x%08" PRIx32 "\n",
+		 function,
+		 value_32bit );
+
+		libcnotify_printf(
+		 "%s: B-tree block number\t\t\t: %" PRIu64 "\n",
+		 function,
+		 object_map->btree_block_number );
+
+		libcnotify_printf(
+		 "%s: snapshots B-tree block number\t\t: %" PRIu64 "\n",
+		 function,
+		 object_map->snapshots_btree_block_number );
+
+		byte_stream_copy_to_uint64_little_endian(
 		 ( (fsapfs_object_map_t *) data )->unknown1,
-		 value_32bit );
+		 value_64bit );
 		libcnotify_printf(
-		 "%s: unknown1\t\t\t\t: 0x%08" PRIx32 "\n",
+		 "%s: unknown1\t\t\t\t: %" PRIu64 "\n",
 		 function,
-		 value_32bit );
+		 value_64bit );
 
-		byte_stream_copy_to_uint32_little_endian(
+		byte_stream_copy_to_uint64_little_endian(
 		 ( (fsapfs_object_map_t *) data )->unknown2,
-		 value_32bit );
+		 value_64bit );
 		libcnotify_printf(
-		 "%s: unknown2\t\t\t\t: 0x%08" PRIx32 "\n",
+		 "%s: unknown2\t\t\t\t: %" PRIu64 "\n",
 		 function,
-		 value_32bit );
+		 value_64bit );
 
-		byte_stream_copy_to_uint32_little_endian(
+		byte_stream_copy_to_uint64_little_endian(
 		 ( (fsapfs_object_map_t *) data )->unknown3,
-		 value_32bit );
-		libcnotify_printf(
-		 "%s: unknown3\t\t\t\t: 0x%08" PRIx32 "\n",
-		 function,
-		 value_32bit );
-
-		byte_stream_copy_to_uint32_little_endian(
-		 ( (fsapfs_object_map_t *) data )->unknown4,
-		 value_32bit );
-		libcnotify_printf(
-		 "%s: unknown4\t\t\t\t: 0x%08" PRIx32 "\n",
-		 function,
-		 value_32bit );
-
-		libcnotify_printf(
-		 "%s: object map B-tree block number\t\t: %" PRIu64 "\n",
-		 function,
-		 object_map->object_map_btree_block_number );
-
-		byte_stream_copy_to_uint64_little_endian(
-		 ( (fsapfs_object_map_t *) data )->unknown6,
 		 value_64bit );
 		libcnotify_printf(
-		 "%s: unknown6\t\t\t\t: %" PRIu64 "\n",
-		 function,
-		 value_64bit );
-
-		byte_stream_copy_to_uint64_little_endian(
-		 ( (fsapfs_object_map_t *) data )->unknown7,
-		 value_64bit );
-		libcnotify_printf(
-		 "%s: unknown7\t\t\t\t: %" PRIu64 "\n",
+		 "%s: unknown3\t\t\t\t: %" PRIu64 "\n",
 		 function,
 		 value_64bit );
 

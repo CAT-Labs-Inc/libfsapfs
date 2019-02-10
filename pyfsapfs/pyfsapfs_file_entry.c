@@ -1,7 +1,7 @@
 /*
  * Python object wrapper of libfsapfs_file_entry_t
  *
- * Copyright (C) 2018, Joachim Metz <joachim.metz@gmail.com>
+ * Copyright (C) 2018-2019, Joachim Metz <joachim.metz@gmail.com>
  *
  * Refer to AUTHORS for acknowledgements.
  *
@@ -29,6 +29,8 @@
 
 #include "pyfsapfs_datetime.h"
 #include "pyfsapfs_error.h"
+#include "pyfsapfs_extended_attribute.h"
+#include "pyfsapfs_extended_attributes.h"
 #include "pyfsapfs_file_entries.h"
 #include "pyfsapfs_file_entry.h"
 #include "pyfsapfs_integer.h"
@@ -143,6 +145,34 @@ PyMethodDef pyfsapfs_file_entry_object_methods[] = {
 	  "get_symbolic_link_target() -> Unicode string or None\n"
 	  "\n"
 	  "Returns the symbolic link target." },
+
+	{ "get_number_of_extended_attributes",
+	  (PyCFunction) pyfsapfs_file_entry_get_number_of_extended_attributes,
+	  METH_NOARGS,
+	  "get_number_of_extended_attributes() -> Integer\n"
+	  "\n"
+	  "Retrieves the number of extended attributes." },
+
+	{ "get_extended_attribute",
+	  (PyCFunction) pyfsapfs_file_entry_get_extended_attribute,
+	  METH_VARARGS | METH_KEYWORDS,
+	  "get_extended_attribute(extended_attribute_index) -> Object\n"
+	  "\n"
+	  "Retrieves the extended attribute specified by the index." },
+
+	{ "has_extended_attribute_by_name",
+	  (PyCFunction) pyfsapfs_file_entry_has_extended_attribute_by_name,
+	  METH_VARARGS | METH_KEYWORDS,
+	  "has_extended_attribute_by_name(name) -> Boolean\n"
+	  "\n"
+	  "Determines if there is an extended attribute specified by the name." },
+
+	{ "get_extended_attribute_by_name",
+	  (PyCFunction) pyfsapfs_file_entry_get_extended_attribute_by_name,
+	  METH_VARARGS | METH_KEYWORDS,
+	  "get_extended_attribute_by_name(name) -> Object or None\n"
+	  "\n"
+	  "Retrieves an extended attribute specified by the name." },
 
 	{ "get_number_of_sub_file_entries",
 	  (PyCFunction) pyfsapfs_file_entry_get_number_of_sub_file_entries,
@@ -305,6 +335,18 @@ PyGetSetDef pyfsapfs_file_entry_object_get_set_definitions[] = {
 	  (getter) pyfsapfs_file_entry_get_symbolic_link_target,
 	  (setter) 0,
 	  "The symbolic link target.",
+	  NULL },
+
+	{ "number_of_extended_attributes",
+	  (getter) pyfsapfs_file_entry_get_number_of_extended_attributes,
+	  (setter) 0,
+	  "The number of extended attributes.",
+	  NULL },
+
+	{ "extended_attributes",
+	  (getter) pyfsapfs_file_entry_get_extended_attributes,
+	  (setter) 0,
+	  "The extended attributes.",
 	  NULL },
 
 	{ "number_of_sub_file_entries",
@@ -1551,6 +1593,395 @@ on_error:
 	{
 		PyMem_Free(
 		 target );
+	}
+	return( NULL );
+}
+
+/* Retrieves the number of extended attributes
+ * Returns a Python object if successful or NULL on error
+ */
+PyObject *pyfsapfs_file_entry_get_number_of_extended_attributes(
+           pyfsapfs_file_entry_t *pyfsapfs_file_entry,
+           PyObject *arguments PYFSAPFS_ATTRIBUTE_UNUSED )
+{
+	PyObject *integer_object          = NULL;
+	libcerror_error_t *error          = NULL;
+	static char *function             = "pyfsapfs_file_entry_get_number_of_extended_attributes";
+	int number_of_extended_attributes = 0;
+	int result                        = 0;
+
+	PYFSAPFS_UNREFERENCED_PARAMETER( arguments )
+
+	if( pyfsapfs_file_entry == NULL )
+	{
+		PyErr_Format(
+		 PyExc_ValueError,
+		 "%s: invalid file entry.",
+		 function );
+
+		return( NULL );
+	}
+	Py_BEGIN_ALLOW_THREADS
+
+	result = libfsapfs_file_entry_get_number_of_extended_attributes(
+	          pyfsapfs_file_entry->file_entry,
+	          &number_of_extended_attributes,
+	          &error );
+
+	Py_END_ALLOW_THREADS
+
+	if( result != 1 )
+	{
+		pyfsapfs_error_raise(
+		 error,
+		 PyExc_IOError,
+		 "%s: unable to retrieve .",
+		 function );
+
+		libcerror_error_free(
+		 &error );
+
+		return( NULL );
+	}
+#if PY_MAJOR_VERSION >= 3
+	integer_object = PyLong_FromLong(
+	                  (long) number_of_extended_attributes );
+#else
+	integer_object = PyInt_FromLong(
+	                  (long) number_of_extended_attributes );
+#endif
+	return( integer_object );
+}
+
+/* Retrieves a specific extended attribute by index
+ * Returns a Python object if successful or NULL on error
+ */
+PyObject *pyfsapfs_file_entry_get_extended_attribute_by_index(
+           PyObject *pyfsapfs_file_entry,
+           int extended_attribute_index )
+{
+	PyObject *extended_attribute_object                = NULL;
+	libcerror_error_t *error                           = NULL;
+	libfsapfs_extended_attribute_t *extended_attribute = NULL;
+	static char *function                              = "pyfsapfs_file_entry_get_extended_attribute_by_index";
+	int result                                         = 0;
+
+	if( pyfsapfs_file_entry == NULL )
+	{
+		PyErr_Format(
+		 PyExc_ValueError,
+		 "%s: invalid file entry.",
+		 function );
+
+		return( NULL );
+	}
+	Py_BEGIN_ALLOW_THREADS
+
+	result = libfsapfs_file_entry_get_extended_attribute_by_index(
+	          ( (pyfsapfs_file_entry_t *) pyfsapfs_file_entry )->file_entry,
+	          extended_attribute_index,
+	          &extended_attribute,
+	          &error );
+
+	Py_END_ALLOW_THREADS
+
+	if( result != 1 )
+	{
+		pyfsapfs_error_raise(
+		 error,
+		 PyExc_IOError,
+		 "%s: unable to retrieve : %d.",
+		 function,
+		 extended_attribute_index );
+
+		libcerror_error_free(
+		 &error );
+
+		goto on_error;
+	}
+	extended_attribute_object = pyfsapfs_extended_attribute_new(
+	                             extended_attribute,
+	                             pyfsapfs_file_entry );
+
+	if( extended_attribute_object == NULL )
+	{
+		PyErr_Format(
+		 PyExc_MemoryError,
+		 "%s: unable to create extended attribute object.",
+		 function );
+
+		goto on_error;
+	}
+	return( extended_attribute_object );
+
+on_error:
+	if( extended_attribute != NULL )
+	{
+		libfsapfs_extended_attribute_free(
+		 &extended_attribute,
+		 NULL );
+	}
+	return( NULL );
+}
+
+/* Retrieves a specific extended attribute
+ * Returns a Python object if successful or NULL on error
+ */
+PyObject *pyfsapfs_file_entry_get_extended_attribute(
+           pyfsapfs_file_entry_t *pyfsapfs_file_entry,
+           PyObject *arguments,
+           PyObject *keywords )
+{
+	PyObject *extended_attribute_object = NULL;
+	static char *keyword_list[]         = { "extended_attribute_index", NULL };
+	int extended_attribute_index        = 0;
+
+	if( PyArg_ParseTupleAndKeywords(
+	     arguments,
+	     keywords,
+	     "i",
+	     keyword_list,
+	     &extended_attribute_index ) == 0 )
+	{
+		return( NULL );
+	}
+	extended_attribute_object = pyfsapfs_file_entry_get_extended_attribute_by_index(
+	                             (PyObject *) pyfsapfs_file_entry,
+	                             extended_attribute_index );
+
+	return( extended_attribute_object );
+}
+
+/* Retrieves a sequence and iterator object for the extended attributes
+ * Returns a Python object if successful or NULL on error
+ */
+PyObject *pyfsapfs_file_entry_get_extended_attributes(
+           pyfsapfs_file_entry_t *pyfsapfs_file_entry,
+           PyObject *arguments PYFSAPFS_ATTRIBUTE_UNUSED )
+{
+	PyObject *sequence_object         = NULL;
+	libcerror_error_t *error          = NULL;
+	static char *function             = "pyfsapfs_file_entry_get_extended_attributes";
+	int number_of_extended_attributes = 0;
+	int result                        = 0;
+
+	PYFSAPFS_UNREFERENCED_PARAMETER( arguments )
+
+	if( pyfsapfs_file_entry == NULL )
+	{
+		PyErr_Format(
+		 PyExc_ValueError,
+		 "%s: invalid file entry.",
+		 function );
+
+		return( NULL );
+	}
+	Py_BEGIN_ALLOW_THREADS
+
+	result = libfsapfs_file_entry_get_number_of_extended_attributes(
+	          pyfsapfs_file_entry->file_entry,
+	          &number_of_extended_attributes,
+	          &error );
+
+	Py_END_ALLOW_THREADS
+
+	if( result != 1 )
+	{
+		pyfsapfs_error_raise(
+		 error,
+		 PyExc_IOError,
+		 "%s: unable to retrieve number of extended attributes.",
+		 function );
+
+		libcerror_error_free(
+		 &error );
+
+		return( NULL );
+	}
+	sequence_object = pyfsapfs_extended_attributes_new(
+	                   (PyObject *) pyfsapfs_file_entry,
+	                   &pyfsapfs_file_entry_get_extended_attribute_by_index,
+	                   number_of_extended_attributes );
+
+	if( sequence_object == NULL )
+	{
+		pyfsapfs_error_raise(
+		 error,
+		 PyExc_MemoryError,
+		 "%s: unable to create sequence object.",
+		 function );
+
+		return( NULL );
+	}
+	return( sequence_object );
+}
+
+/* Determines if there is an extended attribute specified by the name
+ * Returns a Python object if successful or NULL on error
+ */
+PyObject *pyfsapfs_file_entry_has_extended_attribute_by_name(
+           pyfsapfs_file_entry_t *pyfsapfs_file_entry,
+           PyObject *arguments,
+           PyObject *keywords )
+{
+	libcerror_error_t *error              = NULL;
+	char *extended_attribute_name         = NULL;
+	static char *keyword_list[]           = { "extended_attribute_name", NULL };
+	static char *function                 = "pyfsapfs_file_entry_has_extended_attribute_by_name";
+	size_t extended_attribute_name_length = 0;
+	int result                            = 0;
+
+	if( pyfsapfs_file_entry == NULL )
+	{
+		PyErr_Format(
+		 PyExc_TypeError,
+		 "%s: invalid file entry.",
+		 function );
+
+		return( NULL );
+	}
+	if( PyArg_ParseTupleAndKeywords(
+	     arguments,
+	     keywords,
+	     "s",
+	     keyword_list,
+	     &extended_attribute_name ) == 0 )
+	{
+		return( NULL );
+	}
+	extended_attribute_name_length = narrow_string_length(
+	                                  extended_attribute_name );
+
+	Py_BEGIN_ALLOW_THREADS
+
+	result = libfsapfs_file_entry_has_extended_attribute_by_utf8_name(
+	           pyfsapfs_file_entry->file_entry,
+	           (uint8_t *) extended_attribute_name,
+	           extended_attribute_name_length,
+	           &error );
+
+	Py_END_ALLOW_THREADS
+
+	if( result == -1 )
+	{
+		pyfsapfs_error_raise(
+		 error,
+		 PyExc_IOError,
+		 "%s: unable to determine if extended attribute exists.",
+		 function );
+
+		libcerror_error_free(
+		 &error );
+
+		return( NULL );
+	}
+	/* Check if the extended attribute is present
+	 */
+	if( result != 0 )
+	{
+		Py_IncRef(
+		 (PyObject *) Py_True );
+
+		return( Py_True );
+	}
+	Py_IncRef(
+	 (PyObject *) Py_False );
+
+	return( Py_False );
+}
+
+/* Retrieves the extended attribute specified by the name
+ * Returns a Python object if successful or NULL on error
+ */
+PyObject *pyfsapfs_file_entry_get_extended_attribute_by_name(
+           pyfsapfs_file_entry_t *pyfsapfs_file_entry,
+           PyObject *arguments,
+           PyObject *keywords )
+{
+	libcerror_error_t *error                           = NULL;
+	libfsapfs_extended_attribute_t *extended_attribute = NULL;
+	PyObject *extended_attribute_object                = NULL;
+	char *extended_attribute_name                      = NULL;
+	static char *keyword_list[]                        = { "extended_attribute_name", NULL };
+	static char *function                              = "pyfsapfs_file_entry_get_extended_attribute_by_name";
+	size_t extended_attribute_name_length              = 0;
+	int result                                         = 0;
+
+	if( pyfsapfs_file_entry == NULL )
+	{
+		PyErr_Format(
+		 PyExc_TypeError,
+		 "%s: invalid file entry.",
+		 function );
+
+		return( NULL );
+	}
+	if( PyArg_ParseTupleAndKeywords(
+	     arguments,
+	     keywords,
+	     "s",
+	     keyword_list,
+	     &extended_attribute_name ) == 0 )
+	{
+		goto on_error;
+	}
+	extended_attribute_name_length = narrow_string_length(
+	                                  extended_attribute_name );
+
+	Py_BEGIN_ALLOW_THREADS
+
+	result = libfsapfs_file_entry_get_extended_attribute_by_utf8_name(
+	           pyfsapfs_file_entry->file_entry,
+	           (uint8_t *) extended_attribute_name,
+	           extended_attribute_name_length,
+	           &extended_attribute,
+	           &error );
+
+	Py_END_ALLOW_THREADS
+
+	if( result == -1 )
+	{
+		pyfsapfs_error_raise(
+		 error,
+		 PyExc_IOError,
+		 "%s: unable to retrieve extended attribute.",
+		 function );
+
+		libcerror_error_free(
+		 &error );
+
+		goto on_error;
+	}
+	/* Check if the extended attribute is present
+	 */
+	else if( result == 0 )
+	{
+		Py_IncRef(
+		 Py_None );
+
+		return( Py_None );
+	}
+	extended_attribute_object = pyfsapfs_extended_attribute_new(
+	                             extended_attribute,
+	                             (PyObject *) pyfsapfs_file_entry );
+
+	if( extended_attribute_object == NULL )
+	{
+		PyErr_Format(
+		 PyExc_MemoryError,
+		 "%s: unable to create extended attribute object.",
+		 function );
+
+		goto on_error;
+	}
+	return( extended_attribute_object );
+
+on_error:
+	if( extended_attribute != NULL )
+	{
+		libfsapfs_extended_attribute_free(
+		 &extended_attribute,
+		 NULL );
 	}
 	return( NULL );
 }

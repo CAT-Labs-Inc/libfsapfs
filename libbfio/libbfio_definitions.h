@@ -1,7 +1,7 @@
 /*
  * The internal definitions
  *
- * Copyright (C) 2009-2018, Joachim Metz <joachim.metz@gmail.com>
+ * Copyright (C) 2009-2019, Joachim Metz <joachim.metz@gmail.com>
  *
  * Refer to AUTHORS for acknowledgements.
  *
@@ -33,11 +33,11 @@
  * for local use of libbfio
  */
 #else
-#define LIBBFIO_VERSION					20180910
+#define LIBBFIO_VERSION					20190112
 
 /* The libbfio version string
  */
-#define LIBBFIO_VERSION_STRING				"20180910"
+#define LIBBFIO_VERSION_STRING				"20190112"
 
 /* The library flags definitions
  */

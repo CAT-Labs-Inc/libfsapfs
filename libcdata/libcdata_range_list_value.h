@@ -1,7 +1,7 @@
 /*
  * Range list value
  *
- * Copyright (C) 2006-2018, Joachim Metz <joachim.metz@gmail.com>
+ * Copyright (C) 2006-2019, Joachim Metz <joachim.metz@gmail.com>
  *
  * Refer to AUTHORS for acknowledgements.
  *
@@ -84,6 +84,12 @@ int libcdata_range_list_value_merge(
             intptr_t *destination_value,
             intptr_t *source_value,
             libcerror_error_t **error ),
+     libcerror_error_t **error );
+
+int libcdata_range_list_value_check_range_overlap(
+     libcdata_range_list_value_t *range_list_value,
+     uint64_t range_start,
+     uint64_t range_end,
      libcerror_error_t **error );
 
 #if defined( __cplusplus )

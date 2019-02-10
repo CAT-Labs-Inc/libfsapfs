@@ -1,7 +1,7 @@
 /*
  * Definitions for libfsapfs
  *
- * Copyright (C) 2018, Joachim Metz <joachim.metz@gmail.com>
+ * Copyright (C) 2018-2019, Joachim Metz <joachim.metz@gmail.com>
  *
  * Refer to AUTHORS for acknowledgements.
  *
@@ -24,11 +24,11 @@
 
 #include <libfsapfs/types.h>
 
-#define LIBFSAPFS_VERSION		20181215
+#define LIBFSAPFS_VERSION		20190210
 
 /* The version string
  */
-#define LIBFSAPFS_VERSION_STRING	"20181215"
+#define LIBFSAPFS_VERSION_STRING	"20190210"
 
 /* The file access
  * bit 1        set to 1 for read access

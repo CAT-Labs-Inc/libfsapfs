@@ -57,6 +57,10 @@ libfsapfs.so.1 libfsapfs1 #MINVER#
  libfsapfs_checksum_crc32_table@Base 20181215
  libfsapfs_checksum_crc32_table_computed@Base 20181215
  libfsapfs_checksum_initialize_crc32_table@Base 20181215
+ libfsapfs_chunk_information_block_free@Base 20190210
+ libfsapfs_chunk_information_block_initialize@Base 20190210
+ libfsapfs_chunk_information_block_read_data@Base 20190210
+ libfsapfs_chunk_information_block_read_file_io_handle@Base 20190210
  libfsapfs_compressed_data_handle_free@Base 20181215
  libfsapfs_compressed_data_handle_get_compressed_block_offsets@Base 20181215
  libfsapfs_compressed_data_handle_initialize@Base 20181215
@@ -85,10 +89,6 @@ libfsapfs.so.1 libfsapfs1 #MINVER#
  libfsapfs_container_reaper_read_data@Base 20181215
  libfsapfs_container_reaper_read_file_io_handle@Base 20181215
  libfsapfs_container_signal_abort@Base 20181215
- libfsapfs_container_space_manager_free@Base 20181215
- libfsapfs_container_space_manager_initialize@Base 20181215
- libfsapfs_container_space_manager_read_data@Base 20181215
- libfsapfs_container_space_manager_read_file_io_handle@Base 20181215
  libfsapfs_container_superblock_free@Base 20181215
  libfsapfs_container_superblock_get_container_identifier@Base 20181215
  libfsapfs_container_superblock_initialize@Base 20181215
@@ -154,10 +154,16 @@ libfsapfs.so.1 libfsapfs1 #MINVER#
  libfsapfs_extended_attribute_read_key_data@Base 20181215
  libfsapfs_extended_attribute_read_value_data@Base 20181215
  libfsapfs_extended_attribute_seek_offset@Base 20181215
+ libfsapfs_extent_reference_tree_free@Base 20190210
+ libfsapfs_extent_reference_tree_initialize@Base 20190210
+ libfsapfs_extent_reference_tree_read_data@Base 20190210
+ libfsapfs_extent_reference_tree_read_file_io_handle@Base 20190210
  libfsapfs_file_entry_free@Base 20181215
  libfsapfs_file_entry_get_access_time@Base 20181215
  libfsapfs_file_entry_get_creation_time@Base 20181215
  libfsapfs_file_entry_get_extended_attribute_by_index@Base 20181215
+ libfsapfs_file_entry_get_extended_attribute_by_utf16_name@Base 20190210
+ libfsapfs_file_entry_get_extended_attribute_by_utf8_name@Base 20190210
  libfsapfs_file_entry_get_extent_by_index@Base 20181215
  libfsapfs_file_entry_get_file_mode@Base 20181215
  libfsapfs_file_entry_get_group_identifier@Base 20181215
@@ -183,6 +189,8 @@ libfsapfs.so.1 libfsapfs1 #MINVER#
  libfsapfs_file_entry_get_utf8_name_size@Base 20181215
  libfsapfs_file_entry_get_utf8_symbolic_link_target@Base 20181215
  libfsapfs_file_entry_get_utf8_symbolic_link_target_size@Base 20181215
+ libfsapfs_file_entry_has_extended_attribute_by_utf16_name@Base 20190210
+ libfsapfs_file_entry_has_extended_attribute_by_utf8_name@Base 20190210
  libfsapfs_file_entry_initialize@Base 20181215
  libfsapfs_file_entry_read_buffer@Base 20181215
  libfsapfs_file_entry_read_buffer_at_offset@Base 20181215
@@ -219,6 +227,10 @@ libfsapfs.so.1 libfsapfs1 #MINVER#
  libfsapfs_file_system_data_handle_free@Base 20181215
  libfsapfs_file_system_data_handle_initialize@Base 20181215
  libfsapfs_file_system_data_handle_read_data_block@Base 20181215
+ libfsapfs_fusion_middle_tree_free@Base 20190210
+ libfsapfs_fusion_middle_tree_initialize@Base 20190210
+ libfsapfs_fusion_middle_tree_read_data@Base 20190210
+ libfsapfs_fusion_middle_tree_read_file_io_handle@Base 20190210
  libfsapfs_get_access_flags_read@Base 20181215
  libfsapfs_get_codepage@Base 20181215
  libfsapfs_get_version@Base 20181215
@@ -332,6 +344,21 @@ libfsapfs.so.1 libfsapfs1 #MINVER#
  libfsapfs_object_read_file_io_handle@Base 20181215
  libfsapfs_password_pbkdf2@Base 20181215
  libfsapfs_set_codepage@Base 20181215
+ libfsapfs_snapshot_metadata_free@Base 20190210
+ libfsapfs_snapshot_metadata_initialize@Base 20190210
+ libfsapfs_snapshot_metadata_read_key_data@Base 20190210
+ libfsapfs_snapshot_metadata_read_value_data@Base 20190210
+ libfsapfs_snapshot_metadata_tree_free@Base 20190210
+ libfsapfs_snapshot_metadata_tree_get_entry_by_identifier@Base 20190210
+ libfsapfs_snapshot_metadata_tree_get_entry_from_node_by_identifier@Base 20190210
+ libfsapfs_snapshot_metadata_tree_get_metadata_by_object_identifier@Base 20190210
+ libfsapfs_snapshot_metadata_tree_get_root_node@Base 20190210
+ libfsapfs_snapshot_metadata_tree_get_sub_node@Base 20190210
+ libfsapfs_snapshot_metadata_tree_initialize@Base 20190210
+ libfsapfs_space_manager_free@Base 20190210
+ libfsapfs_space_manager_initialize@Base 20190210
+ libfsapfs_space_manager_read_data@Base 20190210
+ libfsapfs_space_manager_read_file_io_handle@Base 20190210
  libfsapfs_volume_close@Base 20181215
  libfsapfs_volume_free@Base 20181215
  libfsapfs_volume_get_file_entry_by_identifier@Base 20181215

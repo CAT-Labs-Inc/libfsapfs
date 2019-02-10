@@ -121,7 +121,9 @@ CONFIG_CLEAN_VPATH_FILES =
 LTLIBRARIES = $(noinst_LTLIBRARIES)
 libcdata_la_LIBADD =
 am__libcdata_la_SOURCES_DIST = libcdata_array.c libcdata_array.h \
-	libcdata_btree.c libcdata_btree.h libcdata_definitions.h \
+	libcdata_btree.c libcdata_btree.h libcdata_btree_node.c \
+	libcdata_btree_node.h libcdata_btree_values_list.c \
+	libcdata_btree_values_list.h libcdata_definitions.h \
 	libcdata_error.c libcdata_error.h libcdata_extern.h \
 	libcdata_libcerror.h libcdata_libcthreads.h libcdata_list.c \
 	libcdata_list.h libcdata_list_element.c \
@@ -131,8 +133,10 @@ am__libcdata_la_SOURCES_DIST = libcdata_array.c libcdata_array.h \
 	libcdata_support.h libcdata_tree_node.c libcdata_tree_node.h \
 	libcdata_types.h libcdata_unused.h
 @HAVE_LOCAL_LIBCDATA_TRUE@am_libcdata_la_OBJECTS = libcdata_array.lo \
-@HAVE_LOCAL_LIBCDATA_TRUE@	libcdata_btree.lo libcdata_error.lo \
-@HAVE_LOCAL_LIBCDATA_TRUE@	libcdata_list.lo \
+@HAVE_LOCAL_LIBCDATA_TRUE@	libcdata_btree.lo \
+@HAVE_LOCAL_LIBCDATA_TRUE@	libcdata_btree_node.lo \
+@HAVE_LOCAL_LIBCDATA_TRUE@	libcdata_btree_values_list.lo \
+@HAVE_LOCAL_LIBCDATA_TRUE@	libcdata_error.lo libcdata_list.lo \
 @HAVE_LOCAL_LIBCDATA_TRUE@	libcdata_list_element.lo \
 @HAVE_LOCAL_LIBCDATA_TRUE@	libcdata_range_list.lo \
 @HAVE_LOCAL_LIBCDATA_TRUE@	libcdata_range_list_value.lo \
@@ -160,8 +164,10 @@ DEFAULT_INCLUDES = -I.@am__isrc@ -I$(top_builddir)/common
 depcomp = $(SHELL) $(top_srcdir)/depcomp
 am__maybe_remake_depfiles = depfiles
 am__depfiles_remade = ./$(DEPDIR)/libcdata_array.Plo \
-	./$(DEPDIR)/libcdata_btree.Plo ./$(DEPDIR)/libcdata_error.Plo \
-	./$(DEPDIR)/libcdata_list.Plo \
+	./$(DEPDIR)/libcdata_btree.Plo \
+	./$(DEPDIR)/libcdata_btree_node.Plo \
+	./$(DEPDIR)/libcdata_btree_values_list.Plo \
+	./$(DEPDIR)/libcdata_error.Plo ./$(DEPDIR)/libcdata_list.Plo \
 	./$(DEPDIR)/libcdata_list_element.Plo \
 	./$(DEPDIR)/libcdata_range_list.Plo \
 	./$(DEPDIR)/libcdata_range_list_value.Plo \
@@ -587,12 +593,14 @@ zlib_LIBS = @zlib_LIBS@
 @HAVE_LOCAL_LIBCDATA_TRUE@	-I$(top_srcdir)/common \
 @HAVE_LOCAL_LIBCDATA_TRUE@	@LIBCERROR_CPPFLAGS@ \
 @HAVE_LOCAL_LIBCDATA_TRUE@	@LIBCTHREADS_CPPFLAGS@ \
-@HAVE_LOCAL_LIBCDATA_TRUE@	@PTHREAD_CPPFLAGS@
+@HAVE_LOCAL_LIBCDATA_TRUE@	@PTHREAD_CPPFLAGS@ 
 
 @HAVE_LOCAL_LIBCDATA_TRUE@noinst_LTLIBRARIES = libcdata.la
 @HAVE_LOCAL_LIBCDATA_TRUE@libcdata_la_SOURCES = \
 @HAVE_LOCAL_LIBCDATA_TRUE@	libcdata_array.c libcdata_array.h \
 @HAVE_LOCAL_LIBCDATA_TRUE@	libcdata_btree.c libcdata_btree.h \
+@HAVE_LOCAL_LIBCDATA_TRUE@	libcdata_btree_node.c libcdata_btree_node.h \
+@HAVE_LOCAL_LIBCDATA_TRUE@	libcdata_btree_values_list.c libcdata_btree_values_list.h \
 @HAVE_LOCAL_LIBCDATA_TRUE@	libcdata_definitions.h \
 @HAVE_LOCAL_LIBCDATA_TRUE@	libcdata_error.c libcdata_error.h \
 @HAVE_LOCAL_LIBCDATA_TRUE@	libcdata_extern.h \
@@ -666,6 +674,8 @@ distclean-compile:
 
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/libcdata_array.Plo@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/libcdata_btree.Plo@am__quote@ # am--include-marker
+@AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/libcdata_btree_node.Plo@am__quote@ # am--include-marker
+@AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/libcdata_btree_values_list.Plo@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/libcdata_error.Plo@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/libcdata_list.Plo@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/libcdata_list_element.Plo@am__quote@ # am--include-marker
@@ -878,6 +888,8 @@ installcheck-am:
 maintainer-clean: maintainer-clean-am
 		-rm -f ./$(DEPDIR)/libcdata_array.Plo
 	-rm -f ./$(DEPDIR)/libcdata_btree.Plo
+	-rm -f ./$(DEPDIR)/libcdata_btree_node.Plo
+	-rm -f ./$(DEPDIR)/libcdata_btree_values_list.Plo
 	-rm -f ./$(DEPDIR)/libcdata_error.Plo
 	-rm -f ./$(DEPDIR)/libcdata_list.Plo
 	-rm -f ./$(DEPDIR)/libcdata_list_element.Plo

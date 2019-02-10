@@ -1,7 +1,7 @@
 /*
  * The internal extern definition
  *
- * Copyright (C) 2006-2018, Joachim Metz <joachim.metz@gmail.com>
+ * Copyright (C) 2006-2019, Joachim Metz <joachim.metz@gmail.com>
  *
  * Refer to AUTHORS for acknowledgements.
  *
@@ -27,13 +27,6 @@
 /* Define HAVE_LOCAL_LIBCDATA for local use of libcdata
  */
 #if !defined( HAVE_LOCAL_LIBCDATA )
-
-/* If libtool DLL support is enabled set LIBCDATA_DLL_EXPORT
- * before including libcdata/extern.h
- */
-#if defined( _WIN32 ) && defined( DLL_EXPORT )
-#define LIBCDATA_DLL_EXPORT
-#endif
 
 #include <libcdata/extern.h>
 

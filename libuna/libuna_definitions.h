@@ -1,7 +1,7 @@
 /*
  * The internal definitions
  *
- * Copyright (C) 2008-2018, Joachim Metz <joachim.metz@gmail.com>
+ * Copyright (C) 2008-2019, Joachim Metz <joachim.metz@gmail.com>
  *
  * Refer to AUTHORS for acknowledgements.
  *
@@ -35,11 +35,11 @@
 #else
 #include <byte_stream.h>
 
-#define LIBUNA_VERSION						20181006
+#define LIBUNA_VERSION						20190102
 
 /* The libuna version string
  */
-#define LIBUNA_VERSION_STRING					"20181006"
+#define LIBUNA_VERSION_STRING					"20190102"
 
 /* The endian definitions
  */

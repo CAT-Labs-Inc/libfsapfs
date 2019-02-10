@@ -132,8 +132,9 @@ am__v_lt_0 = --silent
 am__v_lt_1 = 
 am_fsapfsmount_OBJECTS = fsapfsmount.$(OBJEXT) \
 	fsapfstools_getopt.$(OBJEXT) fsapfstools_output.$(OBJEXT) \
-	fsapfstools_signal.$(OBJEXT) mount_fuse.$(OBJEXT) \
-	mount_handle.$(OBJEXT)
+	fsapfstools_signal.$(OBJEXT) mount_dokan.$(OBJEXT) \
+	mount_file_entry.$(OBJEXT) mount_file_system.$(OBJEXT) \
+	mount_fuse.$(OBJEXT) mount_handle.$(OBJEXT)
 fsapfsmount_OBJECTS = $(am_fsapfsmount_OBJECTS)
 fsapfsmount_DEPENDENCIES = ../libfsapfs/libfsapfs.la
 AM_V_P = $(am__v_P_@AM_V@)
@@ -155,7 +156,9 @@ am__depfiles_remade = ./$(DEPDIR)/fsapfsinfo.Po \
 	./$(DEPDIR)/fsapfsmount.Po ./$(DEPDIR)/fsapfstools_getopt.Po \
 	./$(DEPDIR)/fsapfstools_output.Po \
 	./$(DEPDIR)/fsapfstools_signal.Po ./$(DEPDIR)/info_handle.Po \
-	./$(DEPDIR)/mount_fuse.Po ./$(DEPDIR)/mount_handle.Po
+	./$(DEPDIR)/mount_dokan.Po ./$(DEPDIR)/mount_file_entry.Po \
+	./$(DEPDIR)/mount_file_system.Po ./$(DEPDIR)/mount_fuse.Po \
+	./$(DEPDIR)/mount_handle.Po
 am__mv = mv -f
 COMPILE = $(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(AM_CPPFLAGS) \
 	$(CPPFLAGS) $(AM_CFLAGS) $(CFLAGS)
@@ -627,6 +630,7 @@ fsapfsmount_SOURCES = \
 	fsapfstools_getopt.c fsapfstools_getopt.h \
 	fsapfstools_i18n.h \
 	fsapfstools_libbfio.h \
+	fsapfstools_libcdata.h \
 	fsapfstools_libcerror.h \
 	fsapfstools_libclocale.h \
 	fsapfstools_libcnotify.h \
@@ -636,6 +640,9 @@ fsapfsmount_SOURCES = \
 	fsapfstools_output.c fsapfstools_output.h \
 	fsapfstools_signal.c fsapfstools_signal.h \
 	fsapfstools_unused.h \
+	mount_dokan.c mount_dokan.h \
+	mount_file_entry.c mount_file_entry.h \
+	mount_file_system.c mount_file_system.h \
 	mount_fuse.c mount_fuse.h \
 	mount_handle.c mount_handle.h
 
@@ -759,6 +766,9 @@ distclean-compile:
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/fsapfstools_output.Po@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/fsapfstools_signal.Po@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/info_handle.Po@am__quote@ # am--include-marker
+@AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/mount_dokan.Po@am__quote@ # am--include-marker
+@AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/mount_file_entry.Po@am__quote@ # am--include-marker
+@AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/mount_file_system.Po@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/mount_fuse.Po@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/mount_handle.Po@am__quote@ # am--include-marker
 
@@ -972,6 +982,9 @@ maintainer-clean: maintainer-clean-am
 	-rm -f ./$(DEPDIR)/fsapfstools_output.Po
 	-rm -f ./$(DEPDIR)/fsapfstools_signal.Po
 	-rm -f ./$(DEPDIR)/info_handle.Po
+	-rm -f ./$(DEPDIR)/mount_dokan.Po
+	-rm -f ./$(DEPDIR)/mount_file_entry.Po
+	-rm -f ./$(DEPDIR)/mount_file_system.Po
 	-rm -f ./$(DEPDIR)/mount_fuse.Po
 	-rm -f ./$(DEPDIR)/mount_handle.Po
 	-rm -f Makefile

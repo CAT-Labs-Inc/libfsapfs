@@ -1,7 +1,7 @@
 /*
  * Library volume type test program
  *
- * Copyright (C) 2018, Joachim Metz <joachim.metz@gmail.com>
+ * Copyright (C) 2018-2019, Joachim Metz <joachim.metz@gmail.com>
  *
  * Refer to AUTHORS for acknowledgements.
  *
@@ -1178,7 +1178,9 @@ int main(
 		 "libfsapfs_volume_open_close",
 		 fsapfs_test_volume_open_close,
 		 source );
-
+	}
+	if( result != 0 )
+	{
 		/* Initialize test
 		 */
 		result = fsapfs_test_volume_open_source(

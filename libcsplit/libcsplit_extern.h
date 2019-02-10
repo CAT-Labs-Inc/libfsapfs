@@ -1,7 +1,7 @@
 /*
  * The internal extern definition
  *
- * Copyright (C) 2008-2018, Joachim Metz <joachim.metz@gmail.com>
+ * Copyright (C) 2008-2019, Joachim Metz <joachim.metz@gmail.com>
  *
  * Refer to AUTHORS for acknowledgements.
  *
@@ -28,17 +28,13 @@
  */
 #if !defined( HAVE_LOCAL_LIBCSPLIT )
 
-/* If libtool DLL support is enabled set LIBCSPLIT_DLL_EXPORT
- * before including libcsplit/extern.h
- */
-#if defined( _WIN32 ) && defined( DLL_EXPORT )
-#define LIBCSPLIT_DLL_EXPORT
-#endif
-
 #include <libcsplit/extern.h>
 
+#define LIBCSPLIT_EXTERN_VARIABLE	LIBCSPLIT_EXTERN
+
 #else
-#define LIBCSPLIT_EXTERN	/* extern */
+#define LIBCSPLIT_EXTERN		/* extern */
+#define LIBCSPLIT_EXTERN_VARIABLE	extern
 
 #endif /* !defined( HAVE_LOCAL_LIBCSPLIT ) */
 

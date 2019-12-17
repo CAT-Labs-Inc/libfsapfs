@@ -1,3 +1,9 @@
+libfsapfs (20190210-1build1) focal; urgency=medium
+
+  * No-change rebuild to generate dependencies on python2.
+
+ -- Matthias Klose <doko@ubuntu.com>  Tue, 17 Dec 2019 12:35:19 +0000
+
 libfsapfs (20190210-1) unstable; urgency=medium
 
   * Enable hardening options

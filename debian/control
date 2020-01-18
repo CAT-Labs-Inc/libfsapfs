@@ -8,7 +8,7 @@ Build-Depends: debhelper (>= 11),
  libbfio-dev (>= 20160108),
  libfuse-dev,
  libssl-dev,
- python-dev, python3-dev,
+ python3-dev,
 Standards-Version: 4.3.0
 Section: libs
 Homepage: https://github.com/libyal/libfsapfs
@@ -49,16 +49,6 @@ Description: APFS access library -- Utilities
  .
  This package contains fsapfsinfo, an APFS information retrieval
  utility, and fpafsmount, a FUSE-based APFS filesystem implementation.
-
-Package: python-fsapfs
-Section: python
-Architecture: any
-Depends: libfsapfs1 (= ${binary:Version}), ${shlibs:Depends}, ${misc:Depends},
- ${python:Depends},
-Description: APFS access library -- Python 2 bindings
- libfsapfs is a library to access the Apple File System (APFS).
- .
- This package includes Python 2 bindings.
 
 Package: python3-fsapfs
 Section: python

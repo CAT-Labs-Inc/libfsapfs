@@ -1,3 +1,13 @@
+libfsapfs (20190210-1.1) unstable; urgency=low
+
+  * Non-maintainer upload.
+  * Remove the Python 2 bindings. (Closes: #936858)
+
+  [ Samuel Henrique ]
+  * Add salsa-ci.yml
+
+ -- Adrian Bunk <bunk@debian.org>  Sat, 18 Jan 2020 15:57:24 +0200
+
 libfsapfs (20190210-1) unstable; urgency=medium
 
   * Enable hardening options

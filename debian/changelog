@@ -1,3 +1,9 @@
+libfsapfs (20190210-1build2) focal; urgency=medium
+
+  * No-change rebuild to build with python3.8.
+
+ -- Matthias Klose <doko@ubuntu.com>  Sat, 25 Jan 2020 04:33:19 +0000
+
 libfsapfs (20190210-1build1) focal; urgency=medium
 
   * No-change rebuild to generate dependencies on python2.

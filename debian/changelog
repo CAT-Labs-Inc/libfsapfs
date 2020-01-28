@@ -1,3 +1,9 @@
+libfsapfs (20190210-1ubuntu1) focal; urgency=medium
+
+  * Build-depend on python-all-dev.
+
+ -- Matthias Klose <doko@ubuntu.com>  Tue, 28 Jan 2020 07:56:49 +0100
+
 libfsapfs (20190210-1build2) focal; urgency=medium
 
   * No-change rebuild to build with python3.8.

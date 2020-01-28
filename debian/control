@@ -8,7 +8,7 @@ Build-Depends: debhelper (>= 11),
  libbfio-dev (>= 20160108),
  libfuse-dev,
  libssl-dev,
- python-dev, python3-dev,
+ python-all-dev, python3-dev,
 Standards-Version: 4.3.0
 Section: libs
 Homepage: https://github.com/libyal/libfsapfs

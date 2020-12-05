@@ -1,22 +1,22 @@
 /*
  * Library buffer_data_handle type test program
  *
- * Copyright (C) 2018-2019, Joachim Metz <joachim.metz@gmail.com>
+ * Copyright (C) 2018-2020, Joachim Metz <joachim.metz@gmail.com>
  *
  * Refer to AUTHORS for acknowledgements.
  *
- * This software is free software: you can redistribute it and/or modify
+ * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU Lesser General Public License as published by
  * the Free Software Foundation, either version 3 of the License, or
  * (at your option) any later version.
  *
- * This software is distributed in the hope that it will be useful,
+ * This program is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
  * GNU General Public License for more details.
  *
  * You should have received a copy of the GNU Lesser General Public License
- * along with this software.  If not, see <http://www.gnu.org/licenses/>.
+ * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
 #include <common.h>
@@ -63,6 +63,42 @@ int fsapfs_test_buffer_data_handle_initialize(
 	          &buffer_data_handle,
 	          fsapfs_test_buffer_data_handle_data1,
 	          16,
+	          &error );
+
+	FSAPFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	FSAPFS_TEST_ASSERT_IS_NOT_NULL(
+	 "buffer_data_handle",
+	 buffer_data_handle );
+
+	FSAPFS_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = libfsapfs_buffer_data_handle_free(
+	          &buffer_data_handle,
+	          &error );
+
+	FSAPFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	FSAPFS_TEST_ASSERT_IS_NULL(
+	 "buffer_data_handle",
+	 buffer_data_handle );
+
+	FSAPFS_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = libfsapfs_buffer_data_handle_initialize(
+	          &buffer_data_handle,
+	          NULL,
+	          0,
 	          &error );
 
 	FSAPFS_TEST_ASSERT_EQUAL_INT(
@@ -331,6 +367,7 @@ int fsapfs_test_buffer_data_handle_read_segment_data(
 	libcerror_error_t *error                           = NULL;
 	libfsapfs_buffer_data_handle_t *buffer_data_handle = NULL;
 	ssize_t read_count                                 = 0;
+	off64_t offset                                     = 0;
 	int result                                         = 0;
 
 	/* Initialize test
@@ -386,6 +423,8 @@ int fsapfs_test_buffer_data_handle_read_segment_data(
 	 result,
 	 0 );
 
+	/* Read buffer on last segment boundary
+	 */
 	read_count = libfsapfs_buffer_data_handle_read_segment_data(
 	              buffer_data_handle,
 	              NULL,
@@ -416,6 +455,8 @@ int fsapfs_test_buffer_data_handle_read_segment_data(
 	 result,
 	 0 );
 
+	/* Read buffer beyond last segment
+	 */
 	read_count = libfsapfs_buffer_data_handle_read_segment_data(
 	              buffer_data_handle,
 	              NULL,
@@ -436,6 +477,25 @@ int fsapfs_test_buffer_data_handle_read_segment_data(
 	 "error",
 	 error );
 
+	/* Initialize test
+	 */
+	offset = libfsapfs_buffer_data_handle_seek_segment_offset(
+	          buffer_data_handle,
+	          NULL,
+	          0,
+	          0,
+	          0,
+	          &error );
+
+	FSAPFS_TEST_ASSERT_EQUAL_INT64(
+	 "offset",
+	 offset,
+	 (int64_t) 0 );
+
+	FSAPFS_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
 	/* Test error cases
 	 */
 	read_count = libfsapfs_buffer_data_handle_read_segment_data(
@@ -448,6 +508,33 @@ int fsapfs_test_buffer_data_handle_read_segment_data(
 	              0,
 	              0,
 	              &error );
+
+	FSAPFS_TEST_ASSERT_EQUAL_INT64(
+	 "read_count",
+	 read_count,
+	 (ssize_t) -1 );
+
+	FSAPFS_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	buffer_data_handle->current_offset = -1;
+
+	read_count = libfsapfs_buffer_data_handle_read_segment_data(
+	              buffer_data_handle,
+	              NULL,
+	              0,
+	              0,
+	              segment_data,
+	              16,
+	              0,
+	              0,
+	              &error );
+
+	buffer_data_handle->current_offset = 0;
 
 	FSAPFS_TEST_ASSERT_EQUAL_INT64(
 	 "read_count",
@@ -549,6 +636,43 @@ int fsapfs_test_buffer_data_handle_read_segment_data(
 	 "error",
 	 error );
 
+#if defined( HAVE_FSAPFS_TEST_MEMORY ) && defined( OPTIMIZATION_DISABLED )
+
+	/* Test libfsapfs_buffer_data_handle_read_segment_data with memcpy failing
+	 */
+	fsapfs_test_memcpy_attempts_before_fail = 0;
+
+	read_count = libfsapfs_buffer_data_handle_read_segment_data(
+	              buffer_data_handle,
+	              NULL,
+	              0,
+	              0,
+	              segment_data,
+	              12,
+	              0,
+	              0,
+	              &error );
+
+	if( fsapfs_test_memcpy_attempts_before_fail != -1 )
+	{
+		fsapfs_test_memcpy_attempts_before_fail = -1;
+	}
+	else
+	{
+		FSAPFS_TEST_ASSERT_EQUAL_INT64(
+		 "read_count",
+		 read_count,
+		 (ssize_t) -1 );
+
+		FSAPFS_TEST_ASSERT_IS_NOT_NULL(
+		 "error",
+		 error );
+
+		libcerror_error_free(
+		 &error );
+	}
+#endif /* defined( HAVE_FSAPFS_TEST_MEMORY ) && defined( OPTIMIZATION_DISABLED ) */
+
 	return( 1 );
 
 on_error:
@@ -565,7 +689,6 @@ on_error:
 	}
 	return( 0 );
 }
-
 
 /* Tests the libfsapfs_buffer_data_handle_seek_segment_offset function
  * Returns 1 if successful or 0 if not
@@ -755,7 +878,11 @@ int main(
 
 	return( EXIT_SUCCESS );
 
+#if defined( __GNUC__ ) && !defined( LIBFSAPFS_DLL_IMPORT )
+
 on_error:
 	return( EXIT_FAILURE );
+
+#endif /* defined( __GNUC__ ) && !defined( LIBFSAPFS_DLL_IMPORT ) */
 }
 

@@ -1,22 +1,22 @@
 /*
  * Library to access the Apple File System (APFS) format
  *
- * Copyright (C) 2018-2019, Joachim Metz <joachim.metz@gmail.com>
+ * Copyright (C) 2018-2020, Joachim Metz <joachim.metz@gmail.com>
  *
  * Refer to AUTHORS for acknowledgements.
  *
- * This software is free software: you can redistribute it and/or modify
+ * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU Lesser General Public License as published by
  * the Free Software Foundation, either version 3 of the License, or
  * (at your option) any later version.
  *
- * This software is distributed in the hope that it will be useful,
+ * This program is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
  * GNU General Public License for more details.
  *
  * You should have received a copy of the GNU Lesser General Public License
- * along with this software.  If not, see <http://www.gnu.org/licenses/>.
+ * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
 #if !defined( _LIBFSAPFS_H )
@@ -304,6 +304,14 @@ int libfsapfs_container_get_identifier(
      size_t uuid_data_size,
      libfsapfs_error_t **error );
 
+/* Determines if the container is locked
+ * Returns 1 if locked, 0 if not or -1 on error
+ */
+LIBFSAPFS_EXTERN \
+int libfsapfs_container_is_locked(
+     libfsapfs_container_t *container,
+     libfsapfs_error_t **error );
+
 /* Retrieves the number of volumes
  * Returns 1 if successful or -1 on error
  */
@@ -336,66 +344,23 @@ int libfsapfs_volume_free(
      libfsapfs_volume_t **volume,
      libfsapfs_error_t **error );
 
-/* Signals the volume to abort its current activity
- * Returns 1 if successful or -1 on error
- */
-LIBFSAPFS_EXTERN \
-int libfsapfs_volume_signal_abort(
-     libfsapfs_volume_t *volume,
-     libfsapfs_error_t **error );
-
-/* Opens a volume
- * Returns 1 if successful or -1 on error
- */
-LIBFSAPFS_EXTERN \
-int libfsapfs_volume_open(
-     libfsapfs_volume_t *volume,
-     const char *filename,
-     int access_flags,
-     libfsapfs_error_t **error );
-
-#if defined( LIBFSAPFS_HAVE_WIDE_CHARACTER_TYPE )
-
-/* Opens a volume
- * Returns 1 if successful or -1 on error
- */
-LIBFSAPFS_EXTERN \
-int libfsapfs_volume_open_wide(
-     libfsapfs_volume_t *volume,
-     const wchar_t *filename,
-     int access_flags,
-     libfsapfs_error_t **error );
-
-#endif /* defined( LIBFSAPFS_HAVE_WIDE_CHARACTER_TYPE ) */
-
-#if defined( LIBFSAPFS_HAVE_BFIO )
-
-/* Opens a volume using a Basic File IO (bfio) handle
- * Returns 1 if successful or -1 on error
- */
-LIBFSAPFS_EXTERN \
-int libfsapfs_volume_open_file_io_handle(
-     libfsapfs_volume_t *volume,
-     libbfio_handle_t *file_io_handle,
-     int access_flags,
-     libfsapfs_error_t **error );
-
-#endif /* defined( LIBFSAPFS_HAVE_BFIO ) */
-
-/* Closes a volume
- * Returns 0 if successful or -1 on error
- */
-LIBFSAPFS_EXTERN \
-int libfsapfs_volume_close(
-     libfsapfs_volume_t *volume,
-     libfsapfs_error_t **error );
-
 /* Unlocks the volume
  * Returns 1 if the volume is unlocked, 0 if not or -1 on error
  */
 LIBFSAPFS_EXTERN \
 int libfsapfs_volume_unlock(
      libfsapfs_volume_t *volume,
+     libfsapfs_error_t **error );
+
+/* Retrieves the feature flags
+ * Returns 1 if successful or -1 on error
+ */
+LIBFSAPFS_EXTERN \
+int libfsapfs_volume_get_features_flags(
+     libfsapfs_volume_t *volume,
+     uint64_t *compatible_features_flags,
+     uint64_t *incompatible_features_flags,
+     uint64_t *read_only_compatible_features_flags,
      libfsapfs_error_t **error );
 
 /* Retrieves the size
@@ -521,7 +486,7 @@ int libfsapfs_volume_get_next_file_entry_identifier(
      uint64_t *identifier,
      libfsapfs_error_t **error );
 
-/* Retrieves a specific file entry
+/* Retrieves the file entry for a specific identifier
  * Returns 1 if successful, 0 if not available or -1 on error
  */
 LIBFSAPFS_EXTERN \
@@ -560,6 +525,80 @@ int libfsapfs_volume_get_file_entry_by_utf16_path(
      const uint16_t *utf16_string,
      size_t utf16_string_length,
      libfsapfs_file_entry_t **file_entry,
+     libfsapfs_error_t **error );
+
+/* Retrieves the number of snapshots
+ * Returns 1 if successful or -1 on error
+ */
+LIBFSAPFS_EXTERN \
+int libfsapfs_volume_get_number_of_snapshots(
+     libfsapfs_volume_t *volume,
+     int *number_of_snapshots,
+     libfsapfs_error_t **error );
+
+/* Retrieves a specific of snapshot
+ * The snapshot reference must be freed after use with libfsapfs_snapshot_free
+ * Returns 1 if successful or -1 on error
+ */
+LIBFSAPFS_EXTERN \
+int libfsapfs_volume_get_snapshot_by_index(
+     libfsapfs_volume_t *volume,
+     int snapshot_index,
+     libfsapfs_snapshot_t **snapshot,
+     libfsapfs_error_t **error );
+
+/* -------------------------------------------------------------------------
+ * Snapshot functions
+ * ------------------------------------------------------------------------- */
+
+/* Frees a snapshot
+ * Returns 1 if successful or -1 on error
+ */
+LIBFSAPFS_EXTERN \
+int libfsapfs_snapshot_free(
+     libfsapfs_snapshot_t **snapshot,
+     libfsapfs_error_t **error );
+
+/* Retrieves the size of the UTF-8 encoded name
+ * The returned size includes the end of string character
+ * Returns 1 if successful or -1 on error
+ */
+LIBFSAPFS_EXTERN \
+int libfsapfs_snapshot_get_utf8_name_size(
+     libfsapfs_snapshot_t *snapshot,
+     size_t *utf8_string_size,
+     libfsapfs_error_t **error );
+
+/* Retrieves the UTF-8 encoded name
+ * The size should include the end of string character
+ * Returns 1 if successful or -1 on error
+ */
+LIBFSAPFS_EXTERN \
+int libfsapfs_snapshot_get_utf8_name(
+     libfsapfs_snapshot_t *snapshot,
+     uint8_t *utf8_string,
+     size_t utf8_string_size,
+     libfsapfs_error_t **error );
+
+/* Retrieves the size of the UTF-16 encoded name
+ * The returned size includes the end of string character
+ * Returns 1 if successful or -1 on error
+ */
+LIBFSAPFS_EXTERN \
+int libfsapfs_snapshot_get_utf16_name_size(
+     libfsapfs_snapshot_t *snapshot,
+     size_t *utf16_string_size,
+     libfsapfs_error_t **error );
+
+/* Retrieves the UTF-16 encoded name
+ * The size should include the end of string character
+ * Returns 1 if successful or -1 on error
+ */
+LIBFSAPFS_EXTERN \
+int libfsapfs_snapshot_get_utf16_name(
+     libfsapfs_snapshot_t *snapshot,
+     uint16_t *utf16_string,
+     size_t utf16_string_size,
      libfsapfs_error_t **error );
 
 /* -------------------------------------------------------------------------
@@ -625,6 +664,17 @@ int libfsapfs_file_entry_get_modification_time(
      int64_t *posix_time,
      libfsapfs_error_t **error );
 
+/* Retrieves the access date and time
+ * The timestamp is a signed 64-bit POSIX date and time value in number of nano seconds
+ * This value is retrieved from the inode
+ * Returns 1 if successful or -1 on error
+ */
+LIBFSAPFS_EXTERN \
+int libfsapfs_file_entry_get_access_time(
+     libfsapfs_file_entry_t *file_entry,
+     int64_t *posix_time,
+     libfsapfs_error_t **error );
+
 /* Retrieves the inode change date and time
  * The timestamp is a signed 64-bit POSIX date and time value in number of nano seconds
  * This value is retrieved from the inode
@@ -636,13 +686,13 @@ int libfsapfs_file_entry_get_inode_change_time(
      int64_t *posix_time,
      libfsapfs_error_t **error );
 
-/* Retrieves the access date and time
+/* Retrieves the added date and time
  * The timestamp is a signed 64-bit POSIX date and time value in number of nano seconds
- * This value is retrieved from the inode
- * Returns 1 if successful or -1 on error
+ * This value is retrieved from the directory record
+ * Returns 1 if successful, 0 if not available or -1 on error
  */
 LIBFSAPFS_EXTERN \
-int libfsapfs_file_entry_get_access_time(
+int libfsapfs_file_entry_get_added_time(
      libfsapfs_file_entry_t *file_entry,
      int64_t *posix_time,
      libfsapfs_error_t **error );
@@ -684,7 +734,7 @@ int libfsapfs_file_entry_get_file_mode(
 LIBFSAPFS_EXTERN \
 int libfsapfs_file_entry_get_utf8_name_size(
      libfsapfs_file_entry_t *file_entry,
-     size_t *utf8_name_size,
+     size_t *utf8_string_size,
      libfsapfs_error_t **error );
 
 /* Retrieves the UTF-8 encoded name
@@ -695,8 +745,8 @@ int libfsapfs_file_entry_get_utf8_name_size(
 LIBFSAPFS_EXTERN \
 int libfsapfs_file_entry_get_utf8_name(
      libfsapfs_file_entry_t *file_entry,
-     uint8_t *utf8_name,
-     size_t utf8_name_size,
+     uint8_t *utf8_string,
+     size_t utf8_string_size,
      libfsapfs_error_t **error );
 
 /* Retrieves the size of the UTF-16 encoded name
@@ -707,7 +757,7 @@ int libfsapfs_file_entry_get_utf8_name(
 LIBFSAPFS_EXTERN \
 int libfsapfs_file_entry_get_utf16_name_size(
      libfsapfs_file_entry_t *file_entry,
-     size_t *utf16_name_size,
+     size_t *utf16_string_size,
      libfsapfs_error_t **error );
 
 /* Retrieves the UTF-16 encoded name
@@ -718,8 +768,8 @@ int libfsapfs_file_entry_get_utf16_name_size(
 LIBFSAPFS_EXTERN \
 int libfsapfs_file_entry_get_utf16_name(
      libfsapfs_file_entry_t *file_entry,
-     uint16_t *utf16_name,
-     size_t utf16_name_size,
+     uint16_t *utf16_string,
+     size_t utf16_string_size,
      libfsapfs_error_t **error );
 
 /* Retrieves the size of the UTF-8 encoded symbolic link target

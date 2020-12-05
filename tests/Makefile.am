@@ -30,12 +30,15 @@ endif
 TESTS = \
 	test_library.sh \
 	test_fsapfsinfo.sh \
+	test_fsapfsinfo_bodyfile.sh \
 	$(TESTS_PYFSAPFS)
 
 check_SCRIPTS = \
 	pyfsapfs_test_support.py \
 	test_fsapfsinfo.sh \
+	test_fsapfsinfo_bodyfile.sh \
 	test_library.sh \
+	test_manpage.sh \
 	test_python_module.sh \
 	test_runner.sh
 
@@ -60,11 +63,19 @@ check_PROGRAMS = \
 	fsapfs_test_container_reaper \
 	fsapfs_test_container_superblock \
 	fsapfs_test_data_block \
+	fsapfs_test_data_block_data_handle \
+	fsapfs_test_data_block_vector \
+	fsapfs_test_data_stream \
+	fsapfs_test_deflate \
 	fsapfs_test_directory_record \
 	fsapfs_test_encryption_context \
 	fsapfs_test_error \
+	fsapfs_test_extended_attribute \
+	fsapfs_test_extent_reference_tree \
 	fsapfs_test_file_extent \
 	fsapfs_test_file_system_btree \
+	fsapfs_test_file_system_data_handle \
+	fsapfs_test_fusion_middle_tree \
 	fsapfs_test_inode \
 	fsapfs_test_io_handle \
 	fsapfs_test_key_bag_entry \
@@ -77,6 +88,10 @@ check_PROGRAMS = \
 	fsapfs_test_object_map \
 	fsapfs_test_object_map_btree \
 	fsapfs_test_object_map_descriptor \
+	fsapfs_test_profiler \
+	fsapfs_test_snapshot \
+	fsapfs_test_snapshot_metadata \
+	fsapfs_test_snapshot_metadata_tree \
 	fsapfs_test_space_manager \
 	fsapfs_test_support \
 	fsapfs_test_volume \
@@ -220,6 +235,9 @@ fsapfs_test_compressed_data_handle_SOURCES = \
 	fsapfs_test_unused.h
 
 fsapfs_test_compressed_data_handle_LDADD = \
+	@LIBFDATA_LIBADD@ \
+	@LIBCNOTIFY_LIBADD@ \
+	@LIBCDATA_LIBADD@ \
 	../libfsapfs/libfsapfs.la \
 	@LIBCERROR_LIBADD@
 
@@ -344,6 +362,8 @@ fsapfs_test_container_superblock_LDADD = \
 
 fsapfs_test_data_block_SOURCES = \
 	fsapfs_test_data_block.c \
+	fsapfs_test_functions.c fsapfs_test_functions.h \
+	fsapfs_test_libbfio.h \
 	fsapfs_test_libcerror.h \
 	fsapfs_test_libfsapfs.h \
 	fsapfs_test_macros.h \
@@ -351,6 +371,79 @@ fsapfs_test_data_block_SOURCES = \
 	fsapfs_test_unused.h
 
 fsapfs_test_data_block_LDADD = \
+	@LIBBFIO_LIBADD@ \
+	@LIBCPATH_LIBADD@ \
+	@LIBCFILE_LIBADD@ \
+	@LIBUNA_LIBADD@ \
+	@LIBCSPLIT_LIBADD@ \
+	@LIBCNOTIFY_LIBADD@ \
+	@LIBCLOCALE_LIBADD@ \
+	@LIBCDATA_LIBADD@ \
+	../libfsapfs/libfsapfs.la \
+	@LIBCERROR_LIBADD@
+
+fsapfs_test_data_block_data_handle_SOURCES = \
+	fsapfs_test_data_block_data_handle.c \
+	fsapfs_test_functions.c fsapfs_test_functions.h \
+	fsapfs_test_libbfio.h \
+	fsapfs_test_libcdata.h \
+	fsapfs_test_libcerror.h \
+	fsapfs_test_libfsapfs.h \
+	fsapfs_test_macros.h \
+	fsapfs_test_memory.c fsapfs_test_memory.h \
+	fsapfs_test_unused.h
+
+fsapfs_test_data_block_data_handle_LDADD = \
+	@LIBBFIO_LIBADD@ \
+	@LIBCPATH_LIBADD@ \
+	@LIBCFILE_LIBADD@ \
+	@LIBUNA_LIBADD@ \
+	@LIBCSPLIT_LIBADD@ \
+	@LIBCNOTIFY_LIBADD@ \
+	@LIBCLOCALE_LIBADD@ \
+	@LIBCDATA_LIBADD@ \
+	../libfsapfs/libfsapfs.la \
+	@LIBCERROR_LIBADD@
+
+fsapfs_test_data_block_vector_SOURCES = \
+	fsapfs_test_data_block_vector.c \
+	fsapfs_test_libcdata.h \
+	fsapfs_test_libcerror.h \
+	fsapfs_test_libfdata.h \
+	fsapfs_test_libfsapfs.h \
+	fsapfs_test_macros.h \
+	fsapfs_test_memory.c fsapfs_test_memory.h \
+	fsapfs_test_unused.h
+
+fsapfs_test_data_block_vector_LDADD = \
+	@LIBFDATA_LIBADD@ \
+	@LIBCDATA_LIBADD@ \
+	../libfsapfs/libfsapfs.la \
+	@LIBCERROR_LIBADD@
+
+fsapfs_test_data_stream_SOURCES = \
+	fsapfs_test_data_stream.c \
+	fsapfs_test_libcerror.h \
+	fsapfs_test_libfdata.h \
+	fsapfs_test_libfsapfs.h \
+	fsapfs_test_macros.h \
+	fsapfs_test_unused.h
+
+fsapfs_test_data_stream_LDADD = \
+	@LIBFDATA_LIBADD@ \
+	../libfsapfs/libfsapfs.la \
+	@LIBCERROR_LIBADD@
+
+fsapfs_test_deflate_SOURCES = \
+	fsapfs_test_deflate.c \
+	fsapfs_test_libcerror.h \
+	fsapfs_test_libcnotify.h \
+	fsapfs_test_libfsapfs.h \
+	fsapfs_test_macros.h \
+	fsapfs_test_unused.h
+
+fsapfs_test_deflate_LDADD = \
+	@LIBCNOTIFY_LIBADD@ \
 	../libfsapfs/libfsapfs.la \
 	@LIBCERROR_LIBADD@
 
@@ -387,6 +480,30 @@ fsapfs_test_error_SOURCES = \
 fsapfs_test_error_LDADD = \
 	../libfsapfs/libfsapfs.la
 
+fsapfs_test_extended_attribute_SOURCES = \
+	fsapfs_test_extended_attribute.c \
+	fsapfs_test_libcerror.h \
+	fsapfs_test_libfsapfs.h \
+	fsapfs_test_macros.h \
+	fsapfs_test_memory.c fsapfs_test_memory.h \
+	fsapfs_test_unused.h
+
+fsapfs_test_extended_attribute_LDADD = \
+	../libfsapfs/libfsapfs.la \
+	@LIBCERROR_LIBADD@
+
+fsapfs_test_extent_reference_tree_SOURCES = \
+	fsapfs_test_extent_reference_tree.c \
+	fsapfs_test_libcerror.h \
+	fsapfs_test_libfsapfs.h \
+	fsapfs_test_macros.h \
+	fsapfs_test_memory.c fsapfs_test_memory.h \
+	fsapfs_test_unused.h
+
+fsapfs_test_extent_reference_tree_LDADD = \
+	../libfsapfs/libfsapfs.la \
+	@LIBCERROR_LIBADD@
+
 fsapfs_test_file_extent_SOURCES = \
 	fsapfs_test_file_extent.c \
 	fsapfs_test_libcerror.h \
@@ -418,6 +535,30 @@ fsapfs_test_file_system_btree_LDADD = \
 	@LIBCNOTIFY_LIBADD@ \
 	@LIBCLOCALE_LIBADD@ \
 	@LIBCDATA_LIBADD@ \
+	../libfsapfs/libfsapfs.la \
+	@LIBCERROR_LIBADD@
+
+fsapfs_test_file_system_data_handle_SOURCES = \
+	fsapfs_test_file_system_data_handle.c \
+	fsapfs_test_libcerror.h \
+	fsapfs_test_libfsapfs.h \
+	fsapfs_test_macros.h \
+	fsapfs_test_memory.c fsapfs_test_memory.h \
+	fsapfs_test_unused.h
+
+fsapfs_test_file_system_data_handle_LDADD = \
+	../libfsapfs/libfsapfs.la \
+	@LIBCERROR_LIBADD@
+
+fsapfs_test_fusion_middle_tree_SOURCES = \
+	fsapfs_test_fusion_middle_tree.c \
+	fsapfs_test_libcerror.h \
+	fsapfs_test_libfsapfs.h \
+	fsapfs_test_macros.h \
+	fsapfs_test_memory.c fsapfs_test_memory.h \
+	fsapfs_test_unused.h
+
+fsapfs_test_fusion_middle_tree_LDADD = \
 	../libfsapfs/libfsapfs.la \
 	@LIBCERROR_LIBADD@
 
@@ -593,6 +734,54 @@ fsapfs_test_object_map_descriptor_SOURCES = \
 	fsapfs_test_unused.h
 
 fsapfs_test_object_map_descriptor_LDADD = \
+	../libfsapfs/libfsapfs.la \
+	@LIBCERROR_LIBADD@
+
+fsapfs_test_profiler_SOURCES = \
+	fsapfs_test_libcerror.h \
+	fsapfs_test_libfsapfs.h \
+	fsapfs_test_macros.h \
+	fsapfs_test_memory.c fsapfs_test_memory.h \
+	fsapfs_test_profiler.c \
+	fsapfs_test_unused.h
+
+fsapfs_test_profiler_LDADD = \
+	../libfsapfs/libfsapfs.la \
+	@LIBCERROR_LIBADD@
+
+fsapfs_test_snapshot_SOURCES = \
+	fsapfs_test_libcerror.h \
+	fsapfs_test_libfsapfs.h \
+	fsapfs_test_macros.h \
+	fsapfs_test_memory.c fsapfs_test_memory.h \
+	fsapfs_test_snapshot.c \
+	fsapfs_test_unused.h
+
+fsapfs_test_snapshot_LDADD = \
+	../libfsapfs/libfsapfs.la \
+	@LIBCERROR_LIBADD@
+
+fsapfs_test_snapshot_metadata_SOURCES = \
+	fsapfs_test_libcerror.h \
+	fsapfs_test_libfsapfs.h \
+	fsapfs_test_macros.h \
+	fsapfs_test_memory.c fsapfs_test_memory.h \
+	fsapfs_test_snapshot_metadata.c \
+	fsapfs_test_unused.h
+
+fsapfs_test_snapshot_metadata_LDADD = \
+	../libfsapfs/libfsapfs.la \
+	@LIBCERROR_LIBADD@
+
+fsapfs_test_snapshot_metadata_tree_SOURCES = \
+	fsapfs_test_libcerror.h \
+	fsapfs_test_libfsapfs.h \
+	fsapfs_test_macros.h \
+	fsapfs_test_memory.c fsapfs_test_memory.h \
+	fsapfs_test_snapshot_metadata_tree.c \
+	fsapfs_test_unused.h
+
+fsapfs_test_snapshot_metadata_tree_LDADD = \
 	../libfsapfs/libfsapfs.la \
 	@LIBCERROR_LIBADD@
 

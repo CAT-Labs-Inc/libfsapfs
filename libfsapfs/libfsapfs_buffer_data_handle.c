@@ -1,22 +1,22 @@
 /*
  * The buffer data handle functions
  *
- * Copyright (C) 2018-2019, Joachim Metz <joachim.metz@gmail.com>
+ * Copyright (C) 2018-2020, Joachim Metz <joachim.metz@gmail.com>
  *
  * Refer to AUTHORS for acknowledgements.
  *
- * This software is free software: you can redistribute it and/or modify
+ * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU Lesser General Public License as published by
  * the Free Software Foundation, either version 3 of the License, or
  * (at your option) any later version.
  *
- * This software is distributed in the hope that it will be useful,
+ * This program is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
  * GNU General Public License for more details.
  *
  * You should have received a copy of the GNU Lesser General Public License
- * along with this software.  If not, see <http://www.gnu.org/licenses/>.
+ * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
 #include <common.h>
@@ -27,7 +27,7 @@
 #include "libfsapfs_libcerror.h"
 #include "libfsapfs_unused.h"
 
-/* Creates buffer data handle
+/* Creates a buffer data handle
  * Make sure the value data_handle is referencing, is set to NULL
  * Returns 1 if successful or -1 on error
  */
@@ -61,16 +61,19 @@ int libfsapfs_buffer_data_handle_initialize(
 
 		return( -1 );
 	}
-	if( data == NULL )
+	if( data_size > 0 )
 	{
-		libcerror_error_set(
-		 error,
-		 LIBCERROR_ERROR_DOMAIN_ARGUMENTS,
-		 LIBCERROR_ARGUMENT_ERROR_INVALID_VALUE,
-		 "%s: invalid data.",
-		 function );
+		if( data == NULL )
+		{
+			libcerror_error_set(
+			 error,
+			 LIBCERROR_ERROR_DOMAIN_ARGUMENTS,
+			 LIBCERROR_ARGUMENT_ERROR_INVALID_VALUE,
+			 "%s: invalid data.",
+			 function );
 
-		return( -1 );
+			return( -1 );
+		}
 	}
 	if( data_size > (size_t) SSIZE_MAX )
 	{
@@ -127,7 +130,7 @@ on_error:
 	return( -1 );
 }
 
-/* Frees data handle
+/* Frees a buffer data handle
  * Returns 1 if successful or -1 on error
  */
 int libfsapfs_buffer_data_handle_free(
@@ -191,6 +194,17 @@ ssize_t libfsapfs_buffer_data_handle_read_segment_data(
 
 		return( -1 );
 	}
+	if( data_handle->current_offset < 0 )
+	{
+		libcerror_error_set(
+		 error,
+		 LIBCERROR_ERROR_DOMAIN_ARGUMENTS,
+		 LIBCERROR_ARGUMENT_ERROR_VALUE_OUT_OF_BOUNDS,
+		 "%s: invalid data handle - current offset value out of bounds.",
+		 function );
+
+		return( -1 );
+	}
 	if( segment_index != 0 )
 	{
 		libcerror_error_set(
@@ -224,11 +238,11 @@ ssize_t libfsapfs_buffer_data_handle_read_segment_data(
 
 		return( -1 );
 	}
-	if( data_handle->current_segment_offset >= (off64_t) data_handle->data_size )
+	if( data_handle->current_offset >= (off64_t) data_handle->data_size )
 	{
 		return( 0 );
 	}
-	read_size = data_handle->data_size - (size_t) data_handle->current_segment_offset;
+	read_size = data_handle->data_size - (size_t) data_handle->current_offset;
 
 	if( read_size > segment_data_size )
 	{
@@ -236,7 +250,7 @@ ssize_t libfsapfs_buffer_data_handle_read_segment_data(
 	}
 	if( memory_copy(
 	     segment_data,
-	     &( data_handle->data[ data_handle->current_segment_offset ] ),
+	     &( data_handle->data[ data_handle->current_offset ] ),
 	     read_size ) == NULL )
 	{
 		libcerror_error_set(
@@ -248,7 +262,7 @@ ssize_t libfsapfs_buffer_data_handle_read_segment_data(
 
 		return( -1 );
 	}
-	data_handle->current_segment_offset += read_size;
+	data_handle->current_offset += read_size;
 
 	return( (ssize_t) read_size );
 }
@@ -303,7 +317,7 @@ off64_t libfsapfs_buffer_data_handle_seek_segment_offset(
 
 		return( -1 );
 	}
-	data_handle->current_segment_offset = segment_offset;
+	data_handle->current_offset = segment_offset;
 
 	return( segment_offset );
 }

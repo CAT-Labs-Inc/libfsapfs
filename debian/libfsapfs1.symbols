@@ -17,6 +17,7 @@ libfsapfs.so.1 libfsapfs1 #MINVER#
  (optional|regex)^libuna_.* 0
  (optional|regex)^libfsapfs_internal_.* 0
  (optional)lzvn_oppcode_types@Base 0
+ (optional|regex)^special_case_folding_.* 0
  fsapfs_container_signature@Base 20181215
  fsapfs_volume_signature@Base 20181215
  libfsapfs_btree_entry_free@Base 20181215
@@ -66,6 +67,9 @@ libfsapfs.so.1 libfsapfs1 #MINVER#
  libfsapfs_compressed_data_handle_initialize@Base 20181215
  libfsapfs_compressed_data_handle_read_segment_data@Base 20181215
  libfsapfs_compressed_data_handle_seek_segment_offset@Base 20181215
+ libfsapfs_compressed_data_header_free@Base 20201107
+ libfsapfs_compressed_data_header_initialize@Base 20201107
+ libfsapfs_compressed_data_header_read_data@Base 20201107
  libfsapfs_container_close@Base 20181215
  libfsapfs_container_data_handle_free@Base 20181215
  libfsapfs_container_data_handle_initialize@Base 20181215
@@ -76,6 +80,7 @@ libfsapfs.so.1 libfsapfs1 #MINVER#
  libfsapfs_container_get_size@Base 20181215
  libfsapfs_container_get_volume_by_index@Base 20181215
  libfsapfs_container_initialize@Base 20181215
+ libfsapfs_container_is_locked@Base 20201107
  libfsapfs_container_key_bag_free@Base 20181215
  libfsapfs_container_key_bag_get_volume_key_bag_extent_by_identifier@Base 20181215
  libfsapfs_container_key_bag_get_volume_master_key_by_identifier@Base 20181215
@@ -102,6 +107,7 @@ libfsapfs.so.1 libfsapfs1 #MINVER#
  libfsapfs_data_block_free@Base 20181215
  libfsapfs_data_block_initialize@Base 20181215
  libfsapfs_data_block_read@Base 20181215
+ libfsapfs_data_block_vector_initialize@Base 20201107
  libfsapfs_data_stream_initialize_from_compressed_data_stream@Base 20181215
  libfsapfs_data_stream_initialize_from_data@Base 20181215
  libfsapfs_data_stream_initialize_from_file_extents@Base 20181215
@@ -111,9 +117,15 @@ libfsapfs.so.1 libfsapfs1 #MINVER#
  libfsapfs_deflate_calculate_adler32@Base 20181215
  libfsapfs_deflate_decode_huffman@Base 20181215
  libfsapfs_deflate_decompress@Base 20181215
+ libfsapfs_deflate_decompress_zlib@Base 20201107
+ libfsapfs_deflate_fixed_huffman_distances_table@Base 20201107
+ libfsapfs_deflate_fixed_huffman_literals_table@Base 20201107
+ libfsapfs_deflate_fixed_huffman_tables_initialized@Base 20201107
  libfsapfs_deflate_huffman_table_construct@Base 20181215
  libfsapfs_deflate_initialize_dynamic_huffman_tables@Base 20181215
  libfsapfs_deflate_initialize_fixed_huffman_tables@Base 20181215
+ libfsapfs_deflate_read_block@Base 20201107
+ libfsapfs_deflate_read_data_header@Base 20201107
  libfsapfs_directory_record_clone@Base 20181215
  libfsapfs_directory_record_compare_name_with_utf16_string@Base 20181215
  libfsapfs_directory_record_compare_name_with_utf8_string@Base 20181215
@@ -160,6 +172,7 @@ libfsapfs.so.1 libfsapfs1 #MINVER#
  libfsapfs_extent_reference_tree_read_file_io_handle@Base 20190210
  libfsapfs_file_entry_free@Base 20181215
  libfsapfs_file_entry_get_access_time@Base 20181215
+ libfsapfs_file_entry_get_added_time@Base 20201107
  libfsapfs_file_entry_get_creation_time@Base 20181215
  libfsapfs_file_entry_get_extended_attribute_by_index@Base 20181215
  libfsapfs_file_entry_get_extended_attribute_by_utf16_name@Base 20190210
@@ -287,6 +300,7 @@ libfsapfs.so.1 libfsapfs1 #MINVER#
  libfsapfs_name_case_folding_mappings_0x000104b0@Base 20181215
  libfsapfs_name_case_folding_mappings_0x00010c80@Base 20181215
  libfsapfs_name_case_folding_mappings_0x000118a0@Base 20181215
+ libfsapfs_name_case_folding_mappings_0x00016e40@Base 20201107
  libfsapfs_name_case_folding_mappings_0x0001e900@Base 20181215
  libfsapfs_name_compare_with_utf16_string@Base 20181215
  libfsapfs_name_compare_with_utf8_string@Base 20181215
@@ -307,6 +321,8 @@ libfsapfs.so.1 libfsapfs1 #MINVER#
  libfsapfs_name_decomposition_mappings_0x00002200@Base 20181215
  libfsapfs_name_decomposition_mappings_0x00002ad8@Base 20181215
  libfsapfs_name_decomposition_mappings_0x00003048@Base 20181215
+ libfsapfs_name_decomposition_mappings_0x0000ac00@Base 20201107
+ libfsapfs_name_decomposition_mappings_0x0000d7a0@Base 20201107
  libfsapfs_name_decomposition_mappings_0x0000f900@Base 20181215
  libfsapfs_name_decomposition_mappings_0x0000fb18@Base 20181215
  libfsapfs_name_decomposition_mappings_0x00011098@Base 20181215
@@ -344,7 +360,17 @@ libfsapfs.so.1 libfsapfs1 #MINVER#
  libfsapfs_object_read_file_io_handle@Base 20181215
  libfsapfs_password_pbkdf2@Base 20181215
  libfsapfs_set_codepage@Base 20181215
+ libfsapfs_snapshot_free@Base 20201107
+ libfsapfs_snapshot_get_utf16_name@Base 20201107
+ libfsapfs_snapshot_get_utf16_name_size@Base 20201107
+ libfsapfs_snapshot_get_utf8_name@Base 20201107
+ libfsapfs_snapshot_get_utf8_name_size@Base 20201107
+ libfsapfs_snapshot_initialize@Base 20201107
  libfsapfs_snapshot_metadata_free@Base 20190210
+ libfsapfs_snapshot_metadata_get_utf16_name@Base 20201107
+ libfsapfs_snapshot_metadata_get_utf16_name_size@Base 20201107
+ libfsapfs_snapshot_metadata_get_utf8_name@Base 20201107
+ libfsapfs_snapshot_metadata_get_utf8_name_size@Base 20201107
  libfsapfs_snapshot_metadata_initialize@Base 20190210
  libfsapfs_snapshot_metadata_read_key_data@Base 20190210
  libfsapfs_snapshot_metadata_read_value_data@Base 20190210
@@ -353,21 +379,27 @@ libfsapfs.so.1 libfsapfs1 #MINVER#
  libfsapfs_snapshot_metadata_tree_get_entry_from_node_by_identifier@Base 20190210
  libfsapfs_snapshot_metadata_tree_get_metadata_by_object_identifier@Base 20190210
  libfsapfs_snapshot_metadata_tree_get_root_node@Base 20190210
+ libfsapfs_snapshot_metadata_tree_get_snapshots@Base 20201107
+ libfsapfs_snapshot_metadata_tree_get_snapshots_from_branch_node@Base 20201107
+ libfsapfs_snapshot_metadata_tree_get_snapshots_from_leaf_node@Base 20201107
  libfsapfs_snapshot_metadata_tree_get_sub_node@Base 20190210
+ libfsapfs_snapshot_metadata_tree_get_sub_node_block_number_from_entry@Base 20201107
  libfsapfs_snapshot_metadata_tree_initialize@Base 20190210
  libfsapfs_space_manager_free@Base 20190210
  libfsapfs_space_manager_initialize@Base 20190210
  libfsapfs_space_manager_read_data@Base 20190210
  libfsapfs_space_manager_read_file_io_handle@Base 20190210
- libfsapfs_volume_close@Base 20181215
  libfsapfs_volume_free@Base 20181215
+ libfsapfs_volume_get_features_flags@Base 20201107
  libfsapfs_volume_get_file_entry_by_identifier@Base 20181215
  libfsapfs_volume_get_file_entry_by_utf16_path@Base 20181215
  libfsapfs_volume_get_file_entry_by_utf8_path@Base 20181215
  libfsapfs_volume_get_identifier@Base 20181215
  libfsapfs_volume_get_next_file_entry_identifier@Base 20181215
+ libfsapfs_volume_get_number_of_snapshots@Base 20201107
  libfsapfs_volume_get_root_directory@Base 20181215
  libfsapfs_volume_get_size@Base 20181215
+ libfsapfs_volume_get_snapshot_by_index@Base 20201107
  libfsapfs_volume_get_utf16_name@Base 20181215
  libfsapfs_volume_get_utf16_name_size@Base 20181215
  libfsapfs_volume_get_utf8_name@Base 20181215
@@ -379,13 +411,10 @@ libfsapfs.so.1 libfsapfs1 #MINVER#
  libfsapfs_volume_key_bag_initialize@Base 20181215
  libfsapfs_volume_key_bag_read_data@Base 20181215
  libfsapfs_volume_key_bag_read_file_io_handle@Base 20181215
- libfsapfs_volume_open@Base 20181215
- libfsapfs_volume_open_file_io_handle@Base 20181215
  libfsapfs_volume_set_utf16_password@Base 20181215
  libfsapfs_volume_set_utf16_recovery_password@Base 20181215
  libfsapfs_volume_set_utf8_password@Base 20181215
  libfsapfs_volume_set_utf8_recovery_password@Base 20181215
- libfsapfs_volume_signal_abort@Base 20181215
  libfsapfs_volume_superblock_free@Base 20181215
  libfsapfs_volume_superblock_get_utf16_volume_name@Base 20181215
  libfsapfs_volume_superblock_get_utf16_volume_name_size@Base 20181215
@@ -396,3 +425,4 @@ libfsapfs.so.1 libfsapfs1 #MINVER#
  libfsapfs_volume_superblock_read_data@Base 20181215
  libfsapfs_volume_superblock_read_file_io_handle@Base 20181215
  libfsapfs_volume_unlock@Base 20181215
+ (optional)lzvn_oppcode_types@Base 0

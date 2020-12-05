@@ -1,3 +1,22 @@
+libfsapfs (20201107-1) unstable; urgency=medium
+
+  [ Samuel Henrique ]
+  * Configure git-buildpackage for Debian
+
+  [ Debian Janitor ]
+  * Use secure copyright file specification URI.
+  * Set debhelper-compat version in Build-Depends.
+  * Set upstream metadata fields: Bug-Database, Bug-Submit.
+  * Update standards version to 4.5.0, no changes needed.
+  * Remove Section on libfsapfs1 that duplicates source.
+  * Apply multi-arch hints. + python3-fsapfs: Add Multi-Arch: same.
+
+  [ Hilko Bengen ]
+  * New upstream version 20201107
+  * Update symbols
+
+ -- Hilko Bengen <bengen@debian.org>  Sat, 05 Dec 2020 15:05:24 +0100
+
 libfsapfs (20190210-1.1) unstable; urgency=low
 
   * Non-maintainer upload.

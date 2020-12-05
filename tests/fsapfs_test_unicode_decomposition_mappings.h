@@ -1,22 +1,22 @@
 /*
  * The Unicode decomposition mappings definitions
  *
- * Copyright (C) 2018-2019, Joachim Metz <joachim.metz@gmail.com>
+ * Copyright (C) 2018-2020, Joachim Metz <joachim.metz@gmail.com>
  *
  * Refer to AUTHORS for acknowledgements.
  *
- * This software is free software: you can redistribute it and/or modify
+ * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU Lesser General Public License as published by
  * the Free Software Foundation, either version 3 of the License, or
  * (at your option) any later version.
  *
- * This software is distributed in the hope that it will be useful,
+ * This program is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
  * GNU General Public License for more details.
  *
  * You should have received a copy of the GNU Lesser General Public License
- * along with this software.  If not, see <http://www.gnu.org/licenses/>.
+ * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
 #if !defined( _FSAPFS_TEST_UNICODE_DECOMPOSITION_MAPPINGS_H )
@@ -14887,8 +14887,8 @@ fsapfs_test_unicode_decomposition_mapping_t fsapfs_test_unicode_nfd_mappings[ 30
 	{ 0x0000abf7, 1, { 0x0000abf7 } },
 	{ 0x0000abf8, 1, { 0x0000abf8 } },
 	{ 0x0000abf9, 1, { 0x0000abf9 } },
-	{ 0x0000ac00, 1, { 0x0000ac00 } },
-	{ 0x0000d7a3, 1, { 0x0000d7a3 } },
+	{ 0x0000ac00, 2, { 0x00001100, 0x00001161 } },
+	{ 0x0000d7a3, 3, { 0x00001112, 0x00001175, 0x000011c2 } },
 	{ 0x0000d7b0, 1, { 0x0000d7b0 } },
 	{ 0x0000d7b1, 1, { 0x0000d7b1 } },
 	{ 0x0000d7b2, 1, { 0x0000d7b2 } },

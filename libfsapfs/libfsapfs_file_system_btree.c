@@ -1,22 +1,22 @@
 /*
  * The file system B-tree functions
  *
- * Copyright (C) 2018-2019, Joachim Metz <joachim.metz@gmail.com>
+ * Copyright (C) 2018-2020, Joachim Metz <joachim.metz@gmail.com>
  *
  * Refer to AUTHORS for acknowledgements.
  *
- * This software is free software: you can redistribute it and/or modify
+ * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU Lesser General Public License as published by
  * the Free Software Foundation, either version 3 of the License, or
  * (at your option) any later version.
  *
- * This software is distributed in the hope that it will be useful,
+ * This program is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
  * GNU General Public License for more details.
  *
  * You should have received a copy of the GNU Lesser General Public License
- * along with this software.  If not, see <http://www.gnu.org/licenses/>.
+ * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
 #include <common.h>
@@ -1051,7 +1051,7 @@ int libfsapfs_file_system_btree_get_entry_from_node_by_identifier(
 	if( libcnotify_verbose != 0 )
 	{
 		libcnotify_printf(
-		 "%s: retrieving B-tree entry identifier: %" PRIu64 ", data type: 0x%" PRIx64 " %s\n",
+		 "%s: retrieving B-tree entry identifier: %" PRIu64 ", data type: 0x%" PRIx8 " %s\n",
 		 function,
 		 identifier,
 		 data_type,
@@ -1133,6 +1133,18 @@ int libfsapfs_file_system_btree_get_entry_from_node_by_identifier(
 
 			return( -1 );
 		}
+		if( entry->key_data_size < 8 )
+		{
+			libcerror_error_set(
+			 error,
+			 LIBCERROR_ERROR_DOMAIN_RUNTIME,
+			 LIBCERROR_RUNTIME_ERROR_VALUE_OUT_OF_BOUNDS,
+			 "%s: invalid B-tree entry: %d - key data size value out of bounds.",
+			 function,
+			 btree_entry_index );
+
+			return( -1 );
+		}
 		byte_stream_copy_to_uint64_little_endian(
 		 entry->key_data,
 		 file_system_identifier );
@@ -1143,7 +1155,7 @@ int libfsapfs_file_system_btree_get_entry_from_node_by_identifier(
 		if( libcnotify_verbose != 0 )
 		{
 			libcnotify_printf(
-			 "%s: B-tree entry: %d, identifier: %" PRIu64 ", data type: 0x%" PRIx64 " %s\n",
+			 "%s: B-tree entry: %d, identifier: %" PRIu64 ", data type: 0x%" PRIx8 " %s\n",
 			 function,
 			 btree_entry_index,
 			 file_system_identifier & 0x0fffffffffffffffUL,
@@ -1502,6 +1514,18 @@ int libfsapfs_file_system_btree_get_directory_record_from_leaf_node_by_utf8_name
 
 			goto on_error;
 		}
+		if( entry->key_data_size < sizeof( fsapfs_file_system_btree_key_common_t ) )
+		{
+			libcerror_error_set(
+			 error,
+			 LIBCERROR_ERROR_DOMAIN_RUNTIME,
+			 LIBCERROR_RUNTIME_ERROR_VALUE_OUT_OF_BOUNDS,
+			 "%s: invalid B-tree entry: %d - key data size value out of bounds.",
+			 function,
+			 entry_index );
+
+			goto on_error;
+		}
 		byte_stream_copy_to_uint64_little_endian(
 		 ( (fsapfs_file_system_btree_key_common_t *) entry->key_data )->file_system_identifier,
 		 file_system_identifier );
@@ -1512,7 +1536,7 @@ int libfsapfs_file_system_btree_get_directory_record_from_leaf_node_by_utf8_name
 			file_system_data_type = (uint8_t) ( file_system_identifier >> 60 );
 
 			libcnotify_printf(
-			 "%s: B-tree entry: %d, identifier: %" PRIu64 ", data type: 0x%" PRIx64 " %s\n",
+			 "%s: B-tree entry: %d, identifier: %" PRIu64 ", data type: 0x%" PRIx8 " %s\n",
 			 function,
 			 entry_index,
 			 file_system_identifier & 0x0fffffffffffffffUL,
@@ -1784,6 +1808,18 @@ int libfsapfs_file_system_btree_get_directory_record_from_branch_node_by_utf8_na
 
 			goto on_error;
 		}
+		if( entry->key_data_size < sizeof( fsapfs_file_system_btree_key_common_t ) )
+		{
+			libcerror_error_set(
+			 error,
+			 LIBCERROR_ERROR_DOMAIN_RUNTIME,
+			 LIBCERROR_RUNTIME_ERROR_VALUE_OUT_OF_BOUNDS,
+			 "%s: invalid B-tree entry: %d - key data size value out of bounds.",
+			 function,
+			 entry_index );
+
+			goto on_error;
+		}
 		byte_stream_copy_to_uint64_little_endian(
 		 ( (fsapfs_file_system_btree_key_common_t *) entry->key_data )->file_system_identifier,
 		 file_system_identifier );
@@ -1794,7 +1830,7 @@ int libfsapfs_file_system_btree_get_directory_record_from_branch_node_by_utf8_na
 		if( libcnotify_verbose != 0 )
 		{
 			libcnotify_printf(
-			 "%s: B-tree entry: %d, identifier: %" PRIu64 ", data type: 0x%" PRIx64 " %s\n",
+			 "%s: B-tree entry: %d, identifier: %" PRIu64 ", data type: 0x%" PRIx8 " %s\n",
 			 function,
 			 entry_index,
 			 file_system_identifier & 0x0fffffffffffffffUL,
@@ -2131,6 +2167,18 @@ int libfsapfs_file_system_btree_get_directory_record_from_leaf_node_by_utf16_nam
 
 			goto on_error;
 		}
+		if( entry->key_data_size < sizeof( fsapfs_file_system_btree_key_common_t ) )
+		{
+			libcerror_error_set(
+			 error,
+			 LIBCERROR_ERROR_DOMAIN_RUNTIME,
+			 LIBCERROR_RUNTIME_ERROR_VALUE_OUT_OF_BOUNDS,
+			 "%s: invalid B-tree entry: %d - key data size value out of bounds.",
+			 function,
+			 entry_index );
+
+			goto on_error;
+		}
 		byte_stream_copy_to_uint64_little_endian(
 		 ( (fsapfs_file_system_btree_key_common_t *) entry->key_data )->file_system_identifier,
 		 file_system_identifier );
@@ -2141,7 +2189,7 @@ int libfsapfs_file_system_btree_get_directory_record_from_leaf_node_by_utf16_nam
 			file_system_data_type = (uint8_t) ( file_system_identifier >> 60 );
 
 			libcnotify_printf(
-			 "%s: B-tree entry: %d, identifier: %" PRIu64 ", data type: 0x%" PRIx64 " %s\n",
+			 "%s: B-tree entry: %d, identifier: %" PRIu64 ", data type: 0x%" PRIx8 " %s\n",
 			 function,
 			 entry_index,
 			 file_system_identifier & 0x0fffffffffffffffUL,
@@ -2413,6 +2461,18 @@ int libfsapfs_file_system_btree_get_directory_record_from_branch_node_by_utf16_n
 
 			goto on_error;
 		}
+		if( entry->key_data_size < sizeof( fsapfs_file_system_btree_key_common_t ) )
+		{
+			libcerror_error_set(
+			 error,
+			 LIBCERROR_ERROR_DOMAIN_RUNTIME,
+			 LIBCERROR_RUNTIME_ERROR_VALUE_OUT_OF_BOUNDS,
+			 "%s: invalid B-tree entry: %d - key data size value out of bounds.",
+			 function,
+			 entry_index );
+
+			goto on_error;
+		}
 		byte_stream_copy_to_uint64_little_endian(
 		 ( (fsapfs_file_system_btree_key_common_t *) entry->key_data )->file_system_identifier,
 		 file_system_identifier );
@@ -2423,7 +2483,7 @@ int libfsapfs_file_system_btree_get_directory_record_from_branch_node_by_utf16_n
 		if( libcnotify_verbose != 0 )
 		{
 			libcnotify_printf(
-			 "%s: B-tree entry: %d, identifier: %" PRIu64 ", data type: 0x%" PRIx64 " %s\n",
+			 "%s: B-tree entry: %d, identifier: %" PRIu64 ", data type: 0x%" PRIx8 " %s\n",
 			 function,
 			 entry_index,
 			 file_system_identifier & 0x0fffffffffffffffUL,
@@ -2758,6 +2818,18 @@ int libfsapfs_file_system_btree_get_directory_entries_from_leaf_node(
 
 			goto on_error;
 		}
+		if( btree_entry->key_data_size < sizeof( fsapfs_file_system_btree_key_common_t ) )
+		{
+			libcerror_error_set(
+			 error,
+			 LIBCERROR_ERROR_DOMAIN_RUNTIME,
+			 LIBCERROR_RUNTIME_ERROR_VALUE_OUT_OF_BOUNDS,
+			 "%s: invalid B-tree entry: %d - key data size value out of bounds.",
+			 function,
+			 btree_entry_index );
+
+			goto on_error;
+		}
 		byte_stream_copy_to_uint64_little_endian(
 		 ( (fsapfs_file_system_btree_key_common_t *) btree_entry->key_data )->file_system_identifier,
 		 file_system_identifier );
@@ -2768,7 +2840,7 @@ int libfsapfs_file_system_btree_get_directory_entries_from_leaf_node(
 			file_system_data_type = (uint8_t) ( file_system_identifier >> 60 );
 
 			libcnotify_printf(
-			 "%s: B-tree entry: %d, identifier: %" PRIu64 ", data type: 0x%" PRIx64 " %s\n",
+			 "%s: B-tree entry: %d, identifier: %" PRIu64 ", data type: 0x%" PRIx8 " %s\n",
 			 function,
 			 btree_entry_index,
 			 file_system_identifier & 0x0fffffffffffffffUL,
@@ -3015,6 +3087,18 @@ int libfsapfs_file_system_btree_get_directory_entries_from_branch_node(
 
 			goto on_error;
 		}
+		if( entry->key_data_size < sizeof( fsapfs_file_system_btree_key_common_t ) )
+		{
+			libcerror_error_set(
+			 error,
+			 LIBCERROR_ERROR_DOMAIN_RUNTIME,
+			 LIBCERROR_RUNTIME_ERROR_VALUE_OUT_OF_BOUNDS,
+			 "%s: invalid B-tree entry: %d - key data size value out of bounds.",
+			 function,
+			 entry_index );
+
+			goto on_error;
+		}
 		byte_stream_copy_to_uint64_little_endian(
 		 ( (fsapfs_file_system_btree_key_common_t *) entry->key_data )->file_system_identifier,
 		 file_system_identifier );
@@ -3025,7 +3109,7 @@ int libfsapfs_file_system_btree_get_directory_entries_from_branch_node(
 		if( libcnotify_verbose != 0 )
 		{
 			libcnotify_printf(
-			 "%s: B-tree entry: %d, identifier: %" PRIu64 ", data type: 0x%" PRIx64 " %s\n",
+			 "%s: B-tree entry: %d, identifier: %" PRIu64 ", data type: 0x%" PRIx8 " %s\n",
 			 function,
 			 entry_index,
 			 file_system_identifier & 0x0fffffffffffffffUL,
@@ -3538,6 +3622,18 @@ int libfsapfs_file_system_btree_get_extended_attributes_from_leaf_node(
 
 			goto on_error;
 		}
+		if( btree_entry->key_data_size < sizeof( fsapfs_file_system_btree_key_common_t ) )
+		{
+			libcerror_error_set(
+			 error,
+			 LIBCERROR_ERROR_DOMAIN_RUNTIME,
+			 LIBCERROR_RUNTIME_ERROR_VALUE_OUT_OF_BOUNDS,
+			 "%s: invalid B-tree entry: %d - key data size value out of bounds.",
+			 function,
+			 btree_entry_index );
+
+			goto on_error;
+		}
 		byte_stream_copy_to_uint64_little_endian(
 		 ( (fsapfs_file_system_btree_key_common_t *) btree_entry->key_data )->file_system_identifier,
 		 file_system_identifier );
@@ -3548,7 +3644,7 @@ int libfsapfs_file_system_btree_get_extended_attributes_from_leaf_node(
 			file_system_data_type = (uint8_t) ( file_system_identifier >> 60 );
 
 			libcnotify_printf(
-			 "%s: B-tree entry: %d, identifier: %" PRIu64 ", data type: 0x%" PRIx64 " %s\n",
+			 "%s: B-tree entry: %d, identifier: %" PRIu64 ", data type: 0x%" PRIx8 " %s\n",
 			 function,
 			 btree_entry_index,
 			 file_system_identifier & 0x0fffffffffffffffUL,
@@ -3799,6 +3895,18 @@ int libfsapfs_file_system_btree_get_extended_attributes_from_branch_node(
 
 			goto on_error;
 		}
+		if( entry->key_data_size < sizeof( fsapfs_file_system_btree_key_common_t ) )
+		{
+			libcerror_error_set(
+			 error,
+			 LIBCERROR_ERROR_DOMAIN_RUNTIME,
+			 LIBCERROR_RUNTIME_ERROR_VALUE_OUT_OF_BOUNDS,
+			 "%s: invalid B-tree entry: %d - key data size value out of bounds.",
+			 function,
+			 entry_index );
+
+			goto on_error;
+		}
 		byte_stream_copy_to_uint64_little_endian(
 		 ( (fsapfs_file_system_btree_key_common_t *) entry->key_data )->file_system_identifier,
 		 file_system_identifier );
@@ -3809,7 +3917,7 @@ int libfsapfs_file_system_btree_get_extended_attributes_from_branch_node(
 		if( libcnotify_verbose != 0 )
 		{
 			libcnotify_printf(
-			 "%s: B-tree entry: %d, identifier: %" PRIu64 ", data type: 0x%" PRIx64 " %s\n",
+			 "%s: B-tree entry: %d, identifier: %" PRIu64 ", data type: 0x%" PRIx8 " %s\n",
 			 function,
 			 entry_index,
 			 file_system_identifier & 0x0fffffffffffffffUL,
@@ -4313,6 +4421,18 @@ int libfsapfs_file_system_btree_get_file_extents_from_leaf_node(
 
 			goto on_error;
 		}
+		if( btree_entry->key_data_size < sizeof( fsapfs_file_system_btree_key_common_t ) )
+		{
+			libcerror_error_set(
+			 error,
+			 LIBCERROR_ERROR_DOMAIN_RUNTIME,
+			 LIBCERROR_RUNTIME_ERROR_VALUE_OUT_OF_BOUNDS,
+			 "%s: invalid B-tree entry: %d - key data size value out of bounds.",
+			 function,
+			 btree_entry_index );
+
+			goto on_error;
+		}
 		byte_stream_copy_to_uint64_little_endian(
 		 ( (fsapfs_file_system_btree_key_common_t *) btree_entry->key_data )->file_system_identifier,
 		 file_system_identifier );
@@ -4323,7 +4443,7 @@ int libfsapfs_file_system_btree_get_file_extents_from_leaf_node(
 			file_system_data_type = (uint8_t) ( file_system_identifier >> 60 );
 
 			libcnotify_printf(
-			 "%s: B-tree entry: %d, identifier: %" PRIu64 ", data type: 0x%" PRIx64 " %s\n",
+			 "%s: B-tree entry: %d, identifier: %" PRIu64 ", data type: 0x%" PRIx8 " %s\n",
 			 function,
 			 btree_entry_index,
 			 file_system_identifier & 0x0fffffffffffffffUL,
@@ -4571,6 +4691,18 @@ int libfsapfs_file_system_btree_get_file_extents_from_branch_node(
 
 			goto on_error;
 		}
+		if( entry->key_data_size < sizeof( fsapfs_file_system_btree_key_common_t ) )
+		{
+			libcerror_error_set(
+			 error,
+			 LIBCERROR_ERROR_DOMAIN_RUNTIME,
+			 LIBCERROR_RUNTIME_ERROR_VALUE_OUT_OF_BOUNDS,
+			 "%s: invalid B-tree entry: %d - key data size value out of bounds.",
+			 function,
+			 entry_index );
+
+			goto on_error;
+		}
 		byte_stream_copy_to_uint64_little_endian(
 		 ( (fsapfs_file_system_btree_key_common_t *) entry->key_data )->file_system_identifier,
 		 file_system_identifier );
@@ -4581,7 +4713,7 @@ int libfsapfs_file_system_btree_get_file_extents_from_branch_node(
 		if( libcnotify_verbose != 0 )
 		{
 			libcnotify_printf(
-			 "%s: B-tree entry: %d, identifier: %" PRIu64 ", data type: 0x%" PRIx64 " %s\n",
+			 "%s: B-tree entry: %d, identifier: %" PRIu64 ", data type: 0x%" PRIx8 " %s\n",
 			 function,
 			 entry_index,
 			 file_system_identifier & 0x0fffffffffffffffUL,
@@ -4601,6 +4733,18 @@ int libfsapfs_file_system_btree_get_file_extents_from_branch_node(
 		if( ( file_system_identifier == identifier )
 		 && ( file_system_data_type == LIBFSAPFS_FILE_SYSTEM_DATA_TYPE_FILE_EXTENT ) )
 		{
+			if( entry->key_data_size < sizeof( fsapfs_file_system_btree_key_file_extent_t ) )
+			{
+				libcerror_error_set(
+				 error,
+				 LIBCERROR_ERROR_DOMAIN_RUNTIME,
+				 LIBCERROR_RUNTIME_ERROR_VALUE_OUT_OF_BOUNDS,
+				 "%s: invalid B-tree entry: %d - key data size value out of bounds.",
+				 function,
+				 entry_index );
+
+				goto on_error;
+			}
 			byte_stream_copy_to_uint64_little_endian(
 			 ( (fsapfs_file_system_btree_key_file_extent_t *) entry->key_data )->logical_address,
 			 file_extent_logical_address );

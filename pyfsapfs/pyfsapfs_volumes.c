@@ -1,22 +1,22 @@
 /*
  * Python object definition of the sequence and iterator object of volumes
  *
- * Copyright (C) 2018-2019, Joachim Metz <joachim.metz@gmail.com>
+ * Copyright (C) 2018-2020, Joachim Metz <joachim.metz@gmail.com>
  *
  * Refer to AUTHORS for acknowledgements.
  *
- * This software is free software: you can redistribute it and/or modify
+ * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU Lesser General Public License as published by
  * the Free Software Foundation, either version 3 of the License, or
  * (at your option) any later version.
  *
- * This software is distributed in the hope that it will be useful,
+ * This program is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
  * GNU General Public License for more details.
  *
  * You should have received a copy of the GNU Lesser General Public License
- * along with this software.  If not, see <http://www.gnu.org/licenses/>.
+ * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
 #include <common.h>
@@ -196,18 +196,9 @@ PyObject *pyfsapfs_volumes_new(
 
 		goto on_error;
 	}
-	if( pyfsapfs_volumes_init(
-	     sequence_object ) != 0 )
-	{
-		PyErr_Format(
-		 PyExc_MemoryError,
-		 "%s: unable to initialize sequence object.",
-		 function );
-
-		goto on_error;
-	}
 	sequence_object->parent_object     = parent_object;
 	sequence_object->get_item_by_index = get_item_by_index;
+	sequence_object->current_index     = 0;
 	sequence_object->number_of_items   = number_of_items;
 
 	Py_IncRef(
@@ -224,7 +215,7 @@ on_error:
 	return( NULL );
 }
 
-/* Intializes a volumes sequence and iterator object
+/* Initializes a volumes sequence and iterator object
  * Returns 0 if successful or -1 on error
  */
 int pyfsapfs_volumes_init(
@@ -253,7 +244,7 @@ int pyfsapfs_volumes_init(
 	 "%s: initialize of volumes not supported.",
 	 function );
 
-	return( 0 );
+	return( -1 );
 }
 
 /* Frees a volumes sequence object

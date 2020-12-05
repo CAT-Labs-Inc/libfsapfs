@@ -1,22 +1,22 @@
 /*
  * The APFS snapshot metadata definitions
  *
- * Copyright (C) 2018-2019, Joachim Metz <joachim.metz@gmail.com>
+ * Copyright (C) 2018-2020, Joachim Metz <joachim.metz@gmail.com>
  *
  * Refer to AUTHORS for acknowledgements.
  *
- * This software is free software: you can redistribute it and/or modify
+ * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU Lesser General Public License as published by
  * the Free Software Foundation, either version 3 of the License, or
  * (at your option) any later version.
  *
- * This software is distributed in the hope that it will be useful,
+ * This program is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
  * GNU General Public License for more details.
  *
  * You should have received a copy of the GNU Lesser General Public License
- * along with this software.  If not, see <http://www.gnu.org/licenses/>.
+ * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
 #if !defined( _FSAPFS_SNAPSHOT_METADATA_H )
@@ -43,15 +43,15 @@ typedef struct fsapfs_snapshot_metadata_btree_value fsapfs_snapshot_metadata_btr
 
 struct fsapfs_snapshot_metadata_btree_value
 {
-	/* The extent-reference tree object identifier
+	/* The extent-reference tree block number
 	 * Consists of 8 bytes
 	 */
-	uint8_t extent_reference_tree_object_identifier[ 8 ];
+	uint8_t extent_reference_tree_block_number[ 8 ];
 
-	/* The volume superblock tree object identifier
+	/* The volume superblock block number
 	 * Consists of 8 bytes
 	 */
-	uint8_t volume_superblock_object_identifier[ 8 ];
+	uint8_t volume_superblock_block_number[ 8 ];
 
 	/* The creation date and time
 	 * Consists of 8 bytes

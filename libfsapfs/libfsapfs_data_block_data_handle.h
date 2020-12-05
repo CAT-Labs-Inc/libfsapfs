@@ -1,22 +1,22 @@
 /*
  * The data block data handle functions
  *
- * Copyright (C) 2018-2019, Joachim Metz <joachim.metz@gmail.com>
+ * Copyright (C) 2018-2020, Joachim Metz <joachim.metz@gmail.com>
  *
  * Refer to AUTHORS for acknowledgements.
  *
- * This software is free software: you can redistribute it and/or modify
+ * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU Lesser General Public License as published by
  * the Free Software Foundation, either version 3 of the License, or
  * (at your option) any later version.
  *
- * This software is distributed in the hope that it will be useful,
+ * This program is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
  * GNU General Public License for more details.
  *
  * You should have received a copy of the GNU Lesser General Public License
- * along with this software.  If not, see <http://www.gnu.org/licenses/>.
+ * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
 #if !defined( _LIBFSAPFS_DATA_BLOCK_DATA_HANDLE_H )
@@ -42,13 +42,13 @@ typedef struct libfsapfs_data_block_data_handle libfsapfs_data_block_data_handle
 
 struct libfsapfs_data_block_data_handle
 {
-	/* The current segment offset
+	/* The current offset
 	 */
-	off64_t current_segment_offset;
+	off64_t current_offset;
 
-	/* The IO handle
+	/* The data size
 	 */
-	libfsapfs_io_handle_t *io_handle;
+	size64_t data_size;
 
 	/* The file system data handle
 	 */

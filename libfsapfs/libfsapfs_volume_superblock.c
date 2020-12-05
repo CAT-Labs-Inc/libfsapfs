@@ -1,22 +1,22 @@
 /*
  * The volume superblock functions
  *
- * Copyright (C) 2018-2019, Joachim Metz <joachim.metz@gmail.com>
+ * Copyright (C) 2018-2020, Joachim Metz <joachim.metz@gmail.com>
  *
  * Refer to AUTHORS for acknowledgements.
  *
- * This software is free software: you can redistribute it and/or modify
+ * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU Lesser General Public License as published by
  * the Free Software Foundation, either version 3 of the License, or
  * (at your option) any later version.
  *
- * This software is distributed in the hope that it will be useful,
+ * This program is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
  * GNU General Public License for more details.
  *
  * You should have received a copy of the GNU Lesser General Public License
- * along with this software.  If not, see <http://www.gnu.org/licenses/>.
+ * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
 #include <common.h>
@@ -344,8 +344,16 @@ int libfsapfs_volume_superblock_read_data(
 		return( -1 );
 	}
 	byte_stream_copy_to_uint64_little_endian(
+	 ( (fsapfs_volume_superblock_t *) data )->compatible_features_flags,
+	 volume_superblock->compatible_features_flags );
+
+	byte_stream_copy_to_uint64_little_endian(
+	 ( (fsapfs_volume_superblock_t *) data )->read_only_compatible_features_flags,
+	 volume_superblock->read_only_compatible_features_flags );
+
+	byte_stream_copy_to_uint64_little_endian(
 	 ( (fsapfs_volume_superblock_t *) data )->incompatible_features_flags,
-	 volume_superblock->incompatibility_features_flags );
+	 volume_superblock->incompatible_features_flags );
 
 	byte_stream_copy_to_uint64_little_endian(
 	 ( (fsapfs_volume_superblock_t *) data )->object_map_block_number,
@@ -451,36 +459,30 @@ int libfsapfs_volume_superblock_read_data(
 		 function,
 		 value_32bit );
 
-		byte_stream_copy_to_uint64_little_endian(
-		 ( (fsapfs_volume_superblock_t *) data )->compatible_features_flags,
-		 value_64bit );
 		libcnotify_printf(
 		 "%s: compatible features flags\t\t: 0x%08" PRIx64 "\n",
 		 function,
-		 value_64bit );
+		 volume_superblock->compatible_features_flags );
 		libfsapfs_debug_print_volume_compatible_features_flags(
-		 value_64bit );
+		 volume_superblock->compatible_features_flags );
 		libcnotify_printf(
 		 "\n" );
 
-		byte_stream_copy_to_uint64_little_endian(
-		 ( (fsapfs_volume_superblock_t *) data )->read_only_compatible_features_flags,
-		 value_64bit );
 		libcnotify_printf(
 		 "%s: read-only compatible features flags\t: 0x%08" PRIx64 "\n",
 		 function,
-		 value_64bit );
+		 volume_superblock->read_only_compatible_features_flags );
 		libfsapfs_debug_print_volume_read_only_compatible_features_flags(
-		 value_64bit );
+		 volume_superblock->read_only_compatible_features_flags );
 		libcnotify_printf(
 		 "\n" );
 
 		libcnotify_printf(
 		 "%s: incompatible features flags\t\t: 0x%08" PRIx64 "\n",
 		 function,
-		 volume_superblock->incompatibility_features_flags );
+		 volume_superblock->incompatible_features_flags );
 		libfsapfs_debug_print_volume_incompatible_features_flags(
-		 volume_superblock->incompatibility_features_flags );
+		 volume_superblock->incompatible_features_flags );
 		libcnotify_printf(
 		 "\n" );
 
@@ -1125,7 +1127,7 @@ int libfsapfs_volume_superblock_get_volume_identifier(
      size_t uuid_data_size,
      libcerror_error_t **error )
 {
-	static char *function = "libfsapfs_volume_superblokc_get_volume_identifier";
+	static char *function = "libfsapfs_volume_superblock_get_volume_identifier";
 
 	if( volume_superblock == NULL )
 	{

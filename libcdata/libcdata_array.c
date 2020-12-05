@@ -1,22 +1,22 @@
 /*
  * Array functions
  *
- * Copyright (C) 2006-2019, Joachim Metz <joachim.metz@gmail.com>
+ * Copyright (C) 2006-2020, Joachim Metz <joachim.metz@gmail.com>
  *
  * Refer to AUTHORS for acknowledgements.
  *
- * This software is free software: you can redistribute it and/or modify
+ * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU Lesser General Public License as published by
  * the Free Software Foundation, either version 3 of the License, or
  * (at your option) any later version.
  *
- * This software is distributed in the hope that it will be useful,
+ * This program is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
  * GNU General Public License for more details.
  *
  * You should have received a copy of the GNU Lesser General Public License
- * along with this software.  If not, see <http://www.gnu.org/licenses/>.
+ * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
 #include <common.h>
@@ -146,7 +146,7 @@ int libcdata_array_initialize(
 		goto on_error;
 	}
 	internal_array->entries = (intptr_t **) memory_allocate(
-						 entries_size );
+	                                         entries_size );
 
 	if( internal_array->entries == NULL )
 	{
@@ -415,8 +415,8 @@ int libcdata_internal_array_clear(
 			else
 			{
 				entry_free_result = entry_free_function(
-						     &( internal_array->entries[ entry_iterator ] ),
-						     error );
+				                     &( internal_array->entries[ entry_iterator ] ),
+				                     error );
 			}
 			if( entry_free_result != 1 )
 			{
@@ -710,8 +710,8 @@ int libcdata_internal_array_resize(
             libcerror_error_t **error ),
      libcerror_error_t **error )
 {
-	void *reallocation              = NULL;
 	static char *function           = "libcdata_internal_array_resize";
+	void *reallocation              = NULL;
 	size_t entries_size             = 0;
 	int entry_iterator              = 0;
 	int number_of_allocated_entries = 0;

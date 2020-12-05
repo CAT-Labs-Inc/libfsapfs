@@ -1,4 +1,4 @@
-.Dd December 14, 2018
+.Dd March  3, 2019
 .Dt fsapfsinfo
 .Os libfsapfs
 .Sh NAME
@@ -15,7 +15,7 @@
 .Op Fl p Ar password
 .Op Fl r Ar password
 .Op Fl hvV
-.Va Ar source
+.Ar source
 .Sh DESCRIPTION
 .Nm fsapfsinfo
 is a utility to determine information about an Apple File System (APFS)
@@ -63,14 +63,14 @@ None
 .Bd -literal
 # fsapfsinfo -H -o 20480 image.dmg
 fsapfsinfo 20181214
-
+.sp
 Apple File System (APFS) information:
-
+.sp
 File system hierarchy:
 /{3e0077e4-eafa-495e-a8de-016284a49b29}/
 /{3e0077e4-eafa-495e-a8de-016284a49b29}/.fseventsd
 .Dl        ...
-
+.sp
 .Ed
 .Sh DIAGNOSTICS
 Errors, verbose and debug output are printed to stderr when verbose output \-v is enabled.

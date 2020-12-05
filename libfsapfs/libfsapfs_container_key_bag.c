@@ -1,22 +1,22 @@
 /*
  * The container key bag functions
  *
- * Copyright (C) 2018-2019, Joachim Metz <joachim.metz@gmail.com>
+ * Copyright (C) 2018-2020, Joachim Metz <joachim.metz@gmail.com>
  *
  * Refer to AUTHORS for acknowledgements.
  *
- * This software is free software: you can redistribute it and/or modify
+ * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU Lesser General Public License as published by
  * the Free Software Foundation, either version 3 of the License, or
  * (at your option) any later version.
  *
- * This software is distributed in the hope that it will be useful,
+ * This program is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
  * GNU General Public License for more details.
  *
  * You should have received a copy of the GNU Lesser General Public License
- * along with this software.  If not, see <http://www.gnu.org/licenses/>.
+ * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
 #include <common.h>
@@ -178,7 +178,7 @@ int libfsapfs_container_key_bag_free(
 }
 
 /* Reads the container key bag
- * Returns 1 if successful or -1 on error
+ * Returns 1 if successful, 0 if the object type does not match or -1 on error
  */
 int libfsapfs_container_key_bag_read_file_io_handle(
      libfsapfs_container_key_bag_t *container_key_bag,
@@ -194,6 +194,7 @@ int libfsapfs_container_key_bag_read_file_io_handle(
 	uint8_t *encrypted_data                            = NULL;
 	static char *function                              = "libfsapfs_container_key_bag_read_file_io_handle";
 	ssize_t read_count                                 = 0;
+	int result                                         = 0;
 
 	if( container_key_bag == NULL )
 	{
@@ -228,7 +229,8 @@ int libfsapfs_container_key_bag_read_file_io_handle(
 
 		return( -1 );
 	}
-	if( data_size > (size64_t) SSIZE_MAX )
+	if( ( data_size == 0 )
+	 || ( data_size > (size64_t) MEMORY_MAXIMUM_ALLOCATION_SIZE ) )
 	{
 		libcerror_error_set(
 		 error,
@@ -392,11 +394,13 @@ int libfsapfs_container_key_bag_read_file_io_handle(
 		 LIBCNOTIFY_PRINT_DATA_FLAG_GROUP_DATA );
 	}
 #endif
-	if( libfsapfs_container_key_bag_read_data(
-	     container_key_bag,
-	     data,
-	     (size_t) data_size,
-	     error ) != 1 )
+	result = libfsapfs_container_key_bag_read_data(
+	          container_key_bag,
+	          data,
+	          (size_t) data_size,
+	          error );
+
+	if( result == -1 )
 	{
 		libcerror_error_set(
 		 error,
@@ -410,7 +414,7 @@ int libfsapfs_container_key_bag_read_file_io_handle(
 	memory_free(
 	 data );
 
-	return( 1 );
+	return( result );
 
 on_error:
 	if( encryption_context != NULL )
@@ -433,7 +437,7 @@ on_error:
 }
 
 /* Reads the container key bag
- * Returns 1 if successful or -1 on error
+ * Returns 1 if successful, 0 if the object type does not match or -1 on error
  */
 int libfsapfs_container_key_bag_read_data(
      libfsapfs_container_key_bag_t *container_key_bag,
@@ -513,15 +517,16 @@ int libfsapfs_container_key_bag_read_data(
 
 	if( object_type != 0x6b657973UL )
 	{
-		libcerror_error_set(
-		 error,
-		 LIBCERROR_ERROR_DOMAIN_RUNTIME,
-		 LIBCERROR_RUNTIME_ERROR_UNSUPPORTED_VALUE,
-		 "%s: invalid object type: 0x%08" PRIx32 ".",
-		 function,
-		 object_type );
-
-		goto on_error;
+#if defined( HAVE_DEBUG_OUTPUT )
+		if( libcnotify_verbose != 0 )
+		{
+			libcnotify_printf(
+			 "%s: invalid object type: 0x%08" PRIx32 "\n.",
+			 function,
+			 object_type );
+		}
+#endif
+		return( 0 );
 	}
 	byte_stream_copy_to_uint32_little_endian(
 	 ( (fsapfs_object_t *) data )->subtype,

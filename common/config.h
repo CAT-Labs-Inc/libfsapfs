@@ -74,7 +74,7 @@
 
 /* Define to 1 if you have the `EVP_aes_128_xts' and `EVP_aes_256_xts'
    functions". */
-#define HAVE_EVP_CRYPTO_AES_XTS 1
+/* #undef HAVE_EVP_CRYPTO_AES_XTS */
 
 /* Define to 1 if you have the `EVP_md5' function". */
 #define HAVE_EVP_MD5 1
@@ -436,6 +436,9 @@
 /* Define to 1 if you have the `realloc' function. */
 #define HAVE_REALLOC 1
 
+/* Define to 1 if you have the `setenv' function. */
+#define HAVE_SETENV 1
+
 /* Define to 1 if you have the `setlocale' function. */
 #define HAVE_SETLOCALE 1
 
@@ -535,6 +538,9 @@
 /* Define to 1 if you have the `towlower' function. */
 /* #undef HAVE_TOWLOWER */
 
+/* Define to 1 if you have the `tzset' function. */
+#define HAVE_TZSET 1
+
 /* Define to 1 if you have the <unistd.h> header file. */
 #define HAVE_UNISTD_H 1
 
@@ -632,7 +638,7 @@
 #define PACKAGE_NAME "libfsapfs"
 
 /* Define to the full name and version of this package. */
-#define PACKAGE_STRING "libfsapfs 20190210"
+#define PACKAGE_STRING "libfsapfs 20201107"
 
 /* Define to the one symbol short name of this package. */
 #define PACKAGE_TARNAME "libfsapfs"
@@ -641,7 +647,7 @@
 #define PACKAGE_URL ""
 
 /* Define to the version of this package. */
-#define PACKAGE_VERSION "20190210"
+#define PACKAGE_VERSION "20201107"
 
 /* The size of `int', as computed by sizeof. */
 #define SIZEOF_INT 4
@@ -671,7 +677,7 @@
 /* #undef TM_IN_SYS_TIME */
 
 /* Version number of package */
-#define VERSION "20190210"
+#define VERSION "20201107"
 
 /* Enable large inode numbers on Mac OS X 10.5.  */
 #ifndef _DARWIN_USE_64_BIT_INODE

@@ -1,22 +1,22 @@
 /*
  * The compressed data handle functions
  *
- * Copyright (C) 2018-2019, Joachim Metz <joachim.metz@gmail.com>
+ * Copyright (C) 2018-2020, Joachim Metz <joachim.metz@gmail.com>
  *
  * Refer to AUTHORS for acknowledgements.
  *
- * This software is free software: you can redistribute it and/or modify
+ * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU Lesser General Public License as published by
  * the Free Software Foundation, either version 3 of the License, or
  * (at your option) any later version.
  *
- * This software is distributed in the hope that it will be useful,
+ * This program is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
  * GNU General Public License for more details.
  *
  * You should have received a copy of the GNU Lesser General Public License
- * along with this software.  If not, see <http://www.gnu.org/licenses/>.
+ * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
 #include <common.h>
@@ -216,6 +216,11 @@ int libfsapfs_compressed_data_handle_free(
 		{
 			memory_free(
 			 ( *data_handle )->compressed_segment_data );
+		}
+		if( ( *data_handle )->compressed_block_offsets != NULL )
+		{
+			memory_free(
+			 ( *data_handle )->compressed_block_offsets );
 		}
 		memory_free(
 		 *data_handle );
@@ -489,19 +494,17 @@ int libfsapfs_compressed_data_handle_get_compressed_block_offsets(
 		 data_handle->number_of_compressed_blocks );
 	}
 #endif
-#if ( SIZEOF_SIZE_T <= 4 )
-	if( (size_t) data_handle->number_of_compressed_blocks > (size_t) ( SSIZE_MAX - 4 ) )
+	if( (size_t) data_handle->number_of_compressed_blocks > ( (size_t) ( MEMORY_MAXIMUM_ALLOCATION_SIZE / 4 ) - 1 ) )
 	{
 		libcerror_error_set(
 		 error,
 		 LIBCERROR_ERROR_DOMAIN_RUNTIME,
 		 LIBCERROR_RUNTIME_ERROR_VALUE_OUT_OF_BOUNDS,
-		 "%s: invalid number of compressed blocks value exceeds maximum.",
+		 "%s: invalid number of compressed blocks value exceeds maximum allocation size.",
 		 function );
 
 		goto on_error;
 	}
-#endif
 	data_handle->compressed_block_offsets = (uint32_t *) memory_allocate(
 	                                                      sizeof( uint32_t ) * ( data_handle->number_of_compressed_blocks + 1 ) );
 

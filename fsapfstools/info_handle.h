@@ -1,22 +1,22 @@
 /*
  * Info handle
  *
- * Copyright (C) 2018-2019, Joachim Metz <joachim.metz@gmail.com>
+ * Copyright (C) 2018-2020, Joachim Metz <joachim.metz@gmail.com>
  *
  * Refer to AUTHORS for acknowledgements.
  *
- * This software is free software: you can redistribute it and/or modify
+ * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU Lesser General Public License as published by
  * the Free Software Foundation, either version 3 of the License, or
  * (at your option) any later version.
  *
- * This software is distributed in the hope that it will be useful,
+ * This program is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
  * GNU General Public License for more details.
  *
  * You should have received a copy of the GNU Lesser General Public License
- * along with this software.  If not, see <http://www.gnu.org/licenses/>.
+ * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
 #if !defined( _INFO_HANDLE_H )
@@ -70,6 +70,14 @@ struct info_handle
 	 */
 	libfsapfs_container_t *input_container;
 
+	/* Value to indicate the container is locked
+	 */
+	uint8_t container_is_locked;
+
+	/* Value to indicate if the MD5 hash should be calculated
+	 */
+	uint8_t calculate_md5;
+
 	/* The bodyfile output stream
 	 */
 	FILE *bodyfile_stream;
@@ -83,7 +91,7 @@ struct info_handle
 	int abort;
 };
 
-int fsapfstools_system_string_copy_from_64_bit_in_decimal(
+int info_handle_system_string_copy_from_64_bit_in_decimal(
      const system_character_t *string,
      size_t string_size,
      uint64_t *value_64bit,
@@ -91,6 +99,7 @@ int fsapfstools_system_string_copy_from_64_bit_in_decimal(
 
 int info_handle_initialize(
      info_handle_t **info_handle,
+     uint8_t calculate_md5,
      libcerror_error_t **error );
 
 int info_handle_free(
@@ -141,7 +150,20 @@ int info_handle_get_volume_by_index(
      libfsapfs_volume_t **volume,
      libcerror_error_t **error );
 
-int info_handle_posix_time_value_fprint(
+int info_handle_file_entry_calculate_md5(
+     info_handle_t *info_handle,
+     libfsapfs_file_entry_t *file_entry,
+     char *md5_string,
+     size_t md5_string_size,
+     libcerror_error_t **error );
+
+int info_handle_name_value_fprint(
+     info_handle_t *info_handle,
+     const system_character_t *value_string,
+     size_t value_string_length,
+     libcerror_error_t **error );
+
+int info_handle_posix_time_in_nano_seconds_value_fprint(
      info_handle_t *info_handle,
      const char *value_name,
      int64_t value_64bit,
@@ -153,10 +175,32 @@ int info_handle_uuid_value_fprint(
      const uint8_t *uuid_data,
      libcerror_error_t **error );
 
+void info_handle_compatible_features_flags_fprint(
+      uint64_t compatible_features_flags,
+      FILE *notify_stream );
+
+void info_handle_incompatible_features_flags_fprint(
+      uint64_t incompatible_features_flags,
+      FILE *notify_stream );
+
+void info_handle_read_only_compatible_features_flags_fprint(
+      uint64_t read_only_compatible_features_flags,
+      FILE *notify_stream );
+
 int info_handle_file_entry_value_fprint(
      info_handle_t *info_handle,
      libfsapfs_file_entry_t *file_entry,
      const system_character_t *path,
+     size_t path_length,
+     libcerror_error_t **error );
+
+int info_handle_file_entry_value_with_name_fprint(
+     info_handle_t *info_handle,
+     libfsapfs_file_entry_t *file_entry,
+     const system_character_t *path,
+     size_t path_length,
+     const system_character_t *file_entry_name,
+     size_t file_entry_name_length,
      libcerror_error_t **error );
 
 int info_handle_file_system_hierarchy_fprint_file_entry(

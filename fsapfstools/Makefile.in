@@ -121,7 +121,7 @@ CONFIG_CLEAN_FILES =
 CONFIG_CLEAN_VPATH_FILES =
 am__installdirs = "$(DESTDIR)$(bindir)"
 PROGRAMS = $(bin_PROGRAMS)
-am_fsapfsinfo_OBJECTS = fsapfsinfo.$(OBJEXT) \
+am_fsapfsinfo_OBJECTS = digest_hash.$(OBJEXT) fsapfsinfo.$(OBJEXT) \
 	fsapfstools_getopt.$(OBJEXT) fsapfstools_output.$(OBJEXT) \
 	fsapfstools_signal.$(OBJEXT) info_handle.$(OBJEXT)
 fsapfsinfo_OBJECTS = $(am_fsapfsinfo_OBJECTS)
@@ -152,8 +152,9 @@ am__v_at_1 =
 DEFAULT_INCLUDES = -I.@am__isrc@ -I$(top_builddir)/common
 depcomp = $(SHELL) $(top_srcdir)/depcomp
 am__maybe_remake_depfiles = depfiles
-am__depfiles_remade = ./$(DEPDIR)/fsapfsinfo.Po \
-	./$(DEPDIR)/fsapfsmount.Po ./$(DEPDIR)/fsapfstools_getopt.Po \
+am__depfiles_remade = ./$(DEPDIR)/digest_hash.Po \
+	./$(DEPDIR)/fsapfsinfo.Po ./$(DEPDIR)/fsapfsmount.Po \
+	./$(DEPDIR)/fsapfstools_getopt.Po \
 	./$(DEPDIR)/fsapfstools_output.Po \
 	./$(DEPDIR)/fsapfstools_signal.Po ./$(DEPDIR)/info_handle.Po \
 	./$(DEPDIR)/mount_dokan.Po ./$(DEPDIR)/mount_file_entry.Po \
@@ -220,6 +221,10 @@ CCDEPMODE = @CCDEPMODE@
 CFLAGS = @CFLAGS@
 CPP = @CPP@
 CPPFLAGS = @CPPFLAGS@
+CXX = @CXX@
+CXXCPP = @CXXCPP@
+CXXDEPMODE = @CXXDEPMODE@
+CXXFLAGS = @CXXFLAGS@
 CYGPATH_W = @CYGPATH_W@
 DEFS = @DEFS@
 DEPDIR = @DEPDIR@
@@ -339,6 +344,7 @@ LIBTOOL = @LIBTOOL@
 LIBTOOL_DEPS = @LIBTOOL_DEPS@
 LIBUNA_CPPFLAGS = @LIBUNA_CPPFLAGS@
 LIBUNA_LIBADD = @LIBUNA_LIBADD@
+LIB_FUZZING_ENGINE = @LIB_FUZZING_ENGINE@
 LIPO = @LIPO@
 LN_S = @LN_S@
 LTLIBICONV = @LTLIBICONV@
@@ -401,7 +407,6 @@ PYTHON_LIBRARY_DIR = @PYTHON_LIBRARY_DIR@
 PYTHON_PACKAGE_DIR = @PYTHON_PACKAGE_DIR@
 PYTHON_PLATFORM = @PYTHON_PLATFORM@
 PYTHON_PREFIX = @PYTHON_PREFIX@
-PYTHON_VERSION = @PYTHON_VERSION@
 RANLIB = @RANLIB@
 SED = @SED@
 SET_MAKE = @SET_MAKE@
@@ -422,6 +427,7 @@ abs_top_builddir = @abs_top_builddir@
 abs_top_srcdir = @abs_top_srcdir@
 ac_ct_AR = @ac_ct_AR@
 ac_ct_CC = @ac_ct_CC@
+ac_ct_CXX = @ac_ct_CXX@
 ac_ct_DUMPBIN = @ac_ct_DUMPBIN@
 am__include = @am__include@
 am__leading_dot = @am__leading_dot@
@@ -588,11 +594,15 @@ AM_CPPFLAGS = \
 	@LIBBFIO_CPPFLAGS@ \
 	@LIBFDATETIME_CPPFLAGS@ \
 	@LIBFGUID_CPPFLAGS@ \
+	@LIBHMAC_CPPFLAGS@ \
+	@LIBCRYPTO_CPPFLAGS@ \
 	@LIBFUSE_CPPFLAGS@ \
+	@PTHREAD_CPPFLAGS@ \
 	@LIBFSAPFS_DLL_IMPORT@
 
 AM_LDFLAGS = @STATIC_LDFLAGS@
 fsapfsinfo_SOURCES = \
+	digest_hash.c digest_hash.h \
 	fsapfsinfo.c \
 	fsapfstools_getopt.c fsapfstools_getopt.h \
 	fsapfstools_i18n.h \
@@ -604,6 +614,7 @@ fsapfsinfo_SOURCES = \
 	fsapfstools_libfdatetime.h \
 	fsapfstools_libfguid.h \
 	fsapfstools_libfsapfs.h \
+	fsapfstools_libhmac.h \
 	fsapfstools_libuna.h \
 	fsapfstools_output.c fsapfstools_output.h \
 	fsapfstools_signal.c fsapfstools_signal.h \
@@ -611,6 +622,9 @@ fsapfsinfo_SOURCES = \
 	info_handle.c info_handle.h
 
 fsapfsinfo_LDADD = \
+	@LIBHMAC_LIBADD@ \
+	@LIBCRYPTO_LIBADD@ \
+	@LIBDL_LIBADD@ \
 	@LIBFGUID_LIBADD@ \
 	@LIBFDATETIME_LIBADD@ \
 	@LIBBFIO_LIBADD@ \
@@ -760,6 +774,7 @@ mostlyclean-compile:
 distclean-compile:
 	-rm -f *.tab.c
 
+@AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/digest_hash.Po@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/fsapfsinfo.Po@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/fsapfsmount.Po@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/fsapfstools_getopt.Po@am__quote@ # am--include-marker
@@ -976,7 +991,8 @@ install-ps-am:
 installcheck-am:
 
 maintainer-clean: maintainer-clean-am
-		-rm -f ./$(DEPDIR)/fsapfsinfo.Po
+		-rm -f ./$(DEPDIR)/digest_hash.Po
+	-rm -f ./$(DEPDIR)/fsapfsinfo.Po
 	-rm -f ./$(DEPDIR)/fsapfsmount.Po
 	-rm -f ./$(DEPDIR)/fsapfstools_getopt.Po
 	-rm -f ./$(DEPDIR)/fsapfstools_output.Po

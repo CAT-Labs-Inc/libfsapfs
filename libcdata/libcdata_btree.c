@@ -1,22 +1,22 @@
 /*
  * Balanced tree type functions
  *
- * Copyright (C) 2006-2019, Joachim Metz <joachim.metz@gmail.com>
+ * Copyright (C) 2006-2020, Joachim Metz <joachim.metz@gmail.com>
  *
  * Refer to AUTHORS for acknowledgements.
  *
- * This software is free software: you can redistribute it and/or modify
+ * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU Lesser General Public License as published by
  * the Free Software Foundation, either version 3 of the License, or
  * (at your option) any later version.
  *
- * This software is distributed in the hope that it will be useful,
+ * This program is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
  * GNU General Public License for more details.
  *
  * You should have received a copy of the GNU Lesser General Public License
- * along with this software.  If not, see <http://www.gnu.org/licenses/>.
+ * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
 #include <common.h>
@@ -380,12 +380,12 @@ int libcdata_btree_get_value_by_value(
 	internal_tree = (libcdata_internal_btree_t *) tree;
 
 	result = libcdata_btree_node_get_upper_node_by_value(
-		  internal_tree->root_node,
-		  value,
-		  value_compare_function,
-		  upper_node,
-		  &existing_list_element,
-		  error );
+	          internal_tree->root_node,
+	          value,
+	          value_compare_function,
+	          upper_node,
+	          &existing_list_element,
+	          error );
 
 	if( result == -1 )
 	{
@@ -609,12 +609,12 @@ int libcdata_btree_insert_value(
 		/* Make sure existing list element updated after the split
 		 */
 		result = libcdata_btree_node_get_sub_node_by_value(
-			  *upper_node,
-			  value,
-			  value_compare_function,
-			  upper_node,
-			  &existing_list_element,
-			  error );
+		          *upper_node,
+		          value,
+		          value_compare_function,
+		          upper_node,
+		          &existing_list_element,
+		          error );
 
 		if( result == -1 )
 		{
@@ -628,12 +628,12 @@ int libcdata_btree_insert_value(
 			return( -1 );
 		}
 		result = libcdata_btree_node_get_sub_node_by_value(
-			  *upper_node,
-			  value,
-			  value_compare_function,
-			  upper_node,
-			  &existing_list_element,
-			  error );
+		          *upper_node,
+		          value,
+		          value_compare_function,
+		          upper_node,
+		          &existing_list_element,
+		          error );
 
 		if( result != 1 )
 		{

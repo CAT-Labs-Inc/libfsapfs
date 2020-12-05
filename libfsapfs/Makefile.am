@@ -28,6 +28,7 @@ libfsapfs_la_SOURCES = \
 	fsapfs_btree.h \
 	fsapfs_checkpoint_map.h \
 	fsapfs_chunk_information_block.h \
+	fsapfs_compressed_data.h \
 	fsapfs_container_reaper.h \
 	fsapfs_container_superblock.h \
 	fsapfs_extent_reference_tree.h \
@@ -50,6 +51,7 @@ libfsapfs_la_SOURCES = \
 	libfsapfs_checksum.c libfsapfs_checksum.h \
 	libfsapfs_chunk_information_block.c libfsapfs_chunk_information_block.h \
 	libfsapfs_compressed_data_handle.c libfsapfs_compressed_data_handle.h \
+	libfsapfs_compressed_data_header.c libfsapfs_compressed_data_header.h \
 	libfsapfs_compression.c libfsapfs_compression.h \
 	libfsapfs_container.c libfsapfs_container.h \
 	libfsapfs_container_data_handle.c libfsapfs_container_data_handle.h \
@@ -58,6 +60,7 @@ libfsapfs_la_SOURCES = \
 	libfsapfs_container_superblock.c libfsapfs_container_superblock.h \
 	libfsapfs_data_block.c libfsapfs_data_block.h \
 	libfsapfs_data_block_data_handle.c libfsapfs_data_block_data_handle.h \
+	libfsapfs_data_block_vector.c libfsapfs_data_block_vector.h \
 	libfsapfs_data_stream.c libfsapfs_data_stream.h \
 	libfsapfs_debug.c libfsapfs_debug.h \
 	libfsapfs_definitions.h \
@@ -101,6 +104,7 @@ libfsapfs_la_SOURCES = \
 	libfsapfs_object_map_descriptor.c libfsapfs_object_map_descriptor.h \
 	libfsapfs_password.c libfsapfs_password.h \
 	libfsapfs_profiler.c libfsapfs_profiler.h \
+	libfsapfs_snapshot.c libfsapfs_snapshot.h \
 	libfsapfs_snapshot_metadata.c libfsapfs_snapshot_metadata.h \
 	libfsapfs_snapshot_metadata_tree.c libfsapfs_snapshot_metadata_tree.h \
 	libfsapfs_space_manager.c libfsapfs_space_manager.h \

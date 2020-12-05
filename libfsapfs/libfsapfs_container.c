@@ -1,22 +1,22 @@
 /*
  * Container functions
  *
- * Copyright (C) 2018-2019, Joachim Metz <joachim.metz@gmail.com>
+ * Copyright (C) 2018-2020, Joachim Metz <joachim.metz@gmail.com>
  *
  * Refer to AUTHORS for acknowledgements.
  *
- * This software is free software: you can redistribute it and/or modify
+ * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU Lesser General Public License as published by
  * the Free Software Foundation, either version 3 of the License, or
  * (at your option) any later version.
  *
- * This software is distributed in the hope that it will be useful,
+ * This program is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
  * GNU General Public License for more details.
  *
  * You should have received a copy of the GNU Lesser General Public License
- * along with this software.  If not, see <http://www.gnu.org/licenses/>.
+ * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
 #include <common.h>
@@ -402,7 +402,7 @@ int libfsapfs_container_open(
 		 "%s: unable to grab read/write lock for writing.",
 		 function );
 
-		return( -1 );
+		goto on_error;
 	}
 #endif
 	internal_container->file_io_handle_created_in_library = 1;
@@ -419,7 +419,9 @@ int libfsapfs_container_open(
 		 "%s: unable to release read/write lock for writing.",
 		 function );
 
-		return( -1 );
+		internal_container->file_io_handle_created_in_library = 0;
+
+		goto on_error;
 	}
 #endif
 	return( 1 );
@@ -572,7 +574,7 @@ int libfsapfs_container_open_wide(
 		 "%s: unable to grab read/write lock for writing.",
 		 function );
 
-		return( -1 );
+		goto on_error;
 	}
 #endif
 	internal_container->file_io_handle_created_in_library = 1;
@@ -589,7 +591,9 @@ int libfsapfs_container_open_wide(
 		 "%s: unable to release read/write lock for writing.",
 		 function );
 
-		return( -1 );
+		internal_container->file_io_handle_created_in_library = 0;
+
+		goto on_error;
 	}
 #endif
 	return( 1 );
@@ -743,7 +747,7 @@ int libfsapfs_container_open_file_io_handle(
 		 "%s: unable to grab read/write lock for writing.",
 		 function );
 
-		return( -1 );
+		goto on_error;
 	}
 #endif
 	internal_container->file_io_handle                   = file_io_handle;
@@ -761,7 +765,10 @@ int libfsapfs_container_open_file_io_handle(
 		 "%s: unable to release read/write lock for writing.",
 		 function );
 
-		return( -1 );
+		internal_container->file_io_handle                   = NULL;
+		internal_container->file_io_handle_opened_in_library = 0;
+
+		goto on_error;
 	}
 #endif
 	return( 1 );
@@ -800,13 +807,13 @@ int libfsapfs_container_close(
 	}
 	internal_container = (libfsapfs_internal_container_t *) container;
 
-	if( internal_container->io_handle == NULL )
+	if( internal_container->file_io_handle == NULL )
 	{
 		libcerror_error_set(
 		 error,
 		 LIBCERROR_ERROR_DOMAIN_RUNTIME,
 		 LIBCERROR_RUNTIME_ERROR_VALUE_MISSING,
-		 "%s: invalid container - missing IO handle.",
+		 "%s: invalid container - missing file IO handle.",
 		 function );
 
 		return( -1 );
@@ -1026,6 +1033,7 @@ int libfsapfs_internal_container_open_read(
 	uint64_t checkpoint_map_transaction_identifier              = 0;
 	uint64_t metadata_block_index                               = 0;
 	int element_index                                           = 0;
+	int result                                                  = 0;
 
 #if defined( HAVE_DEBUG_OUTPUT )
 	libfsapfs_checkpoint_map_t *checkpoint_map                  = NULL;
@@ -1173,7 +1181,7 @@ int libfsapfs_internal_container_open_read(
 		 "%s: Fusion drive not supported.",
 		 function );
 
-		return( -1 );
+		goto on_error;
 	}
 #endif
 #if defined( HAVE_DEBUG_OUTPUT )
@@ -1196,7 +1204,7 @@ int libfsapfs_internal_container_open_read(
 
 		goto on_error;
 	}
-	file_offset = internal_container->superblock->checkpoint_descriptor_area_block_number * internal_container->io_handle->block_size;
+	file_offset = (off64_t) internal_container->superblock->checkpoint_descriptor_area_block_number * internal_container->io_handle->block_size;
 
 	for( metadata_block_index = 0;
 	     metadata_block_index <= internal_container->superblock->checkpoint_descriptor_area_number_of_blocks;
@@ -1756,14 +1764,16 @@ int libfsapfs_internal_container_open_read(
 		}
 		file_offset = internal_container->superblock->key_bag_block_number * internal_container->io_handle->block_size;
 
-		if( libfsapfs_container_key_bag_read_file_io_handle(
-		     internal_container->key_bag,
-		     internal_container->io_handle,
-		     file_io_handle,
-		     file_offset,
-		     (size64_t) internal_container->superblock->key_bag_number_of_blocks * internal_container->io_handle->block_size,
-		     internal_container->superblock->container_identifier,
-		     error ) != 1 )
+		result = libfsapfs_container_key_bag_read_file_io_handle(
+		          internal_container->key_bag,
+		          internal_container->io_handle,
+		          file_io_handle,
+		          file_offset,
+		          (size64_t) internal_container->superblock->key_bag_number_of_blocks * internal_container->io_handle->block_size,
+		          internal_container->superblock->container_identifier,
+		          error );
+
+		if( result == -1 )
 		{
 			libcerror_error_set(
 			 error,
@@ -1775,6 +1785,10 @@ int libfsapfs_internal_container_open_read(
 			 file_offset );
 
 			goto on_error;
+		}
+		else if( result == 0 )
+		{
+			internal_container->key_bag->is_locked = 1;
 		}
 	}
 	return( 1 );
@@ -1796,6 +1810,12 @@ on_error:
 	{
 		libfsapfs_object_map_free(
 		 &object_map,
+		 NULL );
+	}
+	if( internal_container->data_block_vector != NULL )
+	{
+		libfdata_vector_free(
+		 &( internal_container->data_block_vector ),
 		 NULL );
 	}
 	if( container_data_handle != NULL )
@@ -1831,13 +1851,13 @@ on_error:
 		 &checkpoint_map,
 		 NULL );
 	}
+#endif
 	if( container_superblock != NULL )
 	{
 		libfsapfs_container_superblock_free(
 		 &container_superblock,
 		 NULL );
 	}
-#endif
 	if( internal_container->fusion_middle_tree != NULL )
 	{
 		libfsapfs_fusion_middle_tree_free(
@@ -2024,6 +2044,67 @@ int libfsapfs_container_get_identifier(
 	}
 #endif
 	return( result );
+}
+
+/* Determines if the container is locked
+ * Returns 1 if locked, 0 if not or -1 on error
+ */
+int libfsapfs_container_is_locked(
+     libfsapfs_container_t *container,
+     libcerror_error_t **error )
+{
+	libfsapfs_internal_container_t *internal_container = NULL;
+	static char *function                              = "libfsapfs_container_is_locked";
+	uint8_t is_locked                                  = 0;
+
+	if( container == NULL )
+	{
+		libcerror_error_set(
+		 error,
+		 LIBCERROR_ERROR_DOMAIN_ARGUMENTS,
+		 LIBCERROR_ARGUMENT_ERROR_INVALID_VALUE,
+		 "%s: invalid container.",
+		 function );
+
+		return( -1 );
+	}
+	internal_container = (libfsapfs_internal_container_t *) container;
+
+#if defined( HAVE_LIBFSAPFS_MULTI_THREAD_SUPPORT )
+	if( libcthreads_read_write_lock_grab_for_read(
+	     internal_container->read_write_lock,
+	     error ) != 1 )
+	{
+		libcerror_error_set(
+		 error,
+		 LIBCERROR_ERROR_DOMAIN_RUNTIME,
+		 LIBCERROR_RUNTIME_ERROR_SET_FAILED,
+		 "%s: unable to grab read/write lock for reading.",
+		 function );
+
+		return( -1 );
+	}
+#endif
+	if( internal_container->key_bag != NULL )
+	{
+		is_locked = internal_container->key_bag->is_locked;
+	}
+#if defined( HAVE_LIBFSAPFS_MULTI_THREAD_SUPPORT )
+	if( libcthreads_read_write_lock_release_for_read(
+	     internal_container->read_write_lock,
+	     error ) != 1 )
+	{
+		libcerror_error_set(
+		 error,
+		 LIBCERROR_ERROR_DOMAIN_RUNTIME,
+		 LIBCERROR_RUNTIME_ERROR_SET_FAILED,
+		 "%s: unable to release read/write lock for reading.",
+		 function );
+
+		return( -1 );
+	}
+#endif
+	return( is_locked );
 }
 
 /* Retrieves the number of volumes

@@ -1,5 +1,5 @@
 Name: libfsapfs
-Version: 20190210
+Version: 20201107
 Release: 1
 Summary: Library to access the Apple File System (APFS) format
 Group: System Environment/Libraries
@@ -78,19 +78,19 @@ rm -rf %{buildroot}
 
 %files -n libfsapfs
 %defattr(644,root,root,755)
-%license COPYING
+%license COPYING COPYING.LESSER
 %doc AUTHORS README
 %attr(755,root,root) %{_libdir}/*.so.*
 
 %files -n libfsapfs-static
 %defattr(644,root,root,755)
-%license COPYING
+%license COPYING COPYING.LESSER
 %doc AUTHORS README
 %attr(755,root,root) %{_libdir}/*.a
 
 %files -n libfsapfs-devel
 %defattr(644,root,root,755)
-%license COPYING
+%license COPYING COPYING.LESSER
 %doc AUTHORS README
 %{_libdir}/*.la
 %{_libdir}/*.so
@@ -100,7 +100,7 @@ rm -rf %{buildroot}
 
 %files -n libfsapfs-python2
 %defattr(644,root,root,755)
-%license COPYING
+%license COPYING COPYING.LESSER
 %doc AUTHORS README
 %{_libdir}/python2*/site-packages/*.a
 %{_libdir}/python2*/site-packages/*.la
@@ -108,7 +108,7 @@ rm -rf %{buildroot}
 
 %files -n libfsapfs-python3
 %defattr(644,root,root,755)
-%license COPYING
+%license COPYING COPYING.LESSER
 %doc AUTHORS README
 %{_libdir}/python3*/site-packages/*.a
 %{_libdir}/python3*/site-packages/*.la
@@ -116,12 +116,12 @@ rm -rf %{buildroot}
 
 %files -n libfsapfs-tools
 %defattr(644,root,root,755)
-%license COPYING
+%license COPYING COPYING.LESSER
 %doc AUTHORS README
 %attr(755,root,root) %{_bindir}/*
 %{_mandir}/man1/*
 
 %changelog
-* Sun Feb 10 2019 Joachim Metz <joachim.metz@gmail.com> 20190210-1
+* Sat Nov  7 2020 Joachim Metz <joachim.metz@gmail.com> 20201107-1
 - Auto-generated
 

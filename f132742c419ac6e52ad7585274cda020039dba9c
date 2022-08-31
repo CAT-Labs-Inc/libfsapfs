@@ -1,0 +1,3 @@
+  * Enable hardening options
+  * Add libssl-dev build-dependency
+  * New upstream version 20190210

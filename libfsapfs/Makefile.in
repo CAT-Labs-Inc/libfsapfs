@@ -153,11 +153,13 @@ am_libfsapfs_la_OBJECTS = libfsapfs.lo libfsapfs_btree_entry.lo \
 	libfsapfs_btree_node_header.lo libfsapfs_buffer_data_handle.lo \
 	libfsapfs_checkpoint_map.lo libfsapfs_checkpoint_map_entry.lo \
 	libfsapfs_checksum.lo libfsapfs_chunk_information_block.lo \
-	libfsapfs_compressed_data_handle.lo libfsapfs_compression.lo \
+	libfsapfs_compressed_data_handle.lo \
+	libfsapfs_compressed_data_header.lo libfsapfs_compression.lo \
 	libfsapfs_container.lo libfsapfs_container_data_handle.lo \
 	libfsapfs_container_key_bag.lo libfsapfs_container_reaper.lo \
 	libfsapfs_container_superblock.lo libfsapfs_data_block.lo \
-	libfsapfs_data_block_data_handle.lo libfsapfs_data_stream.lo \
+	libfsapfs_data_block_data_handle.lo \
+	libfsapfs_data_block_vector.lo libfsapfs_data_stream.lo \
 	libfsapfs_debug.lo libfsapfs_deflate.lo \
 	libfsapfs_directory_record.lo libfsapfs_error.lo \
 	libfsapfs_encryption_context.lo \
@@ -172,7 +174,8 @@ am_libfsapfs_la_OBJECTS = libfsapfs.lo libfsapfs_btree_entry.lo \
 	libfsapfs_notify.lo libfsapfs_object.lo \
 	libfsapfs_object_map.lo libfsapfs_object_map_btree.lo \
 	libfsapfs_object_map_descriptor.lo libfsapfs_password.lo \
-	libfsapfs_profiler.lo libfsapfs_snapshot_metadata.lo \
+	libfsapfs_profiler.lo libfsapfs_snapshot.lo \
+	libfsapfs_snapshot_metadata.lo \
 	libfsapfs_snapshot_metadata_tree.lo libfsapfs_space_manager.lo \
 	libfsapfs_support.lo libfsapfs_volume.lo \
 	libfsapfs_volume_key_bag.lo libfsapfs_volume_superblock.lo
@@ -210,6 +213,7 @@ am__depfiles_remade = ./$(DEPDIR)/libfsapfs.Plo \
 	./$(DEPDIR)/libfsapfs_checksum.Plo \
 	./$(DEPDIR)/libfsapfs_chunk_information_block.Plo \
 	./$(DEPDIR)/libfsapfs_compressed_data_handle.Plo \
+	./$(DEPDIR)/libfsapfs_compressed_data_header.Plo \
 	./$(DEPDIR)/libfsapfs_compression.Plo \
 	./$(DEPDIR)/libfsapfs_container.Plo \
 	./$(DEPDIR)/libfsapfs_container_data_handle.Plo \
@@ -218,6 +222,7 @@ am__depfiles_remade = ./$(DEPDIR)/libfsapfs.Plo \
 	./$(DEPDIR)/libfsapfs_container_superblock.Plo \
 	./$(DEPDIR)/libfsapfs_data_block.Plo \
 	./$(DEPDIR)/libfsapfs_data_block_data_handle.Plo \
+	./$(DEPDIR)/libfsapfs_data_block_vector.Plo \
 	./$(DEPDIR)/libfsapfs_data_stream.Plo \
 	./$(DEPDIR)/libfsapfs_debug.Plo \
 	./$(DEPDIR)/libfsapfs_deflate.Plo \
@@ -245,6 +250,7 @@ am__depfiles_remade = ./$(DEPDIR)/libfsapfs.Plo \
 	./$(DEPDIR)/libfsapfs_object_map_descriptor.Plo \
 	./$(DEPDIR)/libfsapfs_password.Plo \
 	./$(DEPDIR)/libfsapfs_profiler.Plo \
+	./$(DEPDIR)/libfsapfs_snapshot.Plo \
 	./$(DEPDIR)/libfsapfs_snapshot_metadata.Plo \
 	./$(DEPDIR)/libfsapfs_snapshot_metadata_tree.Plo \
 	./$(DEPDIR)/libfsapfs_space_manager.Plo \
@@ -314,6 +320,10 @@ CCDEPMODE = @CCDEPMODE@
 CFLAGS = @CFLAGS@
 CPP = @CPP@
 CPPFLAGS = @CPPFLAGS@
+CXX = @CXX@
+CXXCPP = @CXXCPP@
+CXXDEPMODE = @CXXDEPMODE@
+CXXFLAGS = @CXXFLAGS@
 CYGPATH_W = @CYGPATH_W@
 DEFS = @DEFS@
 DEPDIR = @DEPDIR@
@@ -433,6 +443,7 @@ LIBTOOL = @LIBTOOL@
 LIBTOOL_DEPS = @LIBTOOL_DEPS@
 LIBUNA_CPPFLAGS = @LIBUNA_CPPFLAGS@
 LIBUNA_LIBADD = @LIBUNA_LIBADD@
+LIB_FUZZING_ENGINE = @LIB_FUZZING_ENGINE@
 LIPO = @LIPO@
 LN_S = @LN_S@
 LTLIBICONV = @LTLIBICONV@
@@ -495,7 +506,6 @@ PYTHON_LIBRARY_DIR = @PYTHON_LIBRARY_DIR@
 PYTHON_PACKAGE_DIR = @PYTHON_PACKAGE_DIR@
 PYTHON_PLATFORM = @PYTHON_PLATFORM@
 PYTHON_PREFIX = @PYTHON_PREFIX@
-PYTHON_VERSION = @PYTHON_VERSION@
 RANLIB = @RANLIB@
 SED = @SED@
 SET_MAKE = @SET_MAKE@
@@ -516,6 +526,7 @@ abs_top_builddir = @abs_top_builddir@
 abs_top_srcdir = @abs_top_srcdir@
 ac_ct_AR = @ac_ct_AR@
 ac_ct_CC = @ac_ct_CC@
+ac_ct_CXX = @ac_ct_CXX@
 ac_ct_DUMPBIN = @ac_ct_DUMPBIN@
 am__include = @am__include@
 am__leading_dot = @am__leading_dot@
@@ -697,6 +708,7 @@ libfsapfs_la_SOURCES = \
 	fsapfs_btree.h \
 	fsapfs_checkpoint_map.h \
 	fsapfs_chunk_information_block.h \
+	fsapfs_compressed_data.h \
 	fsapfs_container_reaper.h \
 	fsapfs_container_superblock.h \
 	fsapfs_extent_reference_tree.h \
@@ -719,6 +731,7 @@ libfsapfs_la_SOURCES = \
 	libfsapfs_checksum.c libfsapfs_checksum.h \
 	libfsapfs_chunk_information_block.c libfsapfs_chunk_information_block.h \
 	libfsapfs_compressed_data_handle.c libfsapfs_compressed_data_handle.h \
+	libfsapfs_compressed_data_header.c libfsapfs_compressed_data_header.h \
 	libfsapfs_compression.c libfsapfs_compression.h \
 	libfsapfs_container.c libfsapfs_container.h \
 	libfsapfs_container_data_handle.c libfsapfs_container_data_handle.h \
@@ -727,6 +740,7 @@ libfsapfs_la_SOURCES = \
 	libfsapfs_container_superblock.c libfsapfs_container_superblock.h \
 	libfsapfs_data_block.c libfsapfs_data_block.h \
 	libfsapfs_data_block_data_handle.c libfsapfs_data_block_data_handle.h \
+	libfsapfs_data_block_vector.c libfsapfs_data_block_vector.h \
 	libfsapfs_data_stream.c libfsapfs_data_stream.h \
 	libfsapfs_debug.c libfsapfs_debug.h \
 	libfsapfs_definitions.h \
@@ -770,6 +784,7 @@ libfsapfs_la_SOURCES = \
 	libfsapfs_object_map_descriptor.c libfsapfs_object_map_descriptor.h \
 	libfsapfs_password.c libfsapfs_password.h \
 	libfsapfs_profiler.c libfsapfs_profiler.h \
+	libfsapfs_snapshot.c libfsapfs_snapshot.h \
 	libfsapfs_snapshot_metadata.c libfsapfs_snapshot_metadata.h \
 	libfsapfs_snapshot_metadata_tree.c libfsapfs_snapshot_metadata_tree.h \
 	libfsapfs_space_manager.c libfsapfs_space_manager.h \
@@ -904,6 +919,7 @@ distclean-compile:
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/libfsapfs_checksum.Plo@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/libfsapfs_chunk_information_block.Plo@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/libfsapfs_compressed_data_handle.Plo@am__quote@ # am--include-marker
+@AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/libfsapfs_compressed_data_header.Plo@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/libfsapfs_compression.Plo@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/libfsapfs_container.Plo@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/libfsapfs_container_data_handle.Plo@am__quote@ # am--include-marker
@@ -912,6 +928,7 @@ distclean-compile:
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/libfsapfs_container_superblock.Plo@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/libfsapfs_data_block.Plo@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/libfsapfs_data_block_data_handle.Plo@am__quote@ # am--include-marker
+@AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/libfsapfs_data_block_vector.Plo@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/libfsapfs_data_stream.Plo@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/libfsapfs_debug.Plo@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/libfsapfs_deflate.Plo@am__quote@ # am--include-marker
@@ -940,6 +957,7 @@ distclean-compile:
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/libfsapfs_object_map_descriptor.Plo@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/libfsapfs_password.Plo@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/libfsapfs_profiler.Plo@am__quote@ # am--include-marker
+@AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/libfsapfs_snapshot.Plo@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/libfsapfs_snapshot_metadata.Plo@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/libfsapfs_snapshot_metadata_tree.Plo@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/libfsapfs_space_manager.Plo@am__quote@ # am--include-marker
@@ -1164,6 +1182,7 @@ maintainer-clean: maintainer-clean-am
 	-rm -f ./$(DEPDIR)/libfsapfs_checksum.Plo
 	-rm -f ./$(DEPDIR)/libfsapfs_chunk_information_block.Plo
 	-rm -f ./$(DEPDIR)/libfsapfs_compressed_data_handle.Plo
+	-rm -f ./$(DEPDIR)/libfsapfs_compressed_data_header.Plo
 	-rm -f ./$(DEPDIR)/libfsapfs_compression.Plo
 	-rm -f ./$(DEPDIR)/libfsapfs_container.Plo
 	-rm -f ./$(DEPDIR)/libfsapfs_container_data_handle.Plo
@@ -1172,6 +1191,7 @@ maintainer-clean: maintainer-clean-am
 	-rm -f ./$(DEPDIR)/libfsapfs_container_superblock.Plo
 	-rm -f ./$(DEPDIR)/libfsapfs_data_block.Plo
 	-rm -f ./$(DEPDIR)/libfsapfs_data_block_data_handle.Plo
+	-rm -f ./$(DEPDIR)/libfsapfs_data_block_vector.Plo
 	-rm -f ./$(DEPDIR)/libfsapfs_data_stream.Plo
 	-rm -f ./$(DEPDIR)/libfsapfs_debug.Plo
 	-rm -f ./$(DEPDIR)/libfsapfs_deflate.Plo
@@ -1200,6 +1220,7 @@ maintainer-clean: maintainer-clean-am
 	-rm -f ./$(DEPDIR)/libfsapfs_object_map_descriptor.Plo
 	-rm -f ./$(DEPDIR)/libfsapfs_password.Plo
 	-rm -f ./$(DEPDIR)/libfsapfs_profiler.Plo
+	-rm -f ./$(DEPDIR)/libfsapfs_snapshot.Plo
 	-rm -f ./$(DEPDIR)/libfsapfs_snapshot_metadata.Plo
 	-rm -f ./$(DEPDIR)/libfsapfs_snapshot_metadata_tree.Plo
 	-rm -f ./$(DEPDIR)/libfsapfs_space_manager.Plo

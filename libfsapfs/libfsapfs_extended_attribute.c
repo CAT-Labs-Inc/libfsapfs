@@ -1,25 +1,26 @@
 /*
  * Extended attribute functions
  *
- * Copyright (C) 2018-2019, Joachim Metz <joachim.metz@gmail.com>
+ * Copyright (C) 2018-2020, Joachim Metz <joachim.metz@gmail.com>
  *
  * Refer to AUTHORS for acknowledgements.
  *
- * This software is free software: you can redistribute it and/or modify
+ * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU Lesser General Public License as published by
  * the Free Software Foundation, either version 3 of the License, or
  * (at your option) any later version.
  *
- * This software is distributed in the hope that it will be useful,
+ * This program is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
  * GNU General Public License for more details.
  *
  * You should have received a copy of the GNU Lesser General Public License
- * along with this software.  If not, see <http://www.gnu.org/licenses/>.
+ * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
 #include <common.h>
+#include <byte_stream.h>
 #include <memory.h>
 #include <types.h>
 
@@ -33,9 +34,11 @@
 #include "libfsapfs_libbfio.h"
 #include "libfsapfs_libcerror.h"
 #include "libfsapfs_libcnotify.h"
+#include "libfsapfs_libcthreads.h"
 #include "libfsapfs_libfdata.h"
 #include "libfsapfs_libfdatetime.h"
 #include "libfsapfs_libuna.h"
+#include "libfsapfs_types.h"
 
 #include "fsapfs_file_system.h"
 
@@ -357,7 +360,8 @@ int libfsapfs_extended_attribute_read_key_data(
 
 	data_offset = sizeof( fsapfs_file_system_btree_key_extended_attribute_t );
 
-	if( (size_t) name_size > ( data_size - data_offset ) )
+	if( ( name_size == 0 )
+	 || ( (size_t) name_size > ( data_size - data_offset ) ) )
 	{
 		libcerror_error_set(
 		 error,
@@ -536,7 +540,8 @@ int libfsapfs_extended_attribute_read_value_data(
 
 	data_offset = sizeof( fsapfs_file_system_btree_value_extended_attribute_t );
 
-	if( (size_t) extended_attribute_data_size > ( data_size - data_offset ) )
+	if( ( extended_attribute_data_size != 0 )
+	 && ( (size_t) extended_attribute_data_size > ( data_size - data_offset ) ) )
 	{
 		libcerror_error_set(
 		 error,
@@ -632,7 +637,8 @@ int libfsapfs_extended_attribute_read_value_data(
 		}
 #endif /* defined( HAVE_DEBUG_OUTPUT ) */
 	}
-	else if( ( extended_attribute_flags & 0x0002 ) != 0 )
+	else if( ( ( extended_attribute_flags & 0x0002 ) != 0 )
+	      && ( extended_attribute_data_size > 0 ) )
 	{
 		internal_extended_attribute->data = (uint8_t *) memory_allocate(
 		                                                 sizeof( uint8_t ) * extended_attribute_data_size );

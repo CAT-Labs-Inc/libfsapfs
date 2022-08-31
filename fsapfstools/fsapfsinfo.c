@@ -1,22 +1,22 @@
 /*
  * Shows information obtained from an Apple File System (APFS)
  *
- * Copyright (C) 2018-2019, Joachim Metz <joachim.metz@gmail.com>
+ * Copyright (C) 2018-2020, Joachim Metz <joachim.metz@gmail.com>
  *
  * Refer to AUTHORS for acknowledgements.
  *
- * This software is free software: you can redistribute it and/or modify
+ * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU Lesser General Public License as published by
  * the Free Software Foundation, either version 3 of the License, or
  * (at your option) any later version.
  *
- * This software is distributed in the hope that it will be useful,
+ * This program is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
  * GNU General Public License for more details.
  *
  * You should have received a copy of the GNU Lesser General Public License
- * along with this software.  If not, see <http://www.gnu.org/licenses/>.
+ * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
 #include <common.h>
@@ -70,11 +70,12 @@ void usage_fprint(
 	fprintf( stream, "Usage: fsapfsinfo [ -B bodyfile ] [ -E identifier ]\n"
 	                 "                  [ -f file_system_index ] [ -F path ]\n"
 	                 "                  [ -o offset ] [ -p password ]\n"
-	                 "                  [ -r password ] [ -hHvV ] source\n\n" );
+	                 "                  [ -r password ] [ -dhHvV ] source\n\n" );
 
 	fprintf( stream, "\tsource: the source file or device\n\n" );
 
 	fprintf( stream, "\t-B:     output file system information as a bodyfile\n" );
+	fprintf( stream, "\t-d:     calculate a MD5 hash of a file entry to include in the bodyfile\n" );
 	fprintf( stream, "\t-E:     show information about a specific file system entry or \"all\"\n" );
 	fprintf( stream, "\t-f:     show information about a specific file system or \"all\"\n" );
 	fprintf( stream, "\t-F:     show information about a specific file entry path\n" );
@@ -152,6 +153,7 @@ int main( int argc, char * const argv[] )
 	system_integer_t option                          = 0;
 	size_t string_length                             = 0;
 	uint64_t file_entry_identifier                   = 0;
+	uint8_t calculate_md5                            = 0;
 	int option_mode                                  = FSAPFSINFO_MODE_CONTAINER;
 	int verbose                                      = 0;
 
@@ -188,7 +190,7 @@ int main( int argc, char * const argv[] )
 	while( ( option = fsapfstools_getopt(
 	                   argc,
 	                   argv,
-	                   _SYSTEM_STRING( "B:E:f:F:hHo:p:r:vV" ) ) ) != (system_integer_t) -1 )
+	                   _SYSTEM_STRING( "B:dE:f:F:hHo:p:r:vV" ) ) ) != (system_integer_t) -1 )
 	{
 		switch( option )
 		{
@@ -206,6 +208,11 @@ int main( int argc, char * const argv[] )
 
 			case (system_integer_t) 'B':
 				option_bodyfile = optarg;
+
+				break;
+
+			case (system_integer_t) 'd':
+				calculate_md5 = 1;
 
 				break;
 
@@ -287,6 +294,7 @@ int main( int argc, char * const argv[] )
 
 	if( info_handle_initialize(
 	     &fsapfsinfo_info_handle,
+	     calculate_md5,
 	     &error ) != 1 )
 	{
 		fprintf(
@@ -405,7 +413,7 @@ int main( int argc, char * const argv[] )
 		{
 			option_mode = FSAPFSINFO_MODE_FILE_ENTRIES;
 		}
-		else if( fsapfstools_system_string_copy_from_64_bit_in_decimal(
+		else if( info_handle_system_string_copy_from_64_bit_in_decimal(
 		          option_file_entry_identifier,
 		          string_length + 1,
 		          &file_entry_identifier,

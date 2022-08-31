@@ -1,22 +1,22 @@
 /*
  * File entry functions
  *
- * Copyright (C) 2018-2019, Joachim Metz <joachim.metz@gmail.com>
+ * Copyright (C) 2018-2020, Joachim Metz <joachim.metz@gmail.com>
  *
  * Refer to AUTHORS for acknowledgements.
  *
- * This software is free software: you can redistribute it and/or modify
+ * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU Lesser General Public License as published by
  * the Free Software Foundation, either version 3 of the License, or
  * (at your option) any later version.
  *
- * This software is distributed in the hope that it will be useful,
+ * This program is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
  * GNU General Public License for more details.
  *
  * You should have received a copy of the GNU Lesser General Public License
- * along with this software.  If not, see <http://www.gnu.org/licenses/>.
+ * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
 #if !defined( _LIBFSAPFS_FILE_ENTRY_H )
@@ -25,6 +25,7 @@
 #include <common.h>
 #include <types.h>
 
+#include "libfsapfs_compressed_data_header.h"
 #include "libfsapfs_directory_record.h"
 #include "libfsapfs_encryption_context.h"
 #include "libfsapfs_extern.h"
@@ -73,9 +74,13 @@ struct libfsapfs_internal_file_entry
 	 */
 	libcdata_array_t *extended_attributes;
 
-	/* The compressed data extended attribute
+	/* The compressed data (com.apple.decmpfs) extended attribute
 	 */
 	libfsapfs_extended_attribute_t *compressed_data_extended_attribute;
+
+	/* The compressed data (com.apple.decmpfs) header
+	 */
+	libfsapfs_compressed_data_header_t *compressed_data_header;
 
 	/* The resource fork extended attribute
 	 */
@@ -97,13 +102,9 @@ struct libfsapfs_internal_file_entry
 	 */
 	libcdata_array_t *directory_entries;
 
-	/* The file size
+	/* The data size
 	 */
-	size64_t file_size;
-
-	/* The compression method
-	 */
-	uint32_t compression_method;
+	size64_t data_size;
 
 	/* The file extents
 	 */
@@ -173,6 +174,12 @@ int libfsapfs_file_entry_get_access_time(
 
 LIBFSAPFS_EXTERN \
 int libfsapfs_file_entry_get_inode_change_time(
+     libfsapfs_file_entry_t *file_entry,
+     int64_t *posix_time,
+     libcerror_error_t **error );
+
+LIBFSAPFS_EXTERN \
+int libfsapfs_file_entry_get_added_time(
      libfsapfs_file_entry_t *file_entry,
      int64_t *posix_time,
      libcerror_error_t **error );
@@ -265,6 +272,20 @@ LIBFSAPFS_EXTERN \
 int libfsapfs_file_entry_get_extended_attribute_by_index(
      libfsapfs_file_entry_t *file_entry,
      int extended_attribute_index,
+     libfsapfs_extended_attribute_t **extended_attribute,
+     libcerror_error_t **error );
+
+int libfsapfs_internal_file_entry_get_extended_attribute_by_utf8_name(
+     libfsapfs_internal_file_entry_t *internal_file_entry,
+     const uint8_t *utf8_string,
+     size_t utf8_string_length,
+     libfsapfs_extended_attribute_t **extended_attribute,
+     libcerror_error_t **error );
+
+int libfsapfs_internal_file_entry_get_extended_attribute_by_utf16_name(
+     libfsapfs_internal_file_entry_t *internal_file_entry,
+     const uint16_t *utf16_string,
+     size_t utf16_string_length,
      libfsapfs_extended_attribute_t **extended_attribute,
      libcerror_error_t **error );
 
@@ -367,7 +388,7 @@ int libfsapfs_file_entry_get_offset(
      off64_t *offset,
      libcerror_error_t **error );
 
-int libfsapfs_internal_file_entry_get_file_size(
+int libfsapfs_internal_file_entry_get_data_size(
      libfsapfs_internal_file_entry_t *internal_file_entry,
      libcerror_error_t **error );
 

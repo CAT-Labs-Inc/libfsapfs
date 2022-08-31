@@ -1,22 +1,22 @@
 /*
  * Python object wrapper of libfsapfs_file_entry_t
  *
- * Copyright (C) 2018-2019, Joachim Metz <joachim.metz@gmail.com>
+ * Copyright (C) 2018-2020, Joachim Metz <joachim.metz@gmail.com>
  *
  * Refer to AUTHORS for acknowledgements.
  *
- * This software is free software: you can redistribute it and/or modify
+ * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU Lesser General Public License as published by
  * the Free Software Foundation, either version 3 of the License, or
  * (at your option) any later version.
  *
- * This software is distributed in the hope that it will be useful,
+ * This program is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
  * GNU General Public License for more details.
  *
  * You should have received a copy of the GNU Lesser General Public License
- * along with this software.  If not, see <http://www.gnu.org/licenses/>.
+ * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
 #include <common.h>
@@ -110,6 +110,20 @@ PyMethodDef pyfsapfs_file_entry_object_methods[] = {
 	  "get_inode_change_time_as_integer() -> Integer or None\n"
 	  "\n"
 	  "Returns the inode change date and time as a 64-bit integer containing an APFS timestamp value." },
+
+	{ "get_added_time",
+	  (PyCFunction) pyfsapfs_file_entry_get_added_time,
+	  METH_NOARGS,
+	  "get_added_time() -> Datetime or None\n"
+	  "\n"
+	  "Returns the added date and time." },
+
+	{ "get_added_time_as_integer",
+	  (PyCFunction) pyfsapfs_file_entry_get_added_time_as_integer,
+	  METH_NOARGS,
+	  "get_added_time_as_integer() -> Integer or None\n"
+	  "\n"
+	  "Returns the added date and time as a 64-bit integer containing an APFS timestamp value." },
 
 	{ "get_owner_identifier",
 	  (PyCFunction) pyfsapfs_file_entry_get_owner_identifier,
@@ -305,6 +319,12 @@ PyGetSetDef pyfsapfs_file_entry_object_get_set_definitions[] = {
 	  (getter) pyfsapfs_file_entry_get_inode_change_time,
 	  (setter) 0,
 	  "The extent.",
+	  NULL },
+
+	{ "added_time",
+	  (getter) pyfsapfs_file_entry_get_added_time,
+	  (setter) 0,
+	  "The added date and time.",
 	  NULL },
 
 	{ "owner_identifier",
@@ -525,7 +545,7 @@ on_error:
 	return( NULL );
 }
 
-/* Intializes a file entry object
+/* Initializes a file entry object
  * Returns 0 if successful or -1 on error
  */
 int pyfsapfs_file_entry_init(
@@ -736,11 +756,11 @@ PyObject *pyfsapfs_file_entry_get_creation_time(
            pyfsapfs_file_entry_t *pyfsapfs_file_entry,
            PyObject *arguments PYFSAPFS_ATTRIBUTE_UNUSED )
 {
-	libcerror_error_t *error   = NULL;
-	PyObject *date_time_object = NULL;
-	static char *function      = "pyfsapfs_file_entry_get_creation_time";
-	int64_t posix_time         = 0;
-	int result                 = 0;
+	PyObject *datetime_object = NULL;
+	libcerror_error_t *error  = NULL;
+	static char *function     = "pyfsapfs_file_entry_get_creation_time";
+	int64_t posix_time        = 0;
+	int result                = 0;
 
 	PYFSAPFS_UNREFERENCED_PARAMETER( arguments )
 
@@ -782,10 +802,10 @@ PyObject *pyfsapfs_file_entry_get_creation_time(
 
 		return( Py_None );
 	}
-	date_time_object = pyfsapfs_datetime_new_from_posix_time_in_micro_seconds(
-	                    posix_time / 1000 );
+	datetime_object = pyfsapfs_datetime_new_from_posix_time_in_micro_seconds(
+	                   posix_time / 1000 );
 
-	return( date_time_object );
+	return( datetime_object );
 }
 
 /* Retrieves the creation date and time as an integer
@@ -854,11 +874,11 @@ PyObject *pyfsapfs_file_entry_get_modification_time(
            pyfsapfs_file_entry_t *pyfsapfs_file_entry,
            PyObject *arguments PYFSAPFS_ATTRIBUTE_UNUSED )
 {
-	libcerror_error_t *error   = NULL;
-	PyObject *date_time_object = NULL;
-	static char *function      = "pyfsapfs_file_entry_get_modification_time";
-	int64_t posix_time         = 0;
-	int result                 = 0;
+	PyObject *datetime_object = NULL;
+	libcerror_error_t *error  = NULL;
+	static char *function     = "pyfsapfs_file_entry_get_modification_time";
+	int64_t posix_time        = 0;
+	int result                = 0;
 
 	PYFSAPFS_UNREFERENCED_PARAMETER( arguments )
 
@@ -900,10 +920,10 @@ PyObject *pyfsapfs_file_entry_get_modification_time(
 
 		return( Py_None );
 	}
-	date_time_object = pyfsapfs_datetime_new_from_posix_time_in_micro_seconds(
-	                    posix_time / 1000 );
+	datetime_object = pyfsapfs_datetime_new_from_posix_time_in_micro_seconds(
+	                   posix_time / 1000 );
 
-	return( date_time_object );
+	return( datetime_object );
 }
 
 /* Retrieves the modification date and time as an integer
@@ -972,11 +992,11 @@ PyObject *pyfsapfs_file_entry_get_access_time(
            pyfsapfs_file_entry_t *pyfsapfs_file_entry,
            PyObject *arguments PYFSAPFS_ATTRIBUTE_UNUSED )
 {
-	libcerror_error_t *error   = NULL;
-	PyObject *date_time_object = NULL;
-	static char *function      = "pyfsapfs_file_entry_get_access_time";
-	int64_t posix_time         = 0;
-	int result                 = 0;
+	PyObject *datetime_object = NULL;
+	libcerror_error_t *error  = NULL;
+	static char *function     = "pyfsapfs_file_entry_get_access_time";
+	int64_t posix_time        = 0;
+	int result                = 0;
 
 	PYFSAPFS_UNREFERENCED_PARAMETER( arguments )
 
@@ -1018,10 +1038,10 @@ PyObject *pyfsapfs_file_entry_get_access_time(
 
 		return( Py_None );
 	}
-	date_time_object = pyfsapfs_datetime_new_from_posix_time_in_micro_seconds(
-	                    posix_time / 1000 );
+	datetime_object = pyfsapfs_datetime_new_from_posix_time_in_micro_seconds(
+	                   posix_time / 1000 );
 
-	return( date_time_object );
+	return( datetime_object );
 }
 
 /* Retrieves the access date and time as an integer
@@ -1090,11 +1110,11 @@ PyObject *pyfsapfs_file_entry_get_inode_change_time(
            pyfsapfs_file_entry_t *pyfsapfs_file_entry,
            PyObject *arguments PYFSAPFS_ATTRIBUTE_UNUSED )
 {
-	libcerror_error_t *error   = NULL;
-	PyObject *date_time_object = NULL;
-	static char *function      = "pyfsapfs_file_entry_get_inode_change_time";
-	int64_t posix_time         = 0;
-	int result                 = 0;
+	PyObject *datetime_object = NULL;
+	libcerror_error_t *error  = NULL;
+	static char *function     = "pyfsapfs_file_entry_get_inode_change_time";
+	int64_t posix_time        = 0;
+	int result                = 0;
 
 	PYFSAPFS_UNREFERENCED_PARAMETER( arguments )
 
@@ -1136,10 +1156,10 @@ PyObject *pyfsapfs_file_entry_get_inode_change_time(
 
 		return( Py_None );
 	}
-	date_time_object = pyfsapfs_datetime_new_from_posix_time_in_micro_seconds(
-	                    posix_time / 1000 );
+	datetime_object = pyfsapfs_datetime_new_from_posix_time_in_micro_seconds(
+	                   posix_time / 1000 );
 
-	return( date_time_object );
+	return( datetime_object );
 }
 
 /* Retrieves the inode change date and time as an integer
@@ -1181,6 +1201,124 @@ PyObject *pyfsapfs_file_entry_get_inode_change_time_as_integer(
 		 error,
 		 PyExc_IOError,
 		 "%s: unable to retrieve inode change time.",
+		 function );
+
+		libcerror_error_free(
+		 &error );
+
+		return( NULL );
+	}
+	else if( result == 0 )
+	{
+		Py_IncRef(
+		 Py_None );
+
+		return( Py_None );
+	}
+	integer_object = pyfsapfs_integer_signed_new_from_64bit(
+	                  posix_time );
+
+	return( integer_object );
+}
+
+/* Retrieves the added date and time
+ * Returns a Python object if successful or NULL on error
+ */
+PyObject *pyfsapfs_file_entry_get_added_time(
+           pyfsapfs_file_entry_t *pyfsapfs_file_entry,
+           PyObject *arguments PYFSAPFS_ATTRIBUTE_UNUSED )
+{
+	PyObject *datetime_object = NULL;
+	libcerror_error_t *error  = NULL;
+	static char *function     = "pyfsapfs_file_entry_get_added_time";
+	int64_t posix_time        = 0;
+	int result                = 0;
+
+	PYFSAPFS_UNREFERENCED_PARAMETER( arguments )
+
+	if( pyfsapfs_file_entry == NULL )
+	{
+		PyErr_Format(
+		 PyExc_ValueError,
+		 "%s: invalid file entry.",
+		 function );
+
+		return( NULL );
+	}
+	Py_BEGIN_ALLOW_THREADS
+
+	result = libfsapfs_file_entry_get_added_time(
+	          pyfsapfs_file_entry->file_entry,
+	          &posix_time,
+	          &error );
+
+	Py_END_ALLOW_THREADS
+
+	if( result == -1 )
+	{
+		pyfsapfs_error_raise(
+		 error,
+		 PyExc_IOError,
+		 "%s: unable to retrieve added time.",
+		 function );
+
+		libcerror_error_free(
+		 &error );
+
+		return( NULL );
+	}
+	else if( result == 0 )
+	{
+		Py_IncRef(
+		 Py_None );
+
+		return( Py_None );
+	}
+	datetime_object = pyfsapfs_datetime_new_from_posix_time_in_micro_seconds(
+	                   posix_time / 1000 );
+
+	return( datetime_object );
+}
+
+/* Retrieves the added date and time as an integer
+ * Returns a Python object if successful or NULL on error
+ */
+PyObject *pyfsapfs_file_entry_get_added_time_as_integer(
+           pyfsapfs_file_entry_t *pyfsapfs_file_entry,
+           PyObject *arguments PYFSAPFS_ATTRIBUTE_UNUSED )
+{
+	libcerror_error_t *error = NULL;
+	PyObject *integer_object = NULL;
+	static char *function    = "pyfsapfs_file_entry_get_added_time_as_integer";
+	int64_t posix_time       = 0;
+	int result               = 0;
+
+	PYFSAPFS_UNREFERENCED_PARAMETER( arguments )
+
+	if( pyfsapfs_file_entry == NULL )
+	{
+		PyErr_Format(
+		 PyExc_ValueError,
+		 "%s: invalid file entry.",
+		 function );
+
+		return( NULL );
+	}
+	Py_BEGIN_ALLOW_THREADS
+
+	result = libfsapfs_file_entry_get_added_time(
+	          pyfsapfs_file_entry->file_entry,
+	          &posix_time,
+	          &error );
+
+	Py_END_ALLOW_THREADS
+
+	if( result == -1 )
+	{
+		pyfsapfs_error_raise(
+		 error,
+		 PyExc_IOError,
+		 "%s: unable to retrieve added time.",
 		 function );
 
 		libcerror_error_free(

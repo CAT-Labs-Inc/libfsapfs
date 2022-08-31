@@ -1,25 +1,26 @@
 /*
  * Library btree_node type test program
  *
- * Copyright (C) 2018-2019, Joachim Metz <joachim.metz@gmail.com>
+ * Copyright (C) 2018-2020, Joachim Metz <joachim.metz@gmail.com>
  *
  * Refer to AUTHORS for acknowledgements.
  *
- * This software is free software: you can redistribute it and/or modify
+ * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU Lesser General Public License as published by
  * the Free Software Foundation, either version 3 of the License, or
  * (at your option) any later version.
  *
- * This software is distributed in the hope that it will be useful,
+ * This program is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
  * GNU General Public License for more details.
  *
  * You should have received a copy of the GNU Lesser General Public License
- * along with this software.  If not, see <http://www.gnu.org/licenses/>.
+ * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
 #include <common.h>
+#include <byte_stream.h>
 #include <file_stream.h>
 #include <types.h>
 
@@ -960,6 +961,34 @@ int fsapfs_test_btree_node_read_object_data(
 	libcerror_error_free(
 	 &error );
 
+	/* Test invalid object type
+	 */
+	byte_stream_copy_from_uint32_little_endian(
+	 &( fsapfs_test_btree_node_data1[ 24 ] ),
+	 0xffffffffUL );
+
+	result = libfsapfs_btree_node_read_object_data(
+	          btree_node,
+	          fsapfs_test_btree_node_data1,
+	          32,
+	          &error );
+
+	byte_stream_copy_from_uint32_little_endian(
+	 &( fsapfs_test_btree_node_data1[ 24 ] ),
+	 0x00000002UL );
+
+	FSAPFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FSAPFS_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
 	/* Clean up
 	 */
 	result = libfsapfs_btree_node_free(
@@ -1357,7 +1386,6 @@ on_error:
 		 NULL );
 	}
 #endif
-
 	return( EXIT_FAILURE );
 }
 

@@ -1,22 +1,22 @@
 /*
  * Mount handle
  *
- * Copyright (C) 2018-2019, Joachim Metz <joachim.metz@gmail.com>
+ * Copyright (C) 2018-2020, Joachim Metz <joachim.metz@gmail.com>
  *
  * Refer to AUTHORS for acknowledgements.
  *
- * This software is free software: you can redistribute it and/or modify
+ * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU Lesser General Public License as published by
  * the Free Software Foundation, either version 3 of the License, or
  * (at your option) any later version.
  *
- * This software is distributed in the hope that it will be useful,
+ * This program is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
  * GNU General Public License for more details.
  *
  * You should have received a copy of the GNU Lesser General Public License
- * along with this software.  If not, see <http://www.gnu.org/licenses/>.
+ * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
 #include <common.h>
@@ -793,19 +793,6 @@ int mount_handle_close(
 
 		goto on_error;
 	}
-	if( libfsapfs_volume_close(
-	     fsapfs_volume,
-	     error ) != 0 )
-	{
-		libcerror_error_set(
-		 error,
-		 LIBCERROR_ERROR_DOMAIN_IO,
-		 LIBCERROR_IO_ERROR_CLOSE_FAILED,
-		 "%s: unable to close volume.",
-		 function );
-
-		goto on_error;
-	}
 	if( libfsapfs_volume_free(
 	     &fsapfs_volume,
 	     error ) != 1 )
@@ -891,6 +878,7 @@ int mount_handle_get_volume_by_index(
      libcerror_error_t **error )
 {
 	static char *function = "mount_handle_get_volume_by_index";
+	int result            = 0;
 
 	if( mount_handle == NULL )
 	{
@@ -993,7 +981,38 @@ int mount_handle_get_volume_by_index(
 			goto on_error;
 		}
 	}
-/* TODO call unlock volume */
+	result = libfsapfs_volume_is_locked(
+	          *fsapfs_volume,
+	          error );
+
+	if( result == -1 )
+	{
+		libcerror_error_set(
+		 error,
+		 LIBCERROR_ERROR_DOMAIN_RUNTIME,
+		 LIBCERROR_RUNTIME_ERROR_GET_FAILED,
+		 "%s: unable to determine if volume is locked.",
+		 function );
+
+		goto on_error;
+	}
+	else if( result != 0 )
+	{
+		if( libfsapfs_volume_unlock(
+		     *fsapfs_volume,
+		     error ) == -1 )
+		{
+			libcerror_error_set(
+			 error,
+			 LIBCERROR_ERROR_DOMAIN_RUNTIME,
+			 LIBCERROR_RUNTIME_ERROR_SET_FAILED,
+			 "%s: unable to unlock volume.",
+			 function );
+
+			goto on_error;
+		}
+		mount_handle->is_locked = result;
+	}
 	return( 1 );
 
 on_error:

@@ -1,22 +1,22 @@
 /*
  * The APFS file system definitions
  *
- * Copyright (C) 2018-2019, Joachim Metz <joachim.metz@gmail.com>
+ * Copyright (C) 2018-2020, Joachim Metz <joachim.metz@gmail.com>
  *
  * Refer to AUTHORS for acknowledgements.
  *
- * This software is free software: you can redistribute it and/or modify
+ * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU Lesser General Public License as published by
  * the Free Software Foundation, either version 3 of the License, or
  * (at your option) any later version.
  *
- * This software is distributed in the hope that it will be useful,
+ * This program is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
  * GNU General Public License for more details.
  *
  * You should have received a copy of the GNU Lesser General Public License
- * along with this software.  If not, see <http://www.gnu.org/licenses/>.
+ * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
 #if !defined( _FSAPFS_FILE_SYSTEM_H )
@@ -185,26 +185,6 @@ struct fsapfs_file_system_extended_attribute_data_stream
 	 * Consists of 8 bytes
 	 */
 	uint8_t number_of_bytes_read[ 8 ];
-};
-
-typedef struct fsapfs_file_system_extended_attribute_compression_header fsapfs_file_system_extended_attribute_compression_header_t;
-
-struct fsapfs_file_system_extended_attribute_compression_header
-{
-	/* The signature
-	 * Consists of 4 bytes
-	 */
-	uint8_t signature[ 4 ];
-
-	/* The compression method
-	 * Consists of 4 bytes
-	 */
-	uint8_t compression_method[ 4 ];
-
-	/* The uncompressed data size
-	 * Consists of 8 bytes
-	 */
-	uint8_t uncompressed_data_size[ 8 ];
 };
 
 typedef struct fsapfs_file_system_btree_value_file_extent fsapfs_file_system_btree_value_file_extent_t;

@@ -1,22 +1,22 @@
 /*
  * Balanced tree node functions
  *
- * Copyright (C) 2006-2019, Joachim Metz <joachim.metz@gmail.com>
+ * Copyright (C) 2006-2020, Joachim Metz <joachim.metz@gmail.com>
  *
  * Refer to AUTHORS for acknowledgements.
  *
- * This software is free software: you can redistribute it and/or modify
+ * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU Lesser General Public License as published by
  * the Free Software Foundation, either version 3 of the License, or
  * (at your option) any later version.
  *
- * This software is distributed in the hope that it will be useful,
+ * This program is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
  * GNU General Public License for more details.
  *
  * You should have received a copy of the GNU Lesser General Public License
- * along with this software.  If not, see <http://www.gnu.org/licenses/>.
+ * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
 #include <common.h>
@@ -242,9 +242,9 @@ int libcdata_btree_node_get_sub_node_by_value(
 		if( value_compare_function != NULL )
 		{
 			result = value_compare_function(
-				  value,
-				  values_list_value,
-				  error );
+			          value,
+			          values_list_value,
+			          error );
 		}
 		else if( value == values_list_value )
 		{
@@ -413,12 +413,12 @@ int libcdata_btree_node_get_upper_node_by_value(
 	*values_list_element = NULL;
 
 	result = libcdata_btree_node_get_sub_node_by_value(
-		  node,
-		  value,
-		  value_compare_function,
-		  &sub_node,
-		  &sub_values_list_element,
-		  error );
+	          node,
+	          value,
+	          value_compare_function,
+	          &sub_node,
+	          &sub_values_list_element,
+	          error );
 
 	if( result == -1 )
 	{
@@ -434,12 +434,12 @@ int libcdata_btree_node_get_upper_node_by_value(
 	else if( sub_node != NULL )
 	{
 		result = libcdata_btree_node_get_upper_node_by_value(
-			  sub_node,
-			  value,
-			  value_compare_function,
-			  upper_node,
-			  values_list_element,
-			  error );
+		          sub_node,
+		          value,
+		          value_compare_function,
+		          upper_node,
+		          values_list_element,
+		          error );
 
 		if( result == -1 )
 		{
@@ -698,12 +698,12 @@ int libcdata_btree_node_replace_value(
 		return( -1 );
 	}
 	result = libcdata_btree_node_get_sub_node_by_value(
-		  node,
-		  value,
-		  NULL,
-		  &sub_node,
-		  &values_list_element,
-		  error );
+	          node,
+	          value,
+	          NULL,
+	          &sub_node,
+	          &values_list_element,
+	          error );
 
 	if( result == -1 )
 	{
@@ -952,12 +952,12 @@ int libcdata_btree_node_remove_value(
 		return( -1 );
 	}
 	result = libcdata_btree_node_get_sub_node_by_value(
-		  node,
-		  value,
-		  NULL,
-		  &sub_node,
-		  &values_list_element,
-		  error );
+	          node,
+	          value,
+	          NULL,
+	          &sub_node,
+	          &values_list_element,
+	          error );
 
 	if( result == -1 )
 	{

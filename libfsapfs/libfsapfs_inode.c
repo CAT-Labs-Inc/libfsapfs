@@ -1,25 +1,26 @@
 /*
  * Inode functions
  *
- * Copyright (C) 2018-2019, Joachim Metz <joachim.metz@gmail.com>
+ * Copyright (C) 2018-2020, Joachim Metz <joachim.metz@gmail.com>
  *
  * Refer to AUTHORS for acknowledgements.
  *
- * This software is free software: you can redistribute it and/or modify
+ * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU Lesser General Public License as published by
  * the Free Software Foundation, either version 3 of the License, or
  * (at your option) any later version.
  *
- * This software is distributed in the hope that it will be useful,
+ * This program is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
  * GNU General Public License for more details.
  *
  * You should have received a copy of the GNU Lesser General Public License
- * along with this software.  If not, see <http://www.gnu.org/licenses/>.
+ * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
 #include <common.h>
+#include <byte_stream.h>
 #include <memory.h>
 #include <types.h>
 
@@ -228,14 +229,14 @@ int libfsapfs_inode_read_value_data(
      size_t data_size,
      libcerror_error_t **error )
 {
-	static char *function              = "libfsapfs_inode_read_value_data";
 	const uint8_t *value_data          = NULL;
+	static char *function              = "libfsapfs_inode_read_value_data";
 	size_t data_offset                 = 0;
 	size_t trailing_data_size          = 0;
 	size_t value_data_offset           = 0;
-	size_t value_data_size             = 0;
 	uint16_t extended_field_index      = 0;
 	uint16_t number_of_extended_fields = 0;
+	uint16_t value_data_size           = 0;
 	uint8_t extended_field_flags       = 0;
 	uint8_t extended_field_type        = 0;
 
@@ -609,7 +610,8 @@ int libfsapfs_inode_read_value_data(
 
 				return( -1 );
 			}
-			if( value_data_size > ( data_size - value_data_offset ) )
+			if( ( value_data_size == 0 )
+			 || ( (size_t) value_data_size > ( data_size - value_data_offset ) ) )
 			{
 				libcerror_error_set(
 				 error,
@@ -649,7 +651,7 @@ int libfsapfs_inode_read_value_data(
 
 				case 4:
 					inode->name = (uint8_t *) memory_allocate(
-					                           sizeof( uint8_t ) * value_data_size );
+					                           sizeof( uint8_t ) * (size_t) value_data_size );
 
 					if( inode->name == NULL )
 					{
@@ -662,12 +664,12 @@ int libfsapfs_inode_read_value_data(
 
 						goto on_error;
 					}
-					inode->name_size = value_data_size;
+					inode->name_size = (size_t) value_data_size;
 
 					if( memory_copy(
 					     inode->name,
 					     value_data,
-					     value_data_size ) == NULL )
+					     (size_t) value_data_size ) == NULL )
 					{
 						libcerror_error_set(
 						 error,

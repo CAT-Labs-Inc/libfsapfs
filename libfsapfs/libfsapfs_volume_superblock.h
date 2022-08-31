@@ -1,22 +1,22 @@
 /*
  * The volume superblock functions
  *
- * Copyright (C) 2018-2019, Joachim Metz <joachim.metz@gmail.com>
+ * Copyright (C) 2018-2020, Joachim Metz <joachim.metz@gmail.com>
  *
  * Refer to AUTHORS for acknowledgements.
  *
- * This software is free software: you can redistribute it and/or modify
+ * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU Lesser General Public License as published by
  * the Free Software Foundation, either version 3 of the License, or
  * (at your option) any later version.
  *
- * This software is distributed in the hope that it will be useful,
+ * This program is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
  * GNU General Public License for more details.
  *
  * You should have received a copy of the GNU Lesser General Public License
- * along with this software.  If not, see <http://www.gnu.org/licenses/>.
+ * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
 #if !defined( _LIBFSAPFS_VOLUME_SUPERBLOCK_H )
@@ -36,9 +36,17 @@ typedef struct libfsapfs_volume_superblock libfsapfs_volume_superblock_t;
 
 struct libfsapfs_volume_superblock
 {
-	/* The incompatibility features flags
+	/* The compatible features flags
 	 */
-	uint64_t incompatibility_features_flags;
+	uint64_t compatible_features_flags;
+
+	/* The read-only compatible features flags
+	 */
+	uint64_t read_only_compatible_features_flags;
+
+	/* The incompatible features flags
+	 */
+	uint64_t incompatible_features_flags;
 
 	/* The object map block number
 	 */

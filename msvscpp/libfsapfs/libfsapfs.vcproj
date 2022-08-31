@@ -214,6 +214,10 @@
 				>
 			</File>
 			<File
+				RelativePath="..\..\libfsapfs\libfsapfs_compressed_data_header.c"
+				>
+			</File>
+			<File
 				RelativePath="..\..\libfsapfs\libfsapfs_compression.c"
 				>
 			</File>
@@ -243,6 +247,10 @@
 			</File>
 			<File
 				RelativePath="..\..\libfsapfs\libfsapfs_data_block_data_handle.c"
+				>
+			</File>
+			<File
+				RelativePath="..\..\libfsapfs\libfsapfs_data_block_vector.c"
 				>
 			</File>
 			<File
@@ -358,6 +366,10 @@
 				>
 			</File>
 			<File
+				RelativePath="..\..\libfsapfs\libfsapfs_snapshot.c"
+				>
+			</File>
+			<File
 				RelativePath="..\..\libfsapfs\libfsapfs_snapshot_metadata.c"
 				>
 			</File>
@@ -401,6 +413,10 @@
 			</File>
 			<File
 				RelativePath="..\..\libfsapfs\fsapfs_chunk_information_block.h"
+				>
+			</File>
+			<File
+				RelativePath="..\..\libfsapfs\fsapfs_compressed_data.h"
 				>
 			</File>
 			<File
@@ -488,6 +504,10 @@
 				>
 			</File>
 			<File
+				RelativePath="..\..\libfsapfs\libfsapfs_compressed_data_header.h"
+				>
+			</File>
+			<File
 				RelativePath="..\..\libfsapfs\libfsapfs_compression.h"
 				>
 			</File>
@@ -517,6 +537,10 @@
 			</File>
 			<File
 				RelativePath="..\..\libfsapfs\libfsapfs_data_block_data_handle.h"
+				>
+			</File>
+			<File
+				RelativePath="..\..\libfsapfs\libfsapfs_data_block_vector.h"
 				>
 			</File>
 			<File
@@ -689,6 +713,10 @@
 			</File>
 			<File
 				RelativePath="..\..\libfsapfs\libfsapfs_profiler.h"
+				>
+			</File>
+			<File
+				RelativePath="..\..\libfsapfs\libfsapfs_snapshot.h"
 				>
 			</File>
 			<File

@@ -1,22 +1,22 @@
 /*
  * Python object definition of the sequence and iterator object of extended attributes
  *
- * Copyright (C) 2018-2019, Joachim Metz <joachim.metz@gmail.com>
+ * Copyright (C) 2018-2020, Joachim Metz <joachim.metz@gmail.com>
  *
  * Refer to AUTHORS for acknowledgements.
  *
- * This software is free software: you can redistribute it and/or modify
+ * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU Lesser General Public License as published by
  * the Free Software Foundation, either version 3 of the License, or
  * (at your option) any later version.
  *
- * This software is distributed in the hope that it will be useful,
+ * This program is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
  * GNU General Public License for more details.
  *
  * You should have received a copy of the GNU Lesser General Public License
- * along with this software.  If not, see <http://www.gnu.org/licenses/>.
+ * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
 #include <common.h>
@@ -215,7 +215,7 @@ on_error:
 	return( NULL );
 }
 
-/* Intializes an extended attributes sequence and iterator object
+/* Initializes an extended attributes sequence and iterator object
  * Returns 0 if successful or -1 on error
  */
 int pyfsapfs_extended_attributes_init(
@@ -244,7 +244,7 @@ int pyfsapfs_extended_attributes_init(
 	 "%s: initialize of extended attributes not supported.",
 	 function );
 
-	return( 0 );
+	return( -1 );
 }
 
 /* Frees an extended attributes sequence object

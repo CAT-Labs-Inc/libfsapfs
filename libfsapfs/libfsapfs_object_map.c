@@ -1,22 +1,22 @@
 /*
  * The object map functions
  *
- * Copyright (C) 2018-2019, Joachim Metz <joachim.metz@gmail.com>
+ * Copyright (C) 2018-2020, Joachim Metz <joachim.metz@gmail.com>
  *
  * Refer to AUTHORS for acknowledgements.
  *
- * This software is free software: you can redistribute it and/or modify
+ * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU Lesser General Public License as published by
  * the Free Software Foundation, either version 3 of the License, or
  * (at your option) any later version.
  *
- * This software is distributed in the hope that it will be useful,
+ * This program is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
  * GNU General Public License for more details.
  *
  * You should have received a copy of the GNU Lesser General Public License
- * along with this software.  If not, see <http://www.gnu.org/licenses/>.
+ * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
 #include <common.h>
@@ -329,6 +329,10 @@ int libfsapfs_object_map_read_data(
 	 ( (fsapfs_object_map_t *) data )->snapshots_btree_block_number,
 	 object_map->snapshots_btree_block_number );
 
+	byte_stream_copy_to_uint64_little_endian(
+	 ( (fsapfs_object_map_t *) data )->most_recent_snapshot_identifier,
+	 object_map->most_recent_snapshot_identifier );
+
 #if defined( HAVE_DEBUG_OUTPUT )
 	if( libcnotify_verbose != 0 )
 	{
@@ -405,13 +409,10 @@ int libfsapfs_object_map_read_data(
 		 function,
 		 object_map->snapshots_btree_block_number );
 
-		byte_stream_copy_to_uint64_little_endian(
-		 ( (fsapfs_object_map_t *) data )->unknown1,
-		 value_64bit );
 		libcnotify_printf(
-		 "%s: unknown1\t\t\t\t: %" PRIu64 "\n",
+		 "%s: most recent snapshot identifier\t\t: %" PRIu64 "\n",
 		 function,
-		 value_64bit );
+		 object_map->most_recent_snapshot_identifier );
 
 		byte_stream_copy_to_uint64_little_endian(
 		 ( (fsapfs_object_map_t *) data )->unknown2,

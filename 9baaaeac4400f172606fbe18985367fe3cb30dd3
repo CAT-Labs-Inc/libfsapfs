@@ -1,0 +1,4 @@
+  * Non-maintainer upload.
+  * Remove the Python 2 bindings. (Closes: #936858)
+  [ Samuel Henrique ]
+  * Add salsa-ci.yml

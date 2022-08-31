@@ -152,6 +152,8 @@ LTLIBRARIES = $(pyexec_LTLIBRARIES)
 @HAVE_PYTHON2_TRUE@	pyfsapfs_la-pyfsapfs_container.lo \
 @HAVE_PYTHON2_TRUE@	pyfsapfs_la-pyfsapfs_datetime.lo \
 @HAVE_PYTHON2_TRUE@	pyfsapfs_la-pyfsapfs_error.lo \
+@HAVE_PYTHON2_TRUE@	pyfsapfs_la-pyfsapfs_extended_attribute.lo \
+@HAVE_PYTHON2_TRUE@	pyfsapfs_la-pyfsapfs_extended_attributes.lo \
 @HAVE_PYTHON2_TRUE@	pyfsapfs_la-pyfsapfs_file_entries.lo \
 @HAVE_PYTHON2_TRUE@	pyfsapfs_la-pyfsapfs_file_entry.lo \
 @HAVE_PYTHON2_TRUE@	pyfsapfs_la-pyfsapfs_file_object_io_handle.lo \
@@ -187,6 +189,8 @@ am__depfiles_remade = ./$(DEPDIR)/pyfsapfs_la-pyfsapfs.Plo \
 	./$(DEPDIR)/pyfsapfs_la-pyfsapfs_container.Plo \
 	./$(DEPDIR)/pyfsapfs_la-pyfsapfs_datetime.Plo \
 	./$(DEPDIR)/pyfsapfs_la-pyfsapfs_error.Plo \
+	./$(DEPDIR)/pyfsapfs_la-pyfsapfs_extended_attribute.Plo \
+	./$(DEPDIR)/pyfsapfs_la-pyfsapfs_extended_attributes.Plo \
 	./$(DEPDIR)/pyfsapfs_la-pyfsapfs_file_entries.Plo \
 	./$(DEPDIR)/pyfsapfs_la-pyfsapfs_file_entry.Plo \
 	./$(DEPDIR)/pyfsapfs_la-pyfsapfs_file_object_io_handle.Plo \
@@ -634,6 +638,8 @@ am__installdirs = "$(DESTDIR)$(pyexecdir2)"
 @HAVE_PYTHON2_TRUE@	pyfsapfs_container.c pyfsapfs_container.h \
 @HAVE_PYTHON2_TRUE@	pyfsapfs_datetime.c pyfsapfs_datetime.h \
 @HAVE_PYTHON2_TRUE@	pyfsapfs_error.c pyfsapfs_error.h \
+@HAVE_PYTHON2_TRUE@	pyfsapfs_extended_attribute.c pyfsapfs_extended_attribute.h \
+@HAVE_PYTHON2_TRUE@	pyfsapfs_extended_attributes.c pyfsapfs_extended_attributes.h \
 @HAVE_PYTHON2_TRUE@	pyfsapfs_file_entries.c pyfsapfs_file_entries.h \
 @HAVE_PYTHON2_TRUE@	pyfsapfs_file_entry.c pyfsapfs_file_entry.h \
 @HAVE_PYTHON2_TRUE@	pyfsapfs_file_object_io_handle.c pyfsapfs_file_object_io_handle.h \
@@ -751,6 +757,8 @@ distclean-compile:
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/pyfsapfs_la-pyfsapfs_container.Plo@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/pyfsapfs_la-pyfsapfs_datetime.Plo@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/pyfsapfs_la-pyfsapfs_error.Plo@am__quote@ # am--include-marker
+@AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/pyfsapfs_la-pyfsapfs_extended_attribute.Plo@am__quote@ # am--include-marker
+@AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/pyfsapfs_la-pyfsapfs_extended_attributes.Plo@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/pyfsapfs_la-pyfsapfs_file_entries.Plo@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/pyfsapfs_la-pyfsapfs_file_entry.Plo@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/pyfsapfs_la-pyfsapfs_file_object_io_handle.Plo@am__quote@ # am--include-marker
@@ -813,6 +821,20 @@ pyfsapfs_la-pyfsapfs_error.lo: pyfsapfs_error.c
 @AMDEP_TRUE@@am__fastdepCC_FALSE@	$(AM_V_CC)source='pyfsapfs_error.c' object='pyfsapfs_la-pyfsapfs_error.lo' libtool=yes @AMDEPBACKSLASH@
 @AMDEP_TRUE@@am__fastdepCC_FALSE@	DEPDIR=$(DEPDIR) $(CCDEPMODE) $(depcomp) @AMDEPBACKSLASH@
 @am__fastdepCC_FALSE@	$(AM_V_CC@am__nodep@)$(LIBTOOL) $(AM_V_lt) --tag=CC $(AM_LIBTOOLFLAGS) $(LIBTOOLFLAGS) --mode=compile $(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(pyfsapfs_la_CPPFLAGS) $(CPPFLAGS) $(AM_CFLAGS) $(CFLAGS) -c -o pyfsapfs_la-pyfsapfs_error.lo `test -f 'pyfsapfs_error.c' || echo '$(srcdir)/'`pyfsapfs_error.c
+
+pyfsapfs_la-pyfsapfs_extended_attribute.lo: pyfsapfs_extended_attribute.c
+@am__fastdepCC_TRUE@	$(AM_V_CC)$(LIBTOOL) $(AM_V_lt) --tag=CC $(AM_LIBTOOLFLAGS) $(LIBTOOLFLAGS) --mode=compile $(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(pyfsapfs_la_CPPFLAGS) $(CPPFLAGS) $(AM_CFLAGS) $(CFLAGS) -MT pyfsapfs_la-pyfsapfs_extended_attribute.lo -MD -MP -MF $(DEPDIR)/pyfsapfs_la-pyfsapfs_extended_attribute.Tpo -c -o pyfsapfs_la-pyfsapfs_extended_attribute.lo `test -f 'pyfsapfs_extended_attribute.c' || echo '$(srcdir)/'`pyfsapfs_extended_attribute.c
+@am__fastdepCC_TRUE@	$(AM_V_at)$(am__mv) $(DEPDIR)/pyfsapfs_la-pyfsapfs_extended_attribute.Tpo $(DEPDIR)/pyfsapfs_la-pyfsapfs_extended_attribute.Plo
+@AMDEP_TRUE@@am__fastdepCC_FALSE@	$(AM_V_CC)source='pyfsapfs_extended_attribute.c' object='pyfsapfs_la-pyfsapfs_extended_attribute.lo' libtool=yes @AMDEPBACKSLASH@
+@AMDEP_TRUE@@am__fastdepCC_FALSE@	DEPDIR=$(DEPDIR) $(CCDEPMODE) $(depcomp) @AMDEPBACKSLASH@
+@am__fastdepCC_FALSE@	$(AM_V_CC@am__nodep@)$(LIBTOOL) $(AM_V_lt) --tag=CC $(AM_LIBTOOLFLAGS) $(LIBTOOLFLAGS) --mode=compile $(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(pyfsapfs_la_CPPFLAGS) $(CPPFLAGS) $(AM_CFLAGS) $(CFLAGS) -c -o pyfsapfs_la-pyfsapfs_extended_attribute.lo `test -f 'pyfsapfs_extended_attribute.c' || echo '$(srcdir)/'`pyfsapfs_extended_attribute.c
+
+pyfsapfs_la-pyfsapfs_extended_attributes.lo: pyfsapfs_extended_attributes.c
+@am__fastdepCC_TRUE@	$(AM_V_CC)$(LIBTOOL) $(AM_V_lt) --tag=CC $(AM_LIBTOOLFLAGS) $(LIBTOOLFLAGS) --mode=compile $(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(pyfsapfs_la_CPPFLAGS) $(CPPFLAGS) $(AM_CFLAGS) $(CFLAGS) -MT pyfsapfs_la-pyfsapfs_extended_attributes.lo -MD -MP -MF $(DEPDIR)/pyfsapfs_la-pyfsapfs_extended_attributes.Tpo -c -o pyfsapfs_la-pyfsapfs_extended_attributes.lo `test -f 'pyfsapfs_extended_attributes.c' || echo '$(srcdir)/'`pyfsapfs_extended_attributes.c
+@am__fastdepCC_TRUE@	$(AM_V_at)$(am__mv) $(DEPDIR)/pyfsapfs_la-pyfsapfs_extended_attributes.Tpo $(DEPDIR)/pyfsapfs_la-pyfsapfs_extended_attributes.Plo
+@AMDEP_TRUE@@am__fastdepCC_FALSE@	$(AM_V_CC)source='pyfsapfs_extended_attributes.c' object='pyfsapfs_la-pyfsapfs_extended_attributes.lo' libtool=yes @AMDEPBACKSLASH@
+@AMDEP_TRUE@@am__fastdepCC_FALSE@	DEPDIR=$(DEPDIR) $(CCDEPMODE) $(depcomp) @AMDEPBACKSLASH@
+@am__fastdepCC_FALSE@	$(AM_V_CC@am__nodep@)$(LIBTOOL) $(AM_V_lt) --tag=CC $(AM_LIBTOOLFLAGS) $(LIBTOOLFLAGS) --mode=compile $(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(pyfsapfs_la_CPPFLAGS) $(CPPFLAGS) $(AM_CFLAGS) $(CFLAGS) -c -o pyfsapfs_la-pyfsapfs_extended_attributes.lo `test -f 'pyfsapfs_extended_attributes.c' || echo '$(srcdir)/'`pyfsapfs_extended_attributes.c
 
 pyfsapfs_la-pyfsapfs_file_entries.lo: pyfsapfs_file_entries.c
 @am__fastdepCC_TRUE@	$(AM_V_CC)$(LIBTOOL) $(AM_V_lt) --tag=CC $(AM_LIBTOOLFLAGS) $(LIBTOOLFLAGS) --mode=compile $(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(pyfsapfs_la_CPPFLAGS) $(CPPFLAGS) $(AM_CFLAGS) $(CFLAGS) -MT pyfsapfs_la-pyfsapfs_file_entries.lo -MD -MP -MF $(DEPDIR)/pyfsapfs_la-pyfsapfs_file_entries.Tpo -c -o pyfsapfs_la-pyfsapfs_file_entries.lo `test -f 'pyfsapfs_file_entries.c' || echo '$(srcdir)/'`pyfsapfs_file_entries.c
@@ -1048,6 +1070,8 @@ maintainer-clean: maintainer-clean-am
 	-rm -f ./$(DEPDIR)/pyfsapfs_la-pyfsapfs_container.Plo
 	-rm -f ./$(DEPDIR)/pyfsapfs_la-pyfsapfs_datetime.Plo
 	-rm -f ./$(DEPDIR)/pyfsapfs_la-pyfsapfs_error.Plo
+	-rm -f ./$(DEPDIR)/pyfsapfs_la-pyfsapfs_extended_attribute.Plo
+	-rm -f ./$(DEPDIR)/pyfsapfs_la-pyfsapfs_extended_attributes.Plo
 	-rm -f ./$(DEPDIR)/pyfsapfs_la-pyfsapfs_file_entries.Plo
 	-rm -f ./$(DEPDIR)/pyfsapfs_la-pyfsapfs_file_entry.Plo
 	-rm -f ./$(DEPDIR)/pyfsapfs_la-pyfsapfs_file_object_io_handle.Plo

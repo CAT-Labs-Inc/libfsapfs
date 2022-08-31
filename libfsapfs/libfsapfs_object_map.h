@@ -1,7 +1,7 @@
 /*
  * The object map functions
  *
- * Copyright (C) 2018, Joachim Metz <joachim.metz@gmail.com>
+ * Copyright (C) 2018-2019, Joachim Metz <joachim.metz@gmail.com>
  *
  * Refer to AUTHORS for acknowledgements.
  *
@@ -36,9 +36,17 @@ typedef struct libfsapfs_object_map libfsapfs_object_map_t;
 
 struct libfsapfs_object_map
 {
-	/* The object map btree block number
+	/* The number of snapshots
 	 */
-	uint64_t object_map_btree_block_number;
+	uint32_t number_of_snapshots;
+
+	/* The B-tree block number
+	 */
+	uint64_t btree_block_number;
+
+	/* The snapshots B-tree block number
+	 */
+	uint64_t snapshots_btree_block_number;
 };
 
 int libfsapfs_object_map_initialize(

@@ -1,5 +1,5 @@
 Name: libfsapfs
-Version: 20181215
+Version: 20190210
 Release: 1
 Summary: Library to access the Apple File System (APFS) format
 Group: System Environment/Libraries
@@ -12,6 +12,14 @@ BuildRequires: gcc         openssl-devel         zlib-devel
 
 %description -n libfsapfs
 Library to access the Apple File System (APFS) format
+
+%package -n libfsapfs-static
+Summary: Library to access the Apple File System (APFS) format
+Group: Development/Libraries
+Requires: libfsapfs = %{version}-%{release}
+
+%description -n libfsapfs-static
+Static library version of libfsapfs.
 
 %package -n libfsapfs-devel
 Summary: Header files and libraries for developing applications for libfsapfs
@@ -74,11 +82,16 @@ rm -rf %{buildroot}
 %doc AUTHORS README
 %attr(755,root,root) %{_libdir}/*.so.*
 
+%files -n libfsapfs-static
+%defattr(644,root,root,755)
+%license COPYING
+%doc AUTHORS README
+%attr(755,root,root) %{_libdir}/*.a
+
 %files -n libfsapfs-devel
 %defattr(644,root,root,755)
 %license COPYING
-%doc AUTHORS README ChangeLog
-%{_libdir}/*.a
+%doc AUTHORS README
 %{_libdir}/*.la
 %{_libdir}/*.so
 %{_libdir}/pkgconfig/libfsapfs.pc
@@ -109,6 +122,6 @@ rm -rf %{buildroot}
 %{_mandir}/man1/*
 
 %changelog
-* Sat Dec 15 2018 Joachim Metz <joachim.metz@gmail.com> 20181215-1
+* Sun Feb 10 2019 Joachim Metz <joachim.metz@gmail.com> 20190210-1
 - Auto-generated
 

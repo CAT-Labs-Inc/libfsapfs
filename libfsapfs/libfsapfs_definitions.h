@@ -1,7 +1,7 @@
 /*
  * The internal definitions
  *
- * Copyright (C) 2018, Joachim Metz <joachim.metz@gmail.com>
+ * Copyright (C) 2018-2019, Joachim Metz <joachim.metz@gmail.com>
  *
  * Refer to AUTHORS for acknowledgements.
  *
@@ -37,11 +37,11 @@
  * for local use of libfsapfs
  */
 #else
-#define LIBFSAPFS_VERSION					20181215
+#define LIBFSAPFS_VERSION					20190210
 
 /* The version string
  */
-#define LIBFSAPFS_VERSION_STRING				"20181215"
+#define LIBFSAPFS_VERSION_STRING				"20190210"
 
 /* The file access
  * bit 1        set to 1 for read access
@@ -109,6 +109,8 @@ enum LIBFSAPFS_FILE_SYSTEM_DATA_TYPES
 
 #define LIBFSAPFS_MAXIMUM_CACHE_ENTRIES_BTREE_NODES		8192
 #define LIBFSAPFS_MAXIMUM_CACHE_ENTRIES_DATA_BLOCKS		16
+
+#define LIBFSAPFS_MAXIMUM_BTREE_NODE_RECURSION_DEPTH		256
 
 #endif /* !defined( _LIBFSAPFS_INTERNAL_DEFINITIONS_H ) */
 

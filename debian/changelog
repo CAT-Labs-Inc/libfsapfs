@@ -1,3 +1,9 @@
+libfsapfs (20201107-1build3) lunar; urgency=medium
+
+  * No-change rebuild with Python 3.11 as default
+
+ -- Graham Inggs <ginggs@ubuntu.com>  Sun, 25 Dec 2022 20:08:30 +0000
+
 libfsapfs (20201107-1build2) jammy; urgency=medium
 
   * No-change rebuild with Python 3.10 as default version

@@ -1,4 +1,4 @@
-libfsapfs.so.1 libfsapfs1 #MINVER#
+libfsapfs.so.1 libfsapfs1t64 #MINVER#
  (optional|regex)^libcdata_.* 0
  (optional|regex)^libcerror_.* 0
  (optional|regex)^libcaes_.* 0

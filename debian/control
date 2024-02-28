@@ -2,7 +2,7 @@ Source: libfsapfs
 Priority: optional
 Maintainer: Debian Security Tools <team+pkg-security@tracker.debian.org>
 Uploaders: Hilko Bengen <bengen@debian.org>
-Build-Depends: debhelper-compat (= 11),
+Build-Depends: dpkg-dev (>= 1.22.5), debhelper-compat (= 11),
  dh-python,
  pkg-config,
  libbfio-dev (>= 20160108),
@@ -20,13 +20,16 @@ Section: libdevel
 Architecture: any
 Multi-Arch: same
 Depends: ${shlibs:Depends}, ${misc:Depends},
- libfsapfs1 (= ${binary:Version})
+ libfsapfs1t64 (= ${binary:Version})
 Description: APFS access library -- development files
  libfsapfs is a library to access the Apple File System (APFS).
  .
  This package includes the development support files.
 
-Package: libfsapfs1
+Package: libfsapfs1t64
+Provides: ${t64:Provides}
+Replaces: libfsapfs1
+Breaks: libfsapfs1 (<< ${source:Version})
 Architecture: any
 Multi-Arch: same
 Pre-Depends: ${misc:Pre-Depends}
@@ -42,7 +45,7 @@ Architecture: any
 Multi-Arch: foreign
 Pre-Depends: ${misc:Pre-Depends}
 Depends: ${shlibs:Depends}, ${misc:Depends},
- libfsapfs1,
+ libfsapfs1t64,
 Description: APFS access library -- Utilities
  libfsapfs is a library to access the Apple File System (APFS).
  .
@@ -52,7 +55,7 @@ Description: APFS access library -- Utilities
 Package: python3-fsapfs
 Section: python
 Architecture: any
-Depends: libfsapfs1 (= ${binary:Version}), ${shlibs:Depends}, ${misc:Depends},
+Depends: libfsapfs1t64 (= ${binary:Version}), ${shlibs:Depends}, ${misc:Depends},
  ${python3:Depends},
 Multi-Arch: same
 Description: APFS access library -- Python 3 bindings

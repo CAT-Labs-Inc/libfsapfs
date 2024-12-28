@@ -1,0 +1,23 @@
+  [ Hilko Bengen ]
+  * New upstream version 20240429
+    - Memory tests are no longer enabled on riscv64 (Closes: #978463)
+  * Fix watch file
+  * Drop obsolete patch
+  * Fix building for Python3
+  * Drop libbfio build-dependency; use vendored version
+  * Replace build-dependency pkg-config => pkgconf
+  * Add python3-setuptools build-dependency (Closes: #1080631)
+  * Update symbols file
+  * No longer fails to build source after successful build (Closes: #1045347)
+  [ Debian Janitor ]
+  * Use secure copyright file specification URI.
+  * Set debhelper-compat version in Build-Depends.
+  * Set upstream metadata fields: Bug-Database, Bug-Submit.
+  * Remove Section on libfsapfs1 that duplicates source.
+  * Apply multi-arch hints. + python3-fsapfs: Add Multi-Arch: same.
+  * Remove constraints unnecessary since buster
+  * Set upstream metadata fields: Repository-Browse.
+  * Update standards version to 4.6.1, no changes needed.
+  * Avoid explicitly specifying -Wl,--as-needed linker flag.
+  [ Samuel Henrique ]
+  * Configure git-buildpackage for Debian

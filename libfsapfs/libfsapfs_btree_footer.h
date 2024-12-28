@@ -1,7 +1,7 @@
 /*
  * The B-tree footer functions
  *
- * Copyright (C) 2018-2020, Joachim Metz <joachim.metz@gmail.com>
+ * Copyright (C) 2018-2024, Joachim Metz <joachim.metz@gmail.com>
  *
  * Refer to AUTHORS for acknowledgements.
  *
@@ -35,6 +35,10 @@ typedef struct libfsapfs_btree_footer libfsapfs_btree_footer_t;
 
 struct libfsapfs_btree_footer
 {
+	/* The flags
+	 */
+	uint32_t flags;
+
 	/* The node size
 	 */
 	uint32_t node_size;

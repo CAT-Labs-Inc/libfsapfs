@@ -1,6 +1,6 @@
 AM_CPPFLAGS = \
-	-I$(top_srcdir)/include \
-	-I$(top_srcdir)/common \
+	-I../include -I$(top_srcdir)/include \
+	-I../common -I$(top_srcdir)/common \
 	@LIBCERROR_CPPFLAGS@ \
 	@LIBCDATA_CPPFLAGS@ \
 	@LIBCLOCALE_CPPFLAGS@ \
@@ -12,6 +12,7 @@ AM_CPPFLAGS = \
 	@LIBBFIO_CPPFLAGS@ \
 	@LIBFDATETIME_CPPFLAGS@ \
 	@LIBFGUID_CPPFLAGS@ \
+	@LIBFMOS_CPPFLAGS@ \
 	@LIBHMAC_CPPFLAGS@ \
 	@LIBCRYPTO_CPPFLAGS@ \
 	@LIBFUSE_CPPFLAGS@ \
@@ -25,6 +26,7 @@ bin_PROGRAMS = \
 	fsapfsmount
 
 fsapfsinfo_SOURCES = \
+	bodyfile.c bodyfile.h \
 	digest_hash.c digest_hash.h \
 	fsapfsinfo.c \
 	fsapfstools_getopt.c fsapfstools_getopt.h \
@@ -42,7 +44,8 @@ fsapfsinfo_SOURCES = \
 	fsapfstools_output.c fsapfstools_output.h \
 	fsapfstools_signal.c fsapfstools_signal.h \
 	fsapfstools_unused.h \
-	info_handle.c info_handle.h
+	info_handle.c info_handle.h \
+	path_string.c path_string.h
 
 fsapfsinfo_LDADD = \
 	@LIBHMAC_LIBADD@ \
@@ -81,7 +84,8 @@ fsapfsmount_SOURCES = \
 	mount_file_entry.c mount_file_entry.h \
 	mount_file_system.c mount_file_system.h \
 	mount_fuse.c mount_fuse.h \
-	mount_handle.c mount_handle.h
+	mount_handle.c mount_handle.h \
+	mount_path_string.c mount_path_string.h
 
 fsapfsmount_LDADD = \
 	@LIBFUSE_LIBADD@ \
@@ -97,13 +101,11 @@ fsapfsmount_LDADD = \
 	@LIBCERROR_LIBADD@ \
 	@LIBINTL@
 
-MAINTAINERCLEANFILES = \
+DISTCLEANFILES = \
+	Makefile \
 	Makefile.in
 
-distclean: clean
-	/bin/rm -f Makefile
-
-splint:
+splint-local:
 	@echo "Running splint on fsapfsinfo ..."
 	-splint -preproc -redef $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(AM_CPPFLAGS) $(fsapfsinfo_SOURCES)
 

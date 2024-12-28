@@ -1,14 +1,13 @@
 Name: libfsapfs
-Version: 20201107
+Version: 20240429
 Release: 1
 Summary: Library to access the Apple File System (APFS) format
 Group: System Environment/Libraries
-License: LGPL
+License: LGPL-3.0-or-later
 Source: %{name}-%{version}.tar.gz
 URL: https://github.com/libyal/libfsapfs
-BuildRoot: %{_tmppath}/%{name}-%{version}-%{release}-root-%(%{__id_u} -n)
-Requires:         openssl         zlib
-BuildRequires: gcc         openssl-devel         zlib-devel
+Requires:         openssl          zlib
+BuildRequires: gcc         openssl-devel          zlib-devel
 
 %description -n libfsapfs
 Library to access the Apple File System (APFS) format
@@ -29,22 +28,11 @@ Requires: libfsapfs = %{version}-%{release}
 %description -n libfsapfs-devel
 Header files and libraries for developing applications for libfsapfs.
 
-%package -n libfsapfs-python2
-Obsoletes: libfsapfs-python < %{version}
-Provides: libfsapfs-python = %{version}
-Summary: Python 2 bindings for libfsapfs
-Group: System Environment/Libraries
-Requires: libfsapfs = %{version}-%{release} python2
-BuildRequires: python2-devel
-
-%description -n libfsapfs-python2
-Python 2 bindings for libfsapfs
-
 %package -n libfsapfs-python3
 Summary: Python 3 bindings for libfsapfs
 Group: System Environment/Libraries
 Requires: libfsapfs = %{version}-%{release} python3
-BuildRequires: python3-devel
+BuildRequires: python3-devel python3-setuptools
 
 %description -n libfsapfs-python3
 Python 3 bindings for libfsapfs
@@ -52,8 +40,8 @@ Python 3 bindings for libfsapfs
 %package -n libfsapfs-tools
 Summary: Several tools for reading Apple File System (APFS) volumes
 Group: Applications/System
-Requires: libfsapfs = %{version}-%{release} fuse-libs
-BuildRequires: fuse-devel
+Requires: libfsapfs = %{version}-%{release} openssl fuse3-libs
+BuildRequires: openssl-devel fuse3-devel
 
 %description -n libfsapfs-tools
 Several tools for reading Apple File System (APFS) volumes
@@ -62,7 +50,7 @@ Several tools for reading Apple File System (APFS) volumes
 %setup -q
 
 %build
-%configure --prefix=/usr --libdir=%{_libdir} --mandir=%{_mandir} --enable-python2 --enable-python3
+%configure --prefix=/usr --libdir=%{_libdir} --mandir=%{_mandir} --enable-python
 make %{?_smp_mflags}
 
 %install
@@ -77,51 +65,36 @@ rm -rf %{buildroot}
 %postun -p /sbin/ldconfig
 
 %files -n libfsapfs
-%defattr(644,root,root,755)
 %license COPYING COPYING.LESSER
 %doc AUTHORS README
-%attr(755,root,root) %{_libdir}/*.so.*
+%{_libdir}/*.so.*
 
 %files -n libfsapfs-static
-%defattr(644,root,root,755)
 %license COPYING COPYING.LESSER
 %doc AUTHORS README
-%attr(755,root,root) %{_libdir}/*.a
+%{_libdir}/*.a
 
 %files -n libfsapfs-devel
-%defattr(644,root,root,755)
 %license COPYING COPYING.LESSER
 %doc AUTHORS README
-%{_libdir}/*.la
 %{_libdir}/*.so
 %{_libdir}/pkgconfig/libfsapfs.pc
 %{_includedir}/*
 %{_mandir}/man3/*
 
-%files -n libfsapfs-python2
-%defattr(644,root,root,755)
-%license COPYING COPYING.LESSER
-%doc AUTHORS README
-%{_libdir}/python2*/site-packages/*.a
-%{_libdir}/python2*/site-packages/*.la
-%{_libdir}/python2*/site-packages/*.so
-
 %files -n libfsapfs-python3
-%defattr(644,root,root,755)
 %license COPYING COPYING.LESSER
 %doc AUTHORS README
 %{_libdir}/python3*/site-packages/*.a
-%{_libdir}/python3*/site-packages/*.la
 %{_libdir}/python3*/site-packages/*.so
 
 %files -n libfsapfs-tools
-%defattr(644,root,root,755)
 %license COPYING COPYING.LESSER
 %doc AUTHORS README
-%attr(755,root,root) %{_bindir}/*
+%{_bindir}/*
 %{_mandir}/man1/*
 
 %changelog
-* Sat Nov  7 2020 Joachim Metz <joachim.metz@gmail.com> 20201107-1
+* Mon Apr 29 2024 Joachim Metz <joachim.metz@gmail.com> 20240429-1
 - Auto-generated
 

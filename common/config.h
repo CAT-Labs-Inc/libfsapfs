@@ -14,11 +14,11 @@
 /* Define to 1 if you have the `bindtextdomain' function. */
 #define HAVE_BINDTEXTDOMAIN 1
 
-/* Define to 1 if you have the MacOS X function CFLocaleCopyCurrent in the
-   CoreFoundation framework. */
-/* #undef HAVE_CFLOCALECOPYCURRENT */
+/* Define to 1 if you have the Mac OS X function
+   CFLocaleCopyPreferredLanguages in the CoreFoundation framework. */
+/* #undef HAVE_CFLOCALECOPYPREFERREDLANGUAGES */
 
-/* Define to 1 if you have the MacOS X function CFPreferencesCopyAppValue in
+/* Define to 1 if you have the Mac OS X function CFPreferencesCopyAppValue in
    the CoreFoundation framework. */
 /* #undef HAVE_CFPREFERENCESCOPYAPPVALUE */
 
@@ -58,6 +58,9 @@
 /* Define to 1 if you have the <errno.h> header file. */
 #define HAVE_ERRNO_H 1
 
+/* Define to 1 if you have the `EVP_CipherInit_ex2' function". */
+#define HAVE_EVP_CIPHERINIT_EX2 1
+
 /* Define to 1 if you have the `EVP_CIPHER_CTX_cleanup' function". */
 /* #undef HAVE_EVP_CIPHER_CTX_CLEANUP */
 
@@ -74,7 +77,10 @@
 
 /* Define to 1 if you have the `EVP_aes_128_xts' and `EVP_aes_256_xts'
    functions". */
-/* #undef HAVE_EVP_CRYPTO_AES_XTS */
+#define HAVE_EVP_CRYPTO_AES_XTS 1
+
+/* Define to 1 if you have the `EVP_DigestInit_ex2' function". */
+#define HAVE_EVP_DIGESTINIT_EX2 1
 
 /* Define to 1 if you have the `EVP_md5' function". */
 #define HAVE_EVP_MD5 1
@@ -268,8 +274,17 @@
 /* Define to 1 if you have the <libfguid.h> header file. */
 /* #undef HAVE_LIBFGUID_H */
 
+/* Define to 1 if you have the `fmos' library (-lfmos). */
+/* #undef HAVE_LIBFMOS */
+
+/* Define to 1 if you have the <libfmos.h> header file. */
+/* #undef HAVE_LIBFMOS_H */
+
 /* Define to 1 if you have the 'fuse' library (-lfuse). */
-#define HAVE_LIBFUSE 1
+/* #undef HAVE_LIBFUSE */
+
+/* Define to 1 if you have the 'fuse3' library (-lfuse3). */
+#define HAVE_LIBFUSE3 1
 
 /* Define to 1 if you have the `hmac' library (-lhmac). */
 /* #undef HAVE_LIBHMAC */
@@ -346,6 +361,9 @@
 /* Define to 1 if the local version of libfguid is used. */
 #define HAVE_LOCAL_LIBFGUID 1
 
+/* Define to 1 if the local version of libfmos is used. */
+#define HAVE_LOCAL_LIBFMOS 1
+
 /* Define to 1 if the local version of libhmac is used. */
 #define HAVE_LOCAL_LIBHMAC 1
 
@@ -366,9 +384,6 @@
 
 /* Define to 1 if you have the `memcpy' function. */
 #define HAVE_MEMCPY 1
-
-/* Define to 1 if you have the <memory.h> header file. */
-#define HAVE_MEMORY_H 1
 
 /* Define to 1 if you have the `memrchr' function. */
 #define HAVE_MEMRCHR 1
@@ -478,7 +493,7 @@
 /* Define to 1 if you have the `strerror' function. */
 /* #undef HAVE_STRERROR */
 
-/* Define to 1 if you have the `strerror_r' function. */
+/* Define if you have `strerror_r'. */
 #define HAVE_STRERROR_R 1
 
 /* Define to 1 if you have the <strings.h> header file. */
@@ -528,6 +543,9 @@
 
 /* Define to 1 if you have the <sys/syslimits.h> header file. */
 /* #undef HAVE_SYS_SYSLIMITS_H */
+
+/* Define to 1 if you have the <sys/time.h> header file. */
+#define HAVE_SYS_TIME_H 1
 
 /* Define to 1 if you have the <sys/types.h> header file. */
 #define HAVE_SYS_TYPES_H 1
@@ -638,7 +656,7 @@
 #define PACKAGE_NAME "libfsapfs"
 
 /* Define to the full name and version of this package. */
-#define PACKAGE_STRING "libfsapfs 20201107"
+#define PACKAGE_STRING "libfsapfs 20240429"
 
 /* Define to the one symbol short name of this package. */
 #define PACKAGE_TARNAME "libfsapfs"
@@ -647,7 +665,7 @@
 #define PACKAGE_URL ""
 
 /* Define to the version of this package. */
-#define PACKAGE_VERSION "20201107"
+#define PACKAGE_VERSION "20240429"
 
 /* The size of `int', as computed by sizeof. */
 #define SIZEOF_INT 4
@@ -664,25 +682,19 @@
 /* The size of `wchar_t', as computed by sizeof. */
 #define SIZEOF_WCHAR_T 4
 
-/* Define to 1 if you have the ANSI C header files. */
+/* Define to 1 if all of the C90 standard headers exist (not just the ones
+   required in a freestanding environment). This macro is provided for
+   backward compatibility; new code need not use it. */
 #define STDC_HEADERS 1
 
 /* Define to 1 if strerror_r returns char *. */
 /* #undef STRERROR_R_CHAR_P */
 
-/* Define to 1 if you can safely include both <sys/time.h> and <time.h>. */
-#define TIME_WITH_SYS_TIME 1
-
 /* Define to 1 if your <sys/time.h> declares `struct tm'. */
 /* #undef TM_IN_SYS_TIME */
 
 /* Version number of package */
-#define VERSION "20201107"
-
-/* Enable large inode numbers on Mac OS X 10.5.  */
-#ifndef _DARWIN_USE_64_BIT_INODE
-# define _DARWIN_USE_64_BIT_INODE 1
-#endif
+#define VERSION "20240429"
 
 /* Number of bits in a file offset, on hosts where this is settable. */
 /* #undef _FILE_OFFSET_BITS */

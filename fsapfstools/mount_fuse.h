@@ -1,7 +1,7 @@
 /*
  * Mount tool fuse functions
  *
- * Copyright (C) 2018-2020, Joachim Metz <joachim.metz@gmail.com>
+ * Copyright (C) 2018-2024, Joachim Metz <joachim.metz@gmail.com>
  *
  * Refer to AUTHORS for acknowledgements.
  *
@@ -79,6 +79,17 @@ int mount_fuse_read(
 int mount_fuse_release(
      const char *path,
      struct fuse_file_info *file_info );
+
+int mount_fuse_getxattr(
+     const char *path,
+     const char *name,
+     char *value,
+     size_t size );
+
+int mount_fuse_listxattr(
+     const char *path,
+     char *list,
+     size_t size );
 
 int mount_fuse_opendir(
      const char *path,

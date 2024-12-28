@@ -1,2 +1,4 @@
-version=3
-https://github.com/libyal/libfsapfs/releases /.*/libfsapfs-.*-(.*)\.tar\.gz
+version=4
+opts="filenamemangle=s%(?:.*?)?v?(@ANY_VERSION@@ARCHIVE_EXT@)%@PACKAGE@-$1%,downloadurlmangle=s%archive/refs/tags/(@ANY_VERSION@)@ARCHIVE_EXT@%releases/download/$1/libfsapfs-experimental-$1.tar.gz%" \
+    https://github.com/libyal/libcaes/tags \
+    (?:.*?/)v?@ANY_VERSION@@ARCHIVE_EXT@

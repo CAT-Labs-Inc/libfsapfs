@@ -1,7 +1,7 @@
 /*
  * Python object wrapper of libfsapfs_container_t
  *
- * Copyright (C) 2018-2020, Joachim Metz <joachim.metz@gmail.com>
+ * Copyright (C) 2018-2024, Joachim Metz <joachim.metz@gmail.com>
  *
  * Refer to AUTHORS for acknowledgements.
  *
@@ -325,6 +325,15 @@ void pyfsapfs_container_free(
 
 		return;
 	}
+	if( pyfsapfs_container->file_io_handle != NULL )
+	{
+		if( pyfsapfs_container_close(
+		     pyfsapfs_container,
+		     NULL ) == NULL )
+		{
+			return;
+		}
+	}
 	if( pyfsapfs_container->container != NULL )
 	{
 		Py_BEGIN_ALLOW_THREADS
@@ -477,8 +486,14 @@ PyObject *pyfsapfs_container_open(
 		PyErr_Clear();
 
 #if defined( HAVE_WIDE_SYSTEM_CHARACTER )
+#if PY_MAJOR_VERSION >= 3 && PY_MINOR_VERSION >= 3
+		filename_wide = (wchar_t *) PyUnicode_AsWideCharString(
+		                             string_object,
+		                             NULL );
+#else
 		filename_wide = (wchar_t *) PyUnicode_AsUnicode(
 		                             string_object );
+#endif
 		Py_BEGIN_ALLOW_THREADS
 
 		result = libfsapfs_container_open_wide(
@@ -488,6 +503,11 @@ PyObject *pyfsapfs_container_open(
 		          &error );
 
 		Py_END_ALLOW_THREADS
+
+#if PY_MAJOR_VERSION >= 3 && PY_MINOR_VERSION >= 3
+		PyMem_Free(
+		 filename_wide );
+#endif
 #else
 		utf8_string_object = PyUnicode_AsUTF8String(
 		                      string_object );

@@ -1,6 +1,6 @@
 dnl Checks for libbfio required headers and functions
 dnl
-dnl Version: 20191230
+dnl Version: 20240413
 
 dnl Function to detect if libbfio is available
 dnl ac_libbfio_dummy is used to prevent AC_CHECK_LIB adding unnecessary -l<library> arguments
@@ -10,8 +10,10 @@ AC_DEFUN([AX_LIBBFIO_CHECK_LIB],
     [ac_cv_libbfio=no],
     [ac_cv_libbfio=check
     dnl Check if the directory provided as parameter exists
+    dnl For both --with-libbfio which returns "yes" and --with-libbfio= which returns ""
+    dnl treat them as auto-detection.
     AS_IF(
-      [test "x$ac_cv_with_libbfio" != x && test "x$ac_cv_with_libbfio" != xauto-detect],
+      [test "x$ac_cv_with_libbfio" != x && test "x$ac_cv_with_libbfio" != xauto-detect && test "x$ac_cv_with_libbfio" != xyes],
       [AS_IF(
         [test -d "$ac_cv_with_libbfio"],
         [CFLAGS="$CFLAGS -I${ac_cv_with_libbfio}/include"
@@ -26,7 +28,7 @@ AC_DEFUN([AX_LIBBFIO_CHECK_LIB],
         [test "x$cross_compiling" != "xyes" && test "x$PKGCONFIG" != "x"],
         [PKG_CHECK_MODULES(
           [libbfio],
-          [libbfio >= 20191230],
+          [libbfio >= 20201125],
           [ac_cv_libbfio=yes],
           [ac_cv_libbfio=check])
         ])
@@ -102,7 +104,17 @@ AC_DEFUN([AX_LIBBFIO_CHECK_LIB],
           [ac_cv_libbfio=no])
         AC_CHECK_LIB(
           bfio,
+          libbfio_handle_read_buffer_at_offset,
+          [ac_cv_libbfio_dummy=yes],
+          [ac_cv_libbfio=no])
+        AC_CHECK_LIB(
+          bfio,
           libbfio_handle_write_buffer,
+          [ac_cv_libbfio_dummy=yes],
+          [ac_cv_libbfio=no])
+        AC_CHECK_LIB(
+          bfio,
+          libbfio_handle_write_buffer_at_offset,
           [ac_cv_libbfio_dummy=yes],
           [ac_cv_libbfio=no])
         AC_CHECK_LIB(
@@ -263,7 +275,17 @@ AC_DEFUN([AX_LIBBFIO_CHECK_LIB],
           [ac_cv_libbfio=no])
         AC_CHECK_LIB(
           bfio,
+          libbfio_pool_read_buffer_at_offset,
+          [ac_cv_libbfio_dummy=yes],
+          [ac_cv_libbfio=no])
+        AC_CHECK_LIB(
+          bfio,
           libbfio_pool_write_buffer,
+          [ac_cv_libbfio_dummy=yes],
+          [ac_cv_libbfio=no])
+        AC_CHECK_LIB(
+          bfio,
+          libbfio_pool_write_buffer_at_offset,
           [ac_cv_libbfio_dummy=yes],
           [ac_cv_libbfio=no])
         AC_CHECK_LIB(
@@ -282,10 +304,27 @@ AC_DEFUN([AX_LIBBFIO_CHECK_LIB],
           [ac_cv_libbfio_dummy=yes],
           [ac_cv_libbfio=no])
 
+        dnl File pool functions
+        AC_CHECK_LIB(
+          bfio,
+          libbfio_file_pool_open,
+          [ac_cv_libbfio_dummy=yes],
+          [ac_cv_libbfio=no])
+
+        AS_IF(
+          [test "x$ac_cv_enable_wide_character_type" != xno],
+          [AC_CHECK_LIB(
+            bfio,
+            libbfio_file_pool_open_wide,
+            [ac_cv_libbfio_dummy=yes],
+            [ac_cv_libbfio=no])
+          ])
+
         ac_cv_libbfio_LIBADD="-lbfio"])
       ])
+
     AS_IF(
-      [test "x$ac_cv_with_libbfio" != x && test "x$ac_cv_with_libbfio" != xauto-detect && test "x$ac_cv_libbfio" != xyes],
+      [test "x$ac_cv_libbfio" != xyes && test "x$ac_cv_with_libbfio" != x && test "x$ac_cv_with_libbfio" != xauto-detect && test "x$ac_cv_with_libbfio" != xyes],
       [AC_MSG_FAILURE(
         [unable to find supported libbfio in directory: $ac_cv_with_libbfio],
         [1])
@@ -315,7 +354,7 @@ dnl Function to detect if libbfio dependencies are available
 AC_DEFUN([AX_LIBBFIO_CHECK_LOCAL],
   [dnl No additional checks.
 
-  ac_cv_libbfio_CPPFLAGS="-I../libbfio";
+  ac_cv_libbfio_CPPFLAGS="-I../libbfio -I\$(top_srcdir)/libbfio";
   ac_cv_libbfio_LIBADD="../libbfio/libbfio.la";
 
   ac_cv_libbfio=local

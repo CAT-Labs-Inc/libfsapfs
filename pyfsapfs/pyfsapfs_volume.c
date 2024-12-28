@@ -1,7 +1,7 @@
 /*
  * Python object wrapper of libfsapfs_volume_t
  *
- * Copyright (C) 2018-2020, Joachim Metz <joachim.metz@gmail.com>
+ * Copyright (C) 2018-2024, Joachim Metz <joachim.metz@gmail.com>
  *
  * Refer to AUTHORS for acknowledgements.
  *
@@ -57,7 +57,7 @@ PyMethodDef pyfsapfs_volume_object_methods[] = {
 	  METH_NOARGS,
 	  "unlock() -> Boolean\n"
 	  "\n"
-	  "Unlock a volume." },
+	  "Unlocks the volume." },
 
 	{ "get_size",
 	  (PyCFunction) pyfsapfs_volume_get_size,
@@ -118,7 +118,7 @@ PyMethodDef pyfsapfs_volume_object_methods[] = {
 	{ "get_root_directory",
 	  (PyCFunction) pyfsapfs_volume_get_root_directory,
 	  METH_NOARGS,
-	  "get_root_directory() -> Object\n"
+	  "get_root_directory() -> Object or None\n"
 	  "\n"
 	  "Retrieves the root directory file entry." },
 
@@ -417,7 +417,7 @@ void pyfsapfs_volume_free(
 	 (PyObject*) pyfsapfs_volume );
 }
 
-/* Unlocks a volume
+/* Unlocks the volume
  * Returns a Python object if successful or NULL on error
  */
 PyObject *pyfsapfs_volume_unlock(
@@ -598,7 +598,6 @@ PyObject *pyfsapfs_volume_get_name(
 {
 	PyObject *string_object  = NULL;
 	libcerror_error_t *error = NULL;
-	const char *errors       = NULL;
 	static char *function    = "pyfsapfs_volume_get_name";
 	char *utf8_string        = NULL;
 	size_t utf8_string_size  = 0;
@@ -686,7 +685,7 @@ PyObject *pyfsapfs_volume_get_name(
 	string_object = PyUnicode_DecodeUTF8(
 	                 utf8_string,
 	                 (Py_ssize_t) utf8_string_size - 1,
-	                 errors );
+	                 NULL );
 
 	if( string_object == NULL )
 	{

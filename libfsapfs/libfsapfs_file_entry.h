@@ -1,7 +1,7 @@
 /*
  * File entry functions
  *
- * Copyright (C) 2018-2020, Joachim Metz <joachim.metz@gmail.com>
+ * Copyright (C) 2018-2024, Joachim Metz <joachim.metz@gmail.com>
  *
  * Refer to AUTHORS for acknowledgements.
  *
@@ -25,6 +25,7 @@
 #include <common.h>
 #include <types.h>
 
+#include "libfsapfs_attribute_values.h"
 #include "libfsapfs_compressed_data_header.h"
 #include "libfsapfs_directory_record.h"
 #include "libfsapfs_encryption_context.h"
@@ -70,25 +71,29 @@ struct libfsapfs_internal_file_entry
 	 */
 	libfsapfs_directory_record_t *directory_record;
 
-	/* The extended attributes
+	/* The transaction identifier
 	 */
-	libcdata_array_t *extended_attributes;
+	uint64_t transaction_identifier;
 
-	/* The compressed data (com.apple.decmpfs) extended attribute
+	/* The extended attributes array
 	 */
-	libfsapfs_extended_attribute_t *compressed_data_extended_attribute;
+	libcdata_array_t *extended_attributes_array;
+
+	/* The compressed data (com.apple.decmpfs) attribute values
+	 */
+	libfsapfs_attribute_values_t *compressed_data_attribute_values;
 
 	/* The compressed data (com.apple.decmpfs) header
 	 */
 	libfsapfs_compressed_data_header_t *compressed_data_header;
 
-	/* The resource fork extended attribute
+	/* The resource fork attribute values
 	 */
-	libfsapfs_extended_attribute_t *resource_fork_extended_attribute;
+	libfsapfs_attribute_values_t *resource_fork_attribute_values;
 
-	/* The symbolic link extended attribute
+	/* The symbolic link attribute values
 	 */
-	libfsapfs_extended_attribute_t *symbolic_link_extended_attribute;
+	libfsapfs_attribute_values_t *symbolic_link_attribute_values;
 
 	/* The symbolic link data
 	 */
@@ -129,6 +134,7 @@ int libfsapfs_file_entry_initialize(
      libfsapfs_file_system_btree_t *file_system_btree,
      libfsapfs_inode_t *inode,
      libfsapfs_directory_record_t *directory_record,
+     uint64_t transaction_identifier,
      libcerror_error_t **error );
 
 LIBFSAPFS_EXTERN \
@@ -197,9 +203,28 @@ int libfsapfs_file_entry_get_group_identifier(
      libcerror_error_t **error );
 
 LIBFSAPFS_EXTERN \
+int libfsapfs_file_entry_get_device_identifier(
+     libfsapfs_file_entry_t *file_entry,
+     uint32_t *device_identifier,
+     libcerror_error_t **error );
+
+LIBFSAPFS_EXTERN \
+int libfsapfs_file_entry_get_device_number(
+     libfsapfs_file_entry_t *file_entry,
+     uint32_t *major_device_number,
+     uint32_t *minor_device_number,
+     libcerror_error_t **error );
+
+LIBFSAPFS_EXTERN \
 int libfsapfs_file_entry_get_file_mode(
      libfsapfs_file_entry_t *file_entry,
      uint16_t *file_mode,
+     libcerror_error_t **error );
+
+LIBFSAPFS_EXTERN \
+int libfsapfs_file_entry_get_number_of_links(
+     libfsapfs_file_entry_t *file_entry,
+     uint32_t *number_of_links,
      libcerror_error_t **error );
 
 LIBFSAPFS_EXTERN \
@@ -275,18 +300,18 @@ int libfsapfs_file_entry_get_extended_attribute_by_index(
      libfsapfs_extended_attribute_t **extended_attribute,
      libcerror_error_t **error );
 
-int libfsapfs_internal_file_entry_get_extended_attribute_by_utf8_name(
+int libfsapfs_internal_file_entry_get_attribute_values_by_utf8_name(
      libfsapfs_internal_file_entry_t *internal_file_entry,
      const uint8_t *utf8_string,
      size_t utf8_string_length,
-     libfsapfs_extended_attribute_t **extended_attribute,
+     libfsapfs_attribute_values_t **attribute_values,
      libcerror_error_t **error );
 
-int libfsapfs_internal_file_entry_get_extended_attribute_by_utf16_name(
+int libfsapfs_internal_file_entry_get_attribute_values_by_utf16_name(
      libfsapfs_internal_file_entry_t *internal_file_entry,
      const uint16_t *utf16_string,
      size_t utf16_string_length,
-     libfsapfs_extended_attribute_t **extended_attribute,
+     libfsapfs_attribute_values_t **attribute_values,
      libcerror_error_t **error );
 
 LIBFSAPFS_EXTERN \

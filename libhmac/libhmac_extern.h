@@ -1,7 +1,7 @@
 /*
  * The internal extern definition
  *
- * Copyright (C) 2011-2020, Joachim Metz <joachim.metz@gmail.com>
+ * Copyright (C) 2011-2024, Joachim Metz <joachim.metz@gmail.com>
  *
  * Refer to AUTHORS for acknowledgements.
  *
@@ -30,7 +30,11 @@
 
 #include <libhmac/extern.h>
 
+#if defined( __CYGWIN__ ) || defined( __MINGW32__ )
+#define LIBHMAC_EXTERN_VARIABLE	extern
+#else
 #define LIBHMAC_EXTERN_VARIABLE	LIBHMAC_EXTERN
+#endif
 
 #else
 #define LIBHMAC_EXTERN		/* extern */

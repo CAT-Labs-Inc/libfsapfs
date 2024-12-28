@@ -1,7 +1,7 @@
 /*
  * Info handle
  *
- * Copyright (C) 2018-2020, Joachim Metz <joachim.metz@gmail.com>
+ * Copyright (C) 2018-2024, Joachim Metz <joachim.metz@gmail.com>
  *
  * Refer to AUTHORS for acknowledgements.
  *
@@ -27,6 +27,7 @@
 #include <types.h>
 #include <wide_string.h>
 
+#include "bodyfile.h"
 #include "digest_hash.h"
 #include "fsapfstools_libbfio.h"
 #include "fsapfstools_libcerror.h"
@@ -38,7 +39,9 @@
 #include "fsapfstools_libfsapfs.h"
 #include "fsapfstools_libhmac.h"
 #include "fsapfstools_libuna.h"
+#include "fsapfstools_unused.h"
 #include "info_handle.h"
+#include "path_string.h"
 
 #if !defined( LIBFSAPFS_HAVE_BFIO )
 
@@ -479,10 +482,15 @@ int info_handle_set_bodyfile(
 
 		return( -1 );
 	}
+#if defined( HAVE_WIDE_SYSTEM_CHARACTER )
+	info_handle->bodyfile_stream = file_stream_open_wide(
+	                                filename,
+	                                L"wb" );
+#else
 	info_handle->bodyfile_stream = file_stream_open(
 	                                filename,
 	                                "wb" );
-
+#endif
 	if( info_handle->bodyfile_stream == NULL )
 	{
 		libcerror_error_set(
@@ -959,7 +967,7 @@ int info_handle_get_volume_by_index(
 		 LIBCERROR_RUNTIME_ERROR_GET_FAILED,
 		 "%s: unable to retrieve volume: %d.",
 		 function,
-		 volume_index );
+		 volume_index + 1 );
 
 		goto on_error;
 	}
@@ -1241,14 +1249,9 @@ int info_handle_name_value_fprint(
      size_t value_string_length,
      libcerror_error_t **error )
 {
-	system_character_t *escaped_value_string     = NULL;
-	static char *function                        = "info_handle_name_value_fprint";
-	libuna_unicode_character_t unicode_character = 0;
-	size_t escaped_value_string_index            = 0;
-	size_t escaped_value_string_size             = 0;
-	size_t value_string_index                    = 0;
-	int print_count                              = 0;
-	int result                                   = 0;
+	system_character_t *escaped_value_string = NULL;
+	static char *function                    = "info_handle_name_value_fprint";
+	size_t escaped_value_string_size         = 0;
 
 	if( info_handle == NULL )
 	{
@@ -1261,148 +1264,27 @@ int info_handle_name_value_fprint(
 
 		return( -1 );
 	}
-	if( value_string == NULL )
+	if( path_string_copy_from_file_entry_path(
+	     &escaped_value_string,
+	     &escaped_value_string_size,
+	     value_string,
+	     value_string_length,
+	     error ) != 1 )
 	{
 		libcerror_error_set(
 		 error,
-		 LIBCERROR_ERROR_DOMAIN_ARGUMENTS,
-		 LIBCERROR_ARGUMENT_ERROR_INVALID_VALUE,
-		 "%s: invalid value string.",
-		 function );
-
-		return( -1 );
-	}
-	/* To ensure normalization in the escaped string is handled correctly
-	 * it stored in a temporary variable. Note that there is a worst-case of
-	 * a 1 to 4 ratio for each escaped character.
-	 */
-	if( value_string_length > (size_t) ( ( SSIZE_MAX - 1 ) / ( sizeof( system_character_t ) * 4 ) ) )
-	{
-		libcerror_error_set(
-		 error,
-		 LIBCERROR_ERROR_DOMAIN_ARGUMENTS,
-		 LIBCERROR_ARGUMENT_ERROR_VALUE_EXCEEDS_MAXIMUM,
-		 "%s: invalid value string length value exceeds maximum.",
-		 function );
-
-		return( -1 );
-	}
-	escaped_value_string_size = ( value_string_length * 4 ) + 1;
-
-	escaped_value_string = (system_character_t *) memory_allocate(
-	                                               sizeof( system_character_t ) * escaped_value_string_size );
-
-	if( escaped_value_string == NULL )
-	{
-		libcerror_error_set(
-		 error,
-		 LIBCERROR_ERROR_DOMAIN_MEMORY,
-		 LIBCERROR_MEMORY_ERROR_INSUFFICIENT,
-		 "%s: unable to create escaped value string.",
+		 LIBCERROR_ERROR_DOMAIN_RUNTIME,
+		 LIBCERROR_RUNTIME_ERROR_COPY_FAILED,
+		 "%s: unable to copy path from file entry path.",
 		 function );
 
 		goto on_error;
 	}
-	while( value_string_index < value_string_length )
-	{
-#if defined( HAVE_WIDE_SYSTEM_CHARACTER )
-		result = libuna_unicode_character_copy_from_utf16(
-		          &unicode_character,
-		          (libuna_utf16_character_t *) value_string,
-		          value_string_length,
-		          &value_string_index,
-		          error );
-#else
-		result = libuna_unicode_character_copy_from_utf8(
-		          &unicode_character,
-		          (libuna_utf8_character_t *) value_string,
-		          value_string_length,
-		          &value_string_index,
-		          error );
-#endif
-		if( result != 1 )
-		{
-			libcerror_error_set(
-			 error,
-			 LIBCERROR_ERROR_DOMAIN_CONVERSION,
-			 LIBCERROR_CONVERSION_ERROR_INPUT_FAILED,
-			 "%s: unable to copy Unicode character from value string.",
-			 function );
+	fprintf(
+	 info_handle->notify_stream,
+	 "%" PRIs_SYSTEM "",
+	 escaped_value_string );
 
-			goto on_error;
-		}
-		/* Replace:
-		 *   Control characters ([U+0-U+1f, U+7f-U+9f]) by \x##
-		 */
-		if( ( unicode_character <= 0x1f )
-		 || ( ( unicode_character >= 0x7f )
-		  &&  ( unicode_character <= 0x9f ) ) )
-		{
-			print_count = system_string_sprintf(
-			               &( escaped_value_string[ escaped_value_string_index ] ),
-			               escaped_value_string_size - escaped_value_string_index,
-			               "\\x%02" PRIx32 "",
-			               unicode_character );
-
-			if( print_count < 0 )
-			{
-				libcerror_error_set(
-				 error,
-				 LIBCERROR_ERROR_DOMAIN_CONVERSION,
-				 LIBCERROR_CONVERSION_ERROR_INPUT_FAILED,
-				 "%s: unable to copy escaped Unicode character to escaped value string.",
-				 function );
-
-				goto on_error;
-			}
-			escaped_value_string_index += print_count;
-		}
-		else
-		{
-#if defined( HAVE_WIDE_SYSTEM_CHARACTER )
-			result = libuna_unicode_character_copy_to_utf16(
-			          unicode_character,
-			          (libuna_utf16_character_t *) escaped_value_string,
-			          escaped_value_string_size,
-			          &escaped_value_string_index,
-			          error );
-#else
-			result = libuna_unicode_character_copy_to_utf8(
-			          unicode_character,
-			          (libuna_utf8_character_t *) escaped_value_string,
-			          escaped_value_string_size,
-			          &escaped_value_string_index,
-			          error );
-#endif
-			if( result != 1 )
-			{
-				libcerror_error_set(
-				 error,
-				 LIBCERROR_ERROR_DOMAIN_CONVERSION,
-				 LIBCERROR_CONVERSION_ERROR_INPUT_FAILED,
-				 "%s: unable to copy Unicode character to escaped value string.",
-				 function );
-
-				goto on_error;
-			}
-		}
-	}
-	escaped_value_string[ escaped_value_string_index ] = 0;
-
-	if( info_handle->bodyfile_stream != NULL )
-	{
-		fprintf(
-		 info_handle->bodyfile_stream,
-		 "%" PRIs_SYSTEM "",
-		 escaped_value_string );
-	}
-	else
-	{
-		fprintf(
-		 info_handle->notify_stream,
-		 "%" PRIs_SYSTEM "",
-		 escaped_value_string );
-	}
 	memory_free(
 	 escaped_value_string );
 
@@ -1650,9 +1532,9 @@ on_error:
 	return( -1 );
 }
 
-/* Prints the compatible features flags to the notify stream
+/* Prints the volume compatible features flags to the notify stream
  */
-void info_handle_compatible_features_flags_fprint(
+void info_handle_volume_compatible_features_flags_fprint(
       uint64_t compatible_features_flags,
       FILE *notify_stream )
 {
@@ -1660,22 +1542,40 @@ void info_handle_compatible_features_flags_fprint(
 	{
 		fprintf(
 		 notify_stream,
-		 "\t\t(NX_FEATURE_DEFRAG)\n" );
+		 "\t\t(APFS_FEATURE_DEFRAG_PRERELEASE)\n" );
 	}
 	if( ( compatible_features_flags & 0x0000000000000002 ) != 0 )
 	{
 		fprintf(
 		 notify_stream,
-		 "\t\t(NX_FEATURE_LCFD)\n" );
+		 "\t\t(APFS_FEATURE_HARDLINK_MAP_RECORDS)\n" );
+	}
+	if( ( compatible_features_flags & 0x0000000000000004 ) != 0 )
+	{
+		fprintf(
+		 notify_stream,
+		 "\t\t(APFS_FEATURE_DEFRAG)\n" );
+	}
+	if( ( compatible_features_flags & 0x0000000000000008 ) != 0 )
+	{
+		fprintf(
+		 notify_stream,
+		 "\t\t(APFS_FEATURE_STRICTATIME)\n" );
+	}
+	if( ( compatible_features_flags & 0x0000000000000010 ) != 0 )
+	{
+		fprintf(
+		 notify_stream,
+		 "\t\t(APFS_FEATURE_VOLGRP_SYSTEM_INO_SPACE)\n" );
 	}
 	fprintf(
 	 notify_stream,
 	 "\n" );
 }
 
-/* Prints the incompatible features flags to the notify stream
+/* Prints the volume incompatible features flags to the notify stream
  */
-void info_handle_incompatible_features_flags_fprint(
+void info_handle_volume_incompatible_features_flags_fprint(
       uint64_t incompatible_features_flags,
       FILE *notify_stream )
 {
@@ -1683,33 +1583,52 @@ void info_handle_incompatible_features_flags_fprint(
 	{
 		fprintf(
 		 notify_stream,
-		 "\t\t(NX_INCOMPAT_VERSION1)\n" );
+		 "\t\t(APFS_INCOMPAT_CASE_INSENSITIVE)\n" );
 	}
 	if( ( incompatible_features_flags & 0x0000000000000002 ) != 0 )
 	{
 		fprintf(
 		 notify_stream,
-		 "\t\t(NX_INCOMPAT_VERSION2)\n" );
+		 "\t\t(APFS_INCOMPAT_DATALESS_SNAPS)\n" );
 	}
-
-	if( ( incompatible_features_flags & 0x0000000000000100 ) != 0 )
+	if( ( incompatible_features_flags & 0x0000000000000004 ) != 0 )
 	{
 		fprintf(
 		 notify_stream,
-		 "\t\t(NX_INCOMPAT_FUSION)\n" );
+		 "\t\t(APFS_INCOMPAT_ENC_ROLLED)\n" );
+	}
+	if( ( incompatible_features_flags & 0x0000000000000008 ) != 0 )
+	{
+		fprintf(
+		 notify_stream,
+		 "\t\t(APFS_INCOMPAT_NORMALIZATION_INSENSITIVE)\n" );
+	}
+	if( ( incompatible_features_flags & 0x0000000000000010 ) != 0 )
+	{
+		fprintf(
+		 notify_stream,
+		 "\t\t(APFS_INCOMPAT_INCOMPLETE_RESTORE)\n" );
+	}
+	if( ( incompatible_features_flags & 0x0000000000000020 ) != 0 )
+	{
+		fprintf(
+		 notify_stream,
+		 "\t\t(APFS_INCOMPAT_SEALED_VOLUME)\n" );
 	}
 	fprintf(
 	 notify_stream,
 	 "\n" );
 }
 
-/* Prints the read-only compatible features flags to the notify stream
+/* Prints the volume read-only compatible features flags to the notify stream
  */
-void info_handle_read_only_compatible_features_flags_fprint(
-      uint64_t read_only_compatible_features_flags,
+void info_handle_volume_read_only_compatible_features_flags_fprint(
+      uint64_t read_only_compatible_features_flags FSAPFSTOOLS_ATTRIBUTE_UNUSED,
       FILE *notify_stream )
 {
-	/* Currently there are no container read-only compatible feature flags defined */
+	FSAPFSTOOLS_UNREFERENCED_PARAMETER( read_only_compatible_features_flags )
+
+	/* Currently there are no volume read-only compatible feature flags defined */
 
 	fprintf(
 	 notify_stream,
@@ -1844,6 +1763,76 @@ on_error:
 	return( -1 );
 }
 
+/* Prints a file entry or data stream name to a bodyfile
+ * Returns 1 if successful or -1 on error
+ */
+int info_handle_bodyfile_name_value_fprint(
+     info_handle_t *info_handle,
+     const system_character_t *value_string,
+     size_t value_string_length,
+     libcerror_error_t **error )
+{
+	system_character_t *escaped_value_string = NULL;
+	static char *function                    = "info_handle_bodyfile_name_value_fprint";
+	size_t escaped_value_string_size         = 0;
+
+	if( info_handle == NULL )
+	{
+		libcerror_error_set(
+		 error,
+		 LIBCERROR_ERROR_DOMAIN_ARGUMENTS,
+		 LIBCERROR_ARGUMENT_ERROR_INVALID_VALUE,
+		 "%s: invalid info handle.",
+		 function );
+
+		return( -1 );
+	}
+	if( bodyfile_path_string_copy_from_file_entry_path(
+	     &escaped_value_string,
+	     &escaped_value_string_size,
+	     value_string,
+	     value_string_length,
+	     error ) != 1 )
+	{
+		libcerror_error_set(
+		 error,
+		 LIBCERROR_ERROR_DOMAIN_RUNTIME,
+		 LIBCERROR_RUNTIME_ERROR_COPY_FAILED,
+		 "%s: unable to copy path from file entry path.",
+		 function );
+
+		goto on_error;
+	}
+	if( escaped_value_string == NULL )
+	{
+		libcerror_error_set(
+		 error,
+		 LIBCERROR_ERROR_DOMAIN_RUNTIME,
+		 LIBCERROR_RUNTIME_ERROR_VALUE_MISSING,
+		 "%s: missing escaped value string.",
+		 function );
+
+		goto on_error;
+	}
+	fprintf(
+	 info_handle->bodyfile_stream,
+	 "%" PRIs_SYSTEM "",
+	 escaped_value_string );
+
+	memory_free(
+	 escaped_value_string );
+
+	return( 1 );
+
+on_error:
+	if( escaped_value_string != NULL )
+	{
+		memory_free(
+		 escaped_value_string );
+	}
+	return( -1 );
+}
+
 /* Prints a file entry value with name
  * Returns 1 if successful, 0 if not or -1 on error
  */
@@ -1877,6 +1866,9 @@ int info_handle_file_entry_value_with_name_fprint(
 	int64_t inode_change_time                          = 0;
 	int64_t modification_time                          = 0;
 	uint32_t group_identifier                          = 0;
+	uint32_t major_device_number                       = 0;
+	uint32_t minor_device_number                       = 0;
+	uint32_t number_of_links                           = 0;
 	uint32_t owner_identifier                          = 0;
 	uint16_t file_mode                                 = 0;
 	int extended_attribute_index                       = 0;
@@ -2184,7 +2176,7 @@ int info_handle_file_entry_value_with_name_fprint(
 
 		if( path != NULL )
 		{
-			if( info_handle_name_value_fprint(
+			if( info_handle_bodyfile_name_value_fprint(
 			     info_handle,
 			     path,
 			     path_length,
@@ -2203,7 +2195,7 @@ int info_handle_file_entry_value_with_name_fprint(
 		if( ( file_entry_name != NULL )
 		 && ( file_entry_identifier != 2 ) )
 		{
-			if( info_handle_name_value_fprint(
+			if( info_handle_bodyfile_name_value_fprint(
 			     info_handle,
 			     file_entry_name,
 			     file_entry_name_length,
@@ -2228,16 +2220,20 @@ int info_handle_file_entry_value_with_name_fprint(
 		}
 		fprintf(
 		 info_handle->bodyfile_stream,
-		 "|%" PRIu64 "|%s|%" PRIu32 "|%" PRIu32 "|%" PRIu64 "|%.9f|%.9f|%.9f|%.9f\n",
+		 "|%" PRIu64 "|%s|%" PRIu32 "|%" PRIu32 "|%" PRIu64 "|%" PRIi64 ".%09" PRIi64 "|%" PRIi64 ".%09" PRIi64 "|%" PRIi64 ".%09" PRIi64 "|%" PRIi64 ".%09" PRIi64 "\n",
 		 file_entry_identifier,
 		 file_mode_string,
 		 owner_identifier,
 		 group_identifier,
 		 size,
-		 (double) access_time / 1000000000,
-		 (double) modification_time / 1000000000,
-		 (double) inode_change_time / 1000000000,
-		 (double) creation_time / 1000000000 );
+		 access_time / 1000000000,
+		 access_time - ( ( access_time / 1000000000 ) * 1000000000 ),
+		 modification_time / 1000000000,
+		 modification_time - ( ( modification_time / 1000000000 ) * 1000000000 ),
+		 inode_change_time / 1000000000,
+		 inode_change_time - ( ( inode_change_time / 1000000000 ) * 1000000000 ),
+		 creation_time / 1000000000,
+		 creation_time - ( ( creation_time / 1000000000 ) * 1000000000 ) );
 	}
 	else
 	{
@@ -2388,6 +2384,25 @@ int info_handle_file_entry_value_with_name_fprint(
 				goto on_error;
 			}
 		}
+		if( libfsapfs_file_entry_get_number_of_links(
+		     file_entry,
+		     &number_of_links,
+		     error ) != 1 )
+		{
+			libcerror_error_set(
+			 error,
+			 LIBCERROR_ERROR_DOMAIN_RUNTIME,
+			 LIBCERROR_RUNTIME_ERROR_GET_FAILED,
+			 "%s: unable to retrieve number of links.",
+			 function );
+
+			goto on_error;
+		}
+		fprintf(
+		 info_handle->notify_stream,
+		 "\tNumber of links\t\t: %" PRIu32 "\n",
+		 number_of_links );
+
 		fprintf(
 		 info_handle->notify_stream,
 		 "\tOwner identifier\t: %" PRIu32 "\n",
@@ -2404,6 +2419,31 @@ int info_handle_file_entry_value_with_name_fprint(
 		 file_mode_string,
 		 file_mode );
 
+		result = libfsapfs_file_entry_get_device_number(
+		          file_entry,
+		          &major_device_number,
+		          &minor_device_number,
+		          error );
+
+		if( result == -1 )
+		{
+			libcerror_error_set(
+			 error,
+			 LIBCERROR_ERROR_DOMAIN_RUNTIME,
+			 LIBCERROR_RUNTIME_ERROR_GET_FAILED,
+			 "%s: unable to retrieve device number.",
+			 function );
+
+			goto on_error;
+		}
+		else if( result != 0 )
+		{
+			fprintf(
+			 info_handle->notify_stream,
+			 "\tDevice number\t\t: %" PRIu32 ",%" PRIu32 "\n",
+			 major_device_number,
+			 minor_device_number );
+		}
 		if( symbolic_link_target != NULL )
 		{
 			fprintf(
@@ -2468,8 +2508,9 @@ int info_handle_file_entry_value_with_name_fprint(
 					 error,
 					 LIBCERROR_ERROR_DOMAIN_RUNTIME,
 					 LIBCERROR_RUNTIME_ERROR_GET_FAILED,
-					 "%s: unable to retrieve extended attribute name string size.",
-					 function );
+					 "%s: unable to retrieve extended attribute: %d name string size.",
+					 function,
+					 extended_attribute_index );
 
 					goto on_error;
 				}
@@ -2490,8 +2531,9 @@ int info_handle_file_entry_value_with_name_fprint(
 						 error,
 						 LIBCERROR_ERROR_DOMAIN_MEMORY,
 						 LIBCERROR_MEMORY_ERROR_INSUFFICIENT,
-						 "%s: unable to create extended attribute name string.",
-						 function );
+						 "%s: unable to create extended attribute: %d name string.",
+						 function,
+						 extended_attribute_index );
 
 						goto on_error;
 					}
@@ -2514,8 +2556,9 @@ int info_handle_file_entry_value_with_name_fprint(
 						 error,
 						 LIBCERROR_ERROR_DOMAIN_RUNTIME,
 						 LIBCERROR_RUNTIME_ERROR_GET_FAILED,
-						 "%s: unable to retrieve extended attribute name string.",
-						 function );
+						 "%s: unable to retrieve extended attribute name: %d string.",
+						 function,
+						 extended_attribute_index );
 
 						goto on_error;
 					}
@@ -3012,7 +3055,7 @@ int info_handle_file_system_hierarchy_fprint(
 			 LIBCERROR_RUNTIME_ERROR_GET_FAILED,
 			 "%s: unable to retrieve volume: %d.",
 			 function,
-			 volume_index );
+			 volume_index + 1 );
 
 			goto on_error;
 		}
@@ -3103,10 +3146,12 @@ int info_handle_file_system_hierarchy_fprint(
 
 			goto on_error;
 		}
-		if( libfsapfs_volume_get_root_directory(
-		     volume,
-		     &file_entry,
-		     error ) != 1 )
+		result = libfsapfs_volume_get_root_directory(
+		          volume,
+		          &file_entry,
+		          error );
+
+		if( result == -1 )
 		{
 			libcerror_error_set(
 			 error,
@@ -3114,24 +3159,27 @@ int info_handle_file_system_hierarchy_fprint(
 			 LIBCERROR_RUNTIME_ERROR_GET_FAILED,
 			 "%s: unable to retrieve root directory file entry from volume: %d.",
 			 function,
-			 volume_index );
+			 volume_index + 1 );
 
 			goto on_error;
 		}
-		if( info_handle_file_system_hierarchy_fprint_file_entry(
-		     info_handle,
-		     file_entry,
-		     uuid_string,
-		     error ) != 1 )
+		else if( result != 0 )
 		{
-			libcerror_error_set(
-			 error,
-			 LIBCERROR_ERROR_DOMAIN_RUNTIME,
-			 LIBCERROR_RUNTIME_ERROR_PRINT_FAILED,
-			 "%s: unable to print root directory file entry information.",
-			 function );
+			if( info_handle_file_system_hierarchy_fprint_file_entry(
+			     info_handle,
+			     file_entry,
+			     uuid_string,
+			     error ) != 1 )
+			{
+				libcerror_error_set(
+				 error,
+				 LIBCERROR_ERROR_DOMAIN_RUNTIME,
+				 LIBCERROR_RUNTIME_ERROR_PRINT_FAILED,
+				 "%s: unable to print root directory file entry information.",
+				 function );
 
-			goto on_error;
+				goto on_error;
+			}
 		}
 		if( libfsapfs_file_entry_free(
 		     &file_entry,
@@ -3263,7 +3311,7 @@ int info_handle_file_entry_fprint_by_identifier(
 		 LIBCERROR_RUNTIME_ERROR_GET_FAILED,
 		 "%s: unable to retrieve volume: %d.",
 		 function,
-		 volume_index );
+		 volume_index + 1 );
 
 		goto on_error;
 	}
@@ -3374,13 +3422,16 @@ int info_handle_file_entry_fprint_by_path(
      const system_character_t *path,
      libcerror_error_t **error )
 {
-	libfsapfs_file_entry_t *file_entry = NULL;
-	libfsapfs_volume_t *volume         = NULL;
-	static char *function              = "info_handle_file_entry_fprint_by_path";
-	size_t path_length                 = 0;
-	int number_of_volumes              = 0;
-	int result                         = 0;
-	int volume_index                   = 0;
+	libfsapfs_file_entry_t *file_entry  = NULL;
+	libfsapfs_volume_t *volume          = NULL;
+	system_character_t *file_entry_path = NULL;
+	static char *function               = "info_handle_file_entry_fprint_by_path";
+	size_t file_entry_path_length       = 0;
+	size_t file_entry_path_size         = 0;
+	size_t path_length                  = 0;
+	int number_of_volumes               = 0;
+	int result                          = 0;
+	int volume_index                    = 0;
 
 	if( info_handle == NULL )
 	{
@@ -3389,6 +3440,17 @@ int info_handle_file_entry_fprint_by_path(
 		 LIBCERROR_ERROR_DOMAIN_ARGUMENTS,
 		 LIBCERROR_ARGUMENT_ERROR_INVALID_VALUE,
 		 "%s: invalid info handle.",
+		 function );
+
+		return( -1 );
+	}
+	if( path == NULL )
+	{
+		libcerror_error_set(
+		 error,
+		 LIBCERROR_ERROR_DOMAIN_ARGUMENTS,
+		 LIBCERROR_ARGUMENT_ERROR_INVALID_VALUE,
+		 "%s: invalid path.",
 		 function );
 
 		return( -1 );
@@ -3447,18 +3509,51 @@ int info_handle_file_entry_fprint_by_path(
 	path_length = system_string_length(
 	               path );
 
+	if( path_string_copy_to_file_entry_path(
+	     path,
+	     path_length,
+	     LIBFSAPFS_SEPARATOR,
+	     &file_entry_path,
+	     &file_entry_path_size,
+	     error ) != 1 )
+	{
+		libcerror_error_set(
+		 error,
+		 LIBCERROR_ERROR_DOMAIN_RUNTIME,
+		 LIBCERROR_RUNTIME_ERROR_COPY_FAILED,
+		 "%s: unable to copy path to file entry path.",
+		 function );
+
+		goto on_error;
+	}
+	if( file_entry_path == NULL )
+	{
+		libcerror_error_set(
+		 error,
+		 LIBCERROR_ERROR_DOMAIN_RUNTIME,
+		 LIBCERROR_RUNTIME_ERROR_VALUE_MISSING,
+		 "%s: missing file entry path.",
+		 function );
+
+		goto on_error;
+	}
+	/* Need to determine length here since size is based on the worst case
+	 */
+	file_entry_path_length = system_string_length(
+	                          file_entry_path );
+
 #if defined( HAVE_WIDE_SYSTEM_CHARACTER )
 	result = libfsapfs_volume_get_file_entry_by_utf16_path(
 	          volume,
-	          (uint16_t *) path,
-	          path_length,
+	          (uint16_t *) file_entry_path,
+	          file_entry_path_length,
 	          &file_entry,
 	          error );
 #else
 	result = libfsapfs_volume_get_file_entry_by_utf8_path(
 	          volume,
-	          (uint8_t *) path,
-	          path_length,
+	          (uint8_t *) file_entry_path,
+	          file_entry_path_length,
 	          &file_entry,
 	          error );
 #endif
@@ -3484,6 +3579,11 @@ int info_handle_file_entry_fprint_by_path(
 
 		goto on_error;
 	}
+	memory_free(
+	 file_entry_path );
+
+	file_entry_path = NULL;
+
 	if( info_handle->bodyfile_stream == NULL )
 	{
 		fprintf(
@@ -3573,6 +3673,11 @@ on_error:
 		libfsapfs_file_entry_free(
 		 &file_entry,
 		 NULL );
+	}
+	if( file_entry_path != NULL )
+	{
+		memory_free(
+		 file_entry_path );
 	}
 	if( volume != NULL )
 	{
@@ -3949,7 +4054,7 @@ int info_handle_volume_fprint(
 	 "\tCompatible features\t\t: 0x%08" PRIx64 "\n",
 	 compatible_features_flags );
 
-	info_handle_compatible_features_flags_fprint(
+	info_handle_volume_compatible_features_flags_fprint(
 	 compatible_features_flags,
 	 info_handle->notify_stream );
 
@@ -3958,7 +4063,7 @@ int info_handle_volume_fprint(
 	 "\tIncompatible features\t\t: 0x%08" PRIx64 "\n",
 	 incompatible_features_flags );
 
-	info_handle_incompatible_features_flags_fprint(
+	info_handle_volume_incompatible_features_flags_fprint(
 	 incompatible_features_flags,
 	 info_handle->notify_stream );
 
@@ -3967,7 +4072,7 @@ int info_handle_volume_fprint(
 	 "\tRead-only compatible features\t: 0x%08" PRIx64 "\n",
 	 read_only_compatible_features_flags );
 
-	info_handle_read_only_compatible_features_flags_fprint(
+	info_handle_volume_read_only_compatible_features_flags_fprint(
 	 read_only_compatible_features_flags,
 	 info_handle->notify_stream );
 
@@ -3994,10 +4099,6 @@ int info_handle_volume_fprint(
 		 info_handle->notify_stream,
 		 "\tIs locked\n" );
 	}
-	fprintf(
-	 info_handle->notify_stream,
-	 "\n" );
-
 	if( libfsapfs_volume_get_number_of_snapshots(
 	     volume,
 	     &number_of_snapshots,
@@ -4012,6 +4113,11 @@ int info_handle_volume_fprint(
 
 		goto on_error;
 	}
+	fprintf(
+	 info_handle->notify_stream,
+	 "\tNumber of snapshots\t\t: %d\n",
+	 number_of_snapshots );
+
 	if( number_of_snapshots > 0 )
 	{
 		for( snapshot_index = 0;
@@ -4030,20 +4136,19 @@ int info_handle_volume_fprint(
 				 LIBCERROR_RUNTIME_ERROR_GET_FAILED,
 				 "%s: unable to retrieve snapshot: %d.",
 				 function,
-				 snapshot_index );
+				 snapshot_index + 1 );
 
 				goto on_error;
 			}
 /* TODO move into separate print function */
 			fprintf(
 			 info_handle->notify_stream,
-			 "Volume: %d snapshot: %d information:\n",
-			 volume_index + 1,
+			 "\tSnapshot: %d information:\n",
 			 snapshot_index + 1 );
 
 			fprintf(
 			 info_handle->notify_stream,
-			 "\tName\t\t\t\t: " );
+			 "\t\tName\t\t\t: " );
 
 #if defined( HAVE_WIDE_SYSTEM_CHARACTER )
 			result = libfsapfs_snapshot_get_utf16_name_size(
@@ -4135,9 +4240,6 @@ int info_handle_volume_fprint(
 				goto on_error;
 			}
 		}
-		fprintf(
-		 info_handle->notify_stream,
-		 "\n" );
 	}
 	return( 1 );
 
@@ -4260,7 +4362,7 @@ int info_handle_container_fprint(
 	{
 		fprintf(
 		 info_handle->notify_stream,
-		 "\tIs locked (requires T2)\n" );
+		 "\tIs locked (uses hardware encryption)\n" );
 	}
 	info_handle->container_is_locked = (uint8_t) result;
 
@@ -4280,7 +4382,7 @@ int info_handle_container_fprint(
 			 LIBCERROR_RUNTIME_ERROR_GET_FAILED,
 			 "%s: unable to retrieve volume: %d.",
 			 function,
-			 volume_index );
+			 volume_index + 1 );
 
 			goto on_error;
 		}
@@ -4296,7 +4398,7 @@ int info_handle_container_fprint(
 			 LIBCERROR_RUNTIME_ERROR_PRINT_FAILED,
 			 "%s: unable to print volume: %d.",
 			 function,
-			 volume_index );
+			 volume_index + 1 );
 
 			goto on_error;
 		}
@@ -4314,6 +4416,10 @@ int info_handle_container_fprint(
 			goto on_error;
 		}
 	}
+	fprintf(
+	 info_handle->notify_stream,
+	 "\n" );
+
 	return( 1 );
 
 on_error:

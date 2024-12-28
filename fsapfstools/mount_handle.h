@@ -1,7 +1,7 @@
 /*
  * Mount handle
  *
- * Copyright (C) 2018-2020, Joachim Metz <joachim.metz@gmail.com>
+ * Copyright (C) 2018-2024, Joachim Metz <joachim.metz@gmail.com>
  *
  * Refer to AUTHORS for acknowledgements.
  *
@@ -71,6 +71,10 @@ struct mount_handle
 	/* The recovery password length
 	 */
 	size_t recovery_password_length;
+
+	/* Value to indicate the container is locked
+	 */
+	uint8_t container_is_locked;
 
 	/* Value to indicate the mount handle is locked
 	 */

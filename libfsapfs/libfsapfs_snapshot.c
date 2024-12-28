@@ -1,7 +1,7 @@
 /*
  * Snapshot functions
  *
- * Copyright (C) 2018-2020, Joachim Metz <joachim.metz@gmail.com>
+ * Copyright (C) 2018-2024, Joachim Metz <joachim.metz@gmail.com>
  *
  * Refer to AUTHORS for acknowledgements.
  *
@@ -280,6 +280,7 @@ int libfsapfs_internal_snapshot_open_read(
 	     internal_snapshot->volume_superblock,
 	     file_io_handle,
 	     file_offset,
+	     1,
 	     error ) != 1 )
 	{
 		libcerror_error_set(
@@ -293,8 +294,7 @@ int libfsapfs_internal_snapshot_open_read(
 
 		goto on_error;
 	}
-/* TODO implement */
-	return( -1 );
+	return( 1 );
 
 on_error:
 	return( -1 );

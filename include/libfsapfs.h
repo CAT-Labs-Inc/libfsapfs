@@ -1,7 +1,7 @@
 /*
  * Library to access the Apple File System (APFS) format
  *
- * Copyright (C) 2018-2020, Joachim Metz <joachim.metz@gmail.com>
+ * Copyright (C) 2018-2024, Joachim Metz <joachim.metz@gmail.com>
  *
  * Refer to AUTHORS for acknowledgements.
  *
@@ -477,6 +477,15 @@ int libfsapfs_volume_set_utf16_recovery_password(
      size_t utf16_string_length,
      libfsapfs_error_t **error );
 
+/* Retrieves the root directory file entry
+ * Returns 1 if successful, or 0 if not available or -1 on error
+ */
+LIBFSAPFS_EXTERN \
+int libfsapfs_volume_get_root_directory(
+     libfsapfs_volume_t *volume,
+     libfsapfs_file_entry_t **file_entry,
+     libfsapfs_error_t **error );
+
 /* Retrieves the next file entry identifier
  * Returns 1 if successful or -1 on error
  */
@@ -493,15 +502,6 @@ LIBFSAPFS_EXTERN \
 int libfsapfs_volume_get_file_entry_by_identifier(
      libfsapfs_volume_t *volume,
      uint64_t identifier,
-     libfsapfs_file_entry_t **file_entry,
-     libfsapfs_error_t **error );
-
-/* Retrieves the root directory file entry
- * Returns 1 if successful or -1 on error
- */
-LIBFSAPFS_EXTERN \
-int libfsapfs_volume_get_root_directory(
-     libfsapfs_volume_t *volume,
      libfsapfs_file_entry_t **file_entry,
      libfsapfs_error_t **error );
 
@@ -697,6 +697,26 @@ int libfsapfs_file_entry_get_added_time(
      int64_t *posix_time,
      libfsapfs_error_t **error );
 
+/* Retrieves the file mode
+ * This value is retrieved from the inode
+ * Returns 1 if successful or -1 on error
+ */
+LIBFSAPFS_EXTERN \
+int libfsapfs_file_entry_get_file_mode(
+     libfsapfs_file_entry_t *file_entry,
+     uint16_t *file_mode,
+     libfsapfs_error_t **error );
+
+/* Retrieves the number of (hard) links (or children of a directory)
+ * This value is retrieved from the inode
+ * Returns 1 if successful or -1 on error
+ */
+LIBFSAPFS_EXTERN \
+int libfsapfs_file_entry_get_number_of_links(
+     libfsapfs_file_entry_t *file_entry,
+     uint32_t *number_of_links,
+     libfsapfs_error_t **error );
+
 /* Retrieves the user identifier
  * This value is retrieved from the inode
  * Returns 1 if successful or -1 on error
@@ -717,14 +737,25 @@ int libfsapfs_file_entry_get_group_identifier(
      uint32_t *group_identifier,
      libfsapfs_error_t **error );
 
-/* Retrieves the file mode
+/* Retrieves the device identifier
  * This value is retrieved from the inode
- * Returns 1 if successful or -1 on error
+ * Returns 1 if successful, 0 if not available or -1 on error
  */
 LIBFSAPFS_EXTERN \
-int libfsapfs_file_entry_get_file_mode(
+int libfsapfs_file_entry_get_device_identifier(
      libfsapfs_file_entry_t *file_entry,
-     uint16_t *file_mode,
+     uint32_t *device_identifier,
+     libfsapfs_error_t **error );
+
+/* Retrieves the device number
+ * This value is retrieved from the inode
+ * Returns 1 if successful, 0 if not available or -1 on error
+ */
+LIBFSAPFS_EXTERN \
+int libfsapfs_file_entry_get_device_number(
+     libfsapfs_file_entry_t *file_entry,
+     uint32_t *major_device_number,
+     uint32_t *minor_device_number,
      libfsapfs_error_t **error );
 
 /* Retrieves the size of the UTF-8 encoded name
@@ -1100,6 +1131,27 @@ LIBFSAPFS_EXTERN \
 int libfsapfs_extended_attribute_get_size(
      libfsapfs_extended_attribute_t *extended_attribute,
      size64_t *size,
+     libfsapfs_error_t **error );
+
+/* Retrieves the number of extents
+ * Returns 1 if successful or -1 on error
+ */
+LIBFSAPFS_EXTERN \
+int libfsapfs_extended_attribute_get_number_of_extents(
+     libfsapfs_extended_attribute_t *extended_attribute,
+     int *number_of_extents,
+     libfsapfs_error_t **error );
+
+/* Retrieves a specific extent
+ * Returns 1 if successful or -1 on error
+ */
+LIBFSAPFS_EXTERN \
+int libfsapfs_extended_attribute_get_extent_by_index(
+     libfsapfs_extended_attribute_t *extended_attribute,
+     int extent_index,
+     off64_t *extent_offset,
+     size64_t *extent_size,
+     uint32_t *extent_flags,
      libfsapfs_error_t **error );
 
 #if defined( __cplusplus )

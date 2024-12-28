@@ -1,7 +1,7 @@
 /*
  * The stream functions
  *
- * Copyright (C) 2010-2020, Joachim Metz <joachim.metz@gmail.com>
+ * Copyright (C) 2010-2024, Joachim Metz <joachim.metz@gmail.com>
  *
  * Refer to AUTHORS for acknowledgements.
  *
@@ -44,9 +44,17 @@ struct libfdata_internal_stream
 	 */
 	int current_segment_index;
 
+	/* The current segment data range
+	 */
+	libfdata_range_t *current_segment_data_range;
+
 	/* The current offset
 	 */
 	off64_t current_offset;
+
+	/* The (current) segment offset
+	 */
+	off64_t segment_offset;
 
 	/* The (current) segment data offset
 	 */

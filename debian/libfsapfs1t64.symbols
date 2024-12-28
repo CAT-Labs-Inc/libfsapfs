@@ -1,4 +1,5 @@
 libfsapfs.so.1 libfsapfs1t64 #MINVER#
+ (optional|regex)^libbfio_.* 0
  (optional|regex)^libcdata_.* 0
  (optional|regex)^libcerror_.* 0
  (optional|regex)^libcaes_.* 0
@@ -11,6 +12,7 @@ libfsapfs.so.1 libfsapfs1t64 #MINVER#
  (optional|regex)^libfcache_.* 0
  (optional|regex)^libfdata_.* 0
  (optional|regex)^libfdatetime_.* 0
+ (optional|regex)^libfmos_.* 0
  (optional|regex)^libfguid_.* 0
  (optional|regex)^libfwnt_.* 0
  (optional|regex)^libhmac_.* 0
@@ -20,6 +22,23 @@ libfsapfs.so.1 libfsapfs1t64 #MINVER#
  (optional|regex)^special_case_folding_.* 0
  fsapfs_container_signature@Base 20181215
  fsapfs_volume_signature@Base 20181215
+ libfsapfs_attribute_values_compare_name_with_utf16_string@Base 20240429
+ libfsapfs_attribute_values_compare_name_with_utf8_string@Base 20240429
+ libfsapfs_attribute_values_free@Base 20240429
+ libfsapfs_attribute_values_get_extent_by_index@Base 20240429
+ libfsapfs_attribute_values_get_number_of_extents@Base 20240429
+ libfsapfs_attribute_values_get_utf16_name@Base 20240429
+ libfsapfs_attribute_values_get_utf16_name_size@Base 20240429
+ libfsapfs_attribute_values_get_utf8_name@Base 20240429
+ libfsapfs_attribute_values_get_utf8_name_size@Base 20240429
+ libfsapfs_attribute_values_initialize@Base 20240429
+ libfsapfs_attribute_values_read_key_data@Base 20240429
+ libfsapfs_attribute_values_read_value_data@Base 20240429
+ libfsapfs_attributes_get_data_stream@Base 20240429
+ libfsapfs_attributes_get_file_extents@Base 20240429
+ libfsapfs_bit_stream_free@Base 20240429
+ libfsapfs_bit_stream_get_value@Base 20240429
+ libfsapfs_bit_stream_initialize@Base 20240429
  libfsapfs_btree_entry_free@Base 20181215
  libfsapfs_btree_entry_initialize@Base 20181215
  libfsapfs_btree_entry_set_key_data@Base 20181215
@@ -112,19 +131,19 @@ libfsapfs.so.1 libfsapfs1t64 #MINVER#
  libfsapfs_data_stream_initialize_from_data@Base 20181215
  libfsapfs_data_stream_initialize_from_file_extents@Base 20181215
  libfsapfs_decompress_data@Base 20181215
- libfsapfs_deflate_bit_stream_get_huffman_encoded_value@Base 20181215
- libfsapfs_deflate_bit_stream_get_value@Base 20181215
+ libfsapfs_deflate_build_dynamic_huffman_trees@Base 20240429
+ libfsapfs_deflate_build_fixed_huffman_trees@Base 20240429
  libfsapfs_deflate_calculate_adler32@Base 20181215
+ libfsapfs_deflate_code_sizes_sequence@Base 20240429
  libfsapfs_deflate_decode_huffman@Base 20181215
  libfsapfs_deflate_decompress@Base 20181215
  libfsapfs_deflate_decompress_zlib@Base 20201107
- libfsapfs_deflate_fixed_huffman_distances_table@Base 20201107
- libfsapfs_deflate_fixed_huffman_literals_table@Base 20201107
- libfsapfs_deflate_fixed_huffman_tables_initialized@Base 20201107
- libfsapfs_deflate_huffman_table_construct@Base 20181215
- libfsapfs_deflate_initialize_dynamic_huffman_tables@Base 20181215
- libfsapfs_deflate_initialize_fixed_huffman_tables@Base 20181215
+ libfsapfs_deflate_distance_codes_base@Base 20240429
+ libfsapfs_deflate_distance_codes_number_of_extra_bits@Base 20240429
+ libfsapfs_deflate_literal_codes_base@Base 20240429
+ libfsapfs_deflate_literal_codes_number_of_extra_bits@Base 20240429
  libfsapfs_deflate_read_block@Base 20201107
+ libfsapfs_deflate_read_block_header@Base 20240429
  libfsapfs_deflate_read_data_header@Base 20201107
  libfsapfs_directory_record_clone@Base 20181215
  libfsapfs_directory_record_compare_name_with_utf16_string@Base 20181215
@@ -149,11 +168,11 @@ libfsapfs.so.1 libfsapfs1t64 #MINVER#
  libfsapfs_error_fprint@Base 20181215
  libfsapfs_error_free@Base 20181215
  libfsapfs_error_sprint@Base 20181215
- libfsapfs_extended_attribute_compare_name_with_utf16_string@Base 20181215
- libfsapfs_extended_attribute_compare_name_with_utf8_string@Base 20181215
  libfsapfs_extended_attribute_free@Base 20181215
  libfsapfs_extended_attribute_get_data_stream@Base 20181215
+ libfsapfs_extended_attribute_get_extent_by_index@Base 20240429
  libfsapfs_extended_attribute_get_identifier@Base 20181215
+ libfsapfs_extended_attribute_get_number_of_extents@Base 20240429
  libfsapfs_extended_attribute_get_offset@Base 20181215
  libfsapfs_extended_attribute_get_size@Base 20181215
  libfsapfs_extended_attribute_get_utf16_name@Base 20181215
@@ -163,8 +182,6 @@ libfsapfs.so.1 libfsapfs1t64 #MINVER#
  libfsapfs_extended_attribute_initialize@Base 20181215
  libfsapfs_extended_attribute_read_buffer@Base 20181215
  libfsapfs_extended_attribute_read_buffer_at_offset@Base 20181215
- libfsapfs_extended_attribute_read_key_data@Base 20181215
- libfsapfs_extended_attribute_read_value_data@Base 20181215
  libfsapfs_extended_attribute_seek_offset@Base 20181215
  libfsapfs_extent_reference_tree_free@Base 20190210
  libfsapfs_extent_reference_tree_initialize@Base 20190210
@@ -174,6 +191,8 @@ libfsapfs.so.1 libfsapfs1t64 #MINVER#
  libfsapfs_file_entry_get_access_time@Base 20181215
  libfsapfs_file_entry_get_added_time@Base 20201107
  libfsapfs_file_entry_get_creation_time@Base 20181215
+ libfsapfs_file_entry_get_device_identifier@Base 20240429
+ libfsapfs_file_entry_get_device_number@Base 20240429
  libfsapfs_file_entry_get_extended_attribute_by_index@Base 20181215
  libfsapfs_file_entry_get_extended_attribute_by_utf16_name@Base 20190210
  libfsapfs_file_entry_get_extended_attribute_by_utf8_name@Base 20190210
@@ -185,6 +204,7 @@ libfsapfs.so.1 libfsapfs1t64 #MINVER#
  libfsapfs_file_entry_get_modification_time@Base 20181215
  libfsapfs_file_entry_get_number_of_extended_attributes@Base 20181215
  libfsapfs_file_entry_get_number_of_extents@Base 20181215
+ libfsapfs_file_entry_get_number_of_links@Base 20240429
  libfsapfs_file_entry_get_number_of_sub_file_entries@Base 20181215
  libfsapfs_file_entry_get_offset@Base 20181215
  libfsapfs_file_entry_get_owner_identifier@Base 20181215
@@ -213,6 +233,9 @@ libfsapfs.so.1 libfsapfs1t64 #MINVER#
  libfsapfs_file_extent_read_key_data@Base 20181215
  libfsapfs_file_extent_read_value_data@Base 20181215
  libfsapfs_file_system_btree_free@Base 20181215
+ libfsapfs_file_system_btree_get_attributes@Base 20240429
+ libfsapfs_file_system_btree_get_attributes_from_branch_node@Base 20240429
+ libfsapfs_file_system_btree_get_attributes_from_leaf_node@Base 20240429
  libfsapfs_file_system_btree_get_directory_entries@Base 20181215
  libfsapfs_file_system_btree_get_directory_entries_from_branch_node@Base 20181215
  libfsapfs_file_system_btree_get_directory_entries_from_leaf_node@Base 20181215
@@ -222,9 +245,6 @@ libfsapfs.so.1 libfsapfs1t64 #MINVER#
  libfsapfs_file_system_btree_get_directory_record_from_leaf_node_by_utf8_name@Base 20181215
  libfsapfs_file_system_btree_get_entry_by_identifier@Base 20181215
  libfsapfs_file_system_btree_get_entry_from_node_by_identifier@Base 20181215
- libfsapfs_file_system_btree_get_extended_attributes@Base 20181215
- libfsapfs_file_system_btree_get_extended_attributes_from_branch_node@Base 20181215
- libfsapfs_file_system_btree_get_extended_attributes_from_leaf_node@Base 20181215
  libfsapfs_file_system_btree_get_file_extents@Base 20181215
  libfsapfs_file_system_btree_get_file_extents_from_branch_node@Base 20181215
  libfsapfs_file_system_btree_get_file_extents_from_leaf_node@Base 20181215
@@ -240,6 +260,11 @@ libfsapfs.so.1 libfsapfs1t64 #MINVER#
  libfsapfs_file_system_data_handle_free@Base 20181215
  libfsapfs_file_system_data_handle_initialize@Base 20181215
  libfsapfs_file_system_data_handle_read_data_block@Base 20181215
+ libfsapfs_file_system_free@Base 20240429
+ libfsapfs_file_system_get_file_entry_by_identifier@Base 20240429
+ libfsapfs_file_system_get_file_entry_by_utf16_path@Base 20240429
+ libfsapfs_file_system_get_file_entry_by_utf8_path@Base 20240429
+ libfsapfs_file_system_initialize@Base 20240429
  libfsapfs_fusion_middle_tree_free@Base 20190210
  libfsapfs_fusion_middle_tree_initialize@Base 20190210
  libfsapfs_fusion_middle_tree_read_data@Base 20190210
@@ -247,17 +272,24 @@ libfsapfs.so.1 libfsapfs1t64 #MINVER#
  libfsapfs_get_access_flags_read@Base 20181215
  libfsapfs_get_codepage@Base 20181215
  libfsapfs_get_version@Base 20181215
+ libfsapfs_huffman_tree_build@Base 20240429
+ libfsapfs_huffman_tree_free@Base 20240429
+ libfsapfs_huffman_tree_get_symbol_from_bit_stream@Base 20240429
+ libfsapfs_huffman_tree_initialize@Base 20240429
  libfsapfs_inode_free@Base 20181215
  libfsapfs_inode_get_access_time@Base 20181215
  libfsapfs_inode_get_creation_time@Base 20181215
  libfsapfs_inode_get_data_stream_identifier@Base 20181215
  libfsapfs_inode_get_data_stream_size@Base 20181215
+ libfsapfs_inode_get_device_identifier@Base 20240429
+ libfsapfs_inode_get_device_number@Base 20240429
  libfsapfs_inode_get_file_mode@Base 20181215
  libfsapfs_inode_get_flags@Base 20181215
  libfsapfs_inode_get_group_identifier@Base 20181215
  libfsapfs_inode_get_identifier@Base 20181215
  libfsapfs_inode_get_inode_change_time@Base 20181215
  libfsapfs_inode_get_modification_time@Base 20181215
+ libfsapfs_inode_get_number_of_links@Base 20240429
  libfsapfs_inode_get_owner_identifier@Base 20181215
  libfsapfs_inode_get_parent_identifier@Base 20181215
  libfsapfs_inode_get_utf16_name@Base 20181215
@@ -282,7 +314,6 @@ libfsapfs.so.1 libfsapfs1t64 #MINVER#
  libfsapfs_key_encrypted_key_unlock_with_key@Base 20181215
  libfsapfs_key_encrypted_key_unlock_with_password@Base 20181215
  libfsapfs_key_encrypted_key_wrapped_kek_initialization_vector@Base 20181215
- libfsapfs_lzvn_decompress@Base 20181215
  libfsapfs_name_case_folding_mappings_0x00000040@Base 20181215
  libfsapfs_name_case_folding_mappings_0x00000340@Base 20181215
  libfsapfs_name_case_folding_mappings_0x000010a0@Base 20181215
@@ -425,4 +456,3 @@ libfsapfs.so.1 libfsapfs1t64 #MINVER#
  libfsapfs_volume_superblock_read_data@Base 20181215
  libfsapfs_volume_superblock_read_file_io_handle@Base 20181215
  libfsapfs_volume_unlock@Base 20181215
- (optional)lzvn_oppcode_types@Base 0

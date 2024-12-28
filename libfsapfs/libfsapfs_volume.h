@@ -1,7 +1,7 @@
 /*
  * Volume functions
  *
- * Copyright (C) 2018-2020, Joachim Metz <joachim.metz@gmail.com>
+ * Copyright (C) 2018-2024, Joachim Metz <joachim.metz@gmail.com>
  *
  * Refer to AUTHORS for acknowledgements.
  *
@@ -29,6 +29,7 @@
 #include "libfsapfs_container_key_bag.h"
 #include "libfsapfs_encryption_context.h"
 #include "libfsapfs_extern.h"
+#include "libfsapfs_file_system.h"
 #include "libfsapfs_file_system_btree.h"
 #include "libfsapfs_file_system_data_handle.h"
 #include "libfsapfs_io_handle.h"
@@ -95,6 +96,10 @@ struct libfsapfs_internal_volume
 	 */
 	libfdata_vector_t *file_system_data_block_vector;
 
+	/* The file system
+	 */
+	libfsapfs_file_system_t *file_system;
+
 	/* The file system B-tree
 	 */
 	libfsapfs_file_system_btree_t *file_system_btree;
@@ -119,10 +124,6 @@ struct libfsapfs_internal_volume
 	 */
 	size_t user_password_size;
 
-	/* Value to indicate the user password is set
-	 */
-	uint8_t user_password_is_set;
-
 	/* The recovery password
 	 */
 	uint8_t *recovery_password;
@@ -130,10 +131,6 @@ struct libfsapfs_internal_volume
         /* The recovery password size
 	 */
 	size_t recovery_password_size;
-
-	/* Value to indicate the recovery password is set
-	 */
-	uint8_t recovery_password_is_set;
 
 #if defined( HAVE_LIBFSAPFS_MULTI_THREAD_SUPPORT )
 	/* The read/write lock
@@ -254,12 +251,18 @@ int libfsapfs_volume_set_utf16_recovery_password(
      libcerror_error_t **error );
 
 LIBFSAPFS_EXTERN \
+int libfsapfs_volume_get_root_directory(
+     libfsapfs_volume_t *volume,
+     libfsapfs_file_entry_t **file_entry,
+     libcerror_error_t **error );
+
+LIBFSAPFS_EXTERN \
 int libfsapfs_volume_get_next_file_entry_identifier(
      libfsapfs_volume_t *volume,
      uint64_t *identifier,
      libcerror_error_t **error );
 
-int libfsapfs_internal_volume_get_file_system_btree(
+int libfsapfs_internal_volume_get_file_system(
      libfsapfs_internal_volume_t *internal_volume,
      libcerror_error_t **error );
 
@@ -267,12 +270,6 @@ LIBFSAPFS_EXTERN \
 int libfsapfs_volume_get_file_entry_by_identifier(
      libfsapfs_volume_t *volume,
      uint64_t identifier,
-     libfsapfs_file_entry_t **file_entry,
-     libcerror_error_t **error );
-
-LIBFSAPFS_EXTERN \
-int libfsapfs_volume_get_root_directory(
-     libfsapfs_volume_t *volume,
      libfsapfs_file_entry_t **file_entry,
      libcerror_error_t **error );
 

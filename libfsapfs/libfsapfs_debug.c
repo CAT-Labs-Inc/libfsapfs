@@ -1,7 +1,7 @@
 /*
  * Debug functions
  *
- * Copyright (C) 2018-2020, Joachim Metz <joachim.metz@gmail.com>
+ * Copyright (C) 2018-2024, Joachim Metz <joachim.metz@gmail.com>
  *
  * Refer to AUTHORS for acknowledgements.
  *
@@ -74,6 +74,16 @@ void libfsapfs_debug_print_btree_flags(
 		libcnotify_printf(
 		 "\t(BTREE_KV_NONALIGNED)\n" );
 	}
+	if( ( btree_flags & 0x00000080 ) != 0 )
+	{
+		libcnotify_printf(
+		 "\t(BTREE_HASHED)\n" );
+	}
+	if( ( btree_flags & 0x00000100 ) != 0 )
+	{
+		libcnotify_printf(
+		 "\tHas no object header (BTREE_NOHEADER)\n" );
+	}
 }
 
 /* Prints the B-tree node flags
@@ -95,6 +105,16 @@ void libfsapfs_debug_print_btree_node_flags(
 	{
 		libcnotify_printf(
 		 "\tHas fixed-size entry (BTNODE_FIXED_KV_SIZE)\n" );
+	}
+	if( ( btree_node_flags & 0x0008 ) != 0 )
+	{
+		libcnotify_printf(
+		 "\t(BTNODE_HASHED)\n" );
+	}
+	if( ( btree_node_flags & 0x0010 ) != 0 )
+	{
+		libcnotify_printf(
+		 "\t(BTNODE_NOHEADER)\n" );
 	}
 
 	if( ( btree_node_flags & 0x8000 ) != 0 )
@@ -417,6 +437,16 @@ void libfsapfs_debug_print_volume_compatible_features_flags(
 		libcnotify_printf(
 		 "\t(APFS_FEATURE_DEFRAG)\n" );
 	}
+	if( ( compatible_features_flags & 0x0000000000000008 ) != 0 )
+	{
+		libcnotify_printf(
+		 "\t(APFS_FEATURE_STRICTATIME)\n" );
+	}
+	if( ( compatible_features_flags & 0x0000000000000010 ) != 0 )
+	{
+		libcnotify_printf(
+		 "\t(APFS_FEATURE_VOLGRP_SYSTEM_INO_SPACE)\n" );
+	}
 }
 
 /* Prints the volume flags
@@ -480,6 +510,16 @@ void libfsapfs_debug_print_volume_incompatible_features_flags(
 	{
 		libcnotify_printf(
 		 "\t(APFS_INCOMPAT_NORMALIZATION_INSENSITIVE)\n" );
+	}
+	if( ( incompatible_features_flags & 0x0000000000000010 ) != 0 )
+	{
+		libcnotify_printf(
+		 "\t(APFS_INCOMPAT_INCOMPLETE_RESTORE)\n" );
+	}
+	if( ( incompatible_features_flags & 0x0000000000000020 ) != 0 )
+	{
+		libcnotify_printf(
+		 "\t(APFS_INCOMPAT_SEALED_VOLUME)\n" );
 	}
 }
 
@@ -603,6 +643,12 @@ const char *libfsapfs_debug_print_inode_extended_field_type(
 
 		case 14:
 			return( "(INO_EXT_TYPE_RDEV)" );
+
+		case 15:
+			return( "(INO_EXT_TYPE_PURGEABLE_FLAGS)" );
+
+		case 16:
+			return( "(INO_EXT_TYPE_ORIG_SYNC_ROOT_ID)" );
 	}
 	return( "Unknown" );
 }

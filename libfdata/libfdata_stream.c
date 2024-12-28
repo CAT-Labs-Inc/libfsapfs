@@ -1,7 +1,7 @@
 /*
  * The stream functions
  *
- * Copyright (C) 2010-2020, Joachim Metz <joachim.metz@gmail.com>
+ * Copyright (C) 2010-2024, Joachim Metz <joachim.metz@gmail.com>
  *
  * Refer to AUTHORS for acknowledgements.
  *
@@ -190,6 +190,7 @@ int libfdata_stream_initialize(
 
 		goto on_error;
 	}
+	internal_stream->segment_offset      = -1;
 	internal_stream->flags              |= flags;
 	internal_stream->data_handle         = data_handle;
 	internal_stream->free_data_handle    = free_data_handle;
@@ -1103,8 +1104,9 @@ int libfdata_stream_get_segment_index_at_offset(
 	if( libcnotify_verbose != 0 )
 	{
 		libcnotify_printf(
-		 "%s: requested offset: 0x%08" PRIx64 "\n",
+		 "%s: requested offset: %" PRIi64 " (0x%08" PRIx64 ")\n",
 		 function,
+		 offset,
 		 offset );
 	}
 #endif
@@ -1359,15 +1361,18 @@ int libfdata_stream_get_segment_index_at_offset(
 				return( -1 );
 			}
 			libcnotify_printf(
-			 "%s: segment: %03d\tfile index: %03d offset: 0x%08" PRIx64 " - 0x%08" PRIx64 " (size: %" PRIu64 ")\n",
+			 "%s: segment: %03d\tfile index: %03d offset: %" PRIi64 " - %" PRIi64 " (0x%08" PRIx64 " - 0x%08" PRIx64 ") (size: %" PRIu64 ")\n",
 			 function,
 			 search_segment_index,
 			 segment_file_index,
 			 segment_offset,
 			 segment_offset + segment_size,
+			 segment_offset,
+			 segment_offset + segment_size,
 			 segment_size );
 		}
-#endif
+#endif /* defined( HAVE_DEBUG_OUTPUT ) */
+
 		result = 1;
 	}
 	if( result == 1 )
@@ -1441,8 +1446,9 @@ int libfdata_stream_get_segment_at_offset(
 		 error,
 		 LIBCERROR_ERROR_DOMAIN_RUNTIME,
 		 LIBCERROR_RUNTIME_ERROR_GET_FAILED,
-		 "%s: unable to retrieve segment index at offset: 0x%08" PRIx64 ".",
+		 "%s: unable to retrieve segment index at offset: %" PRIi64 " (0x%08" PRIx64 ").",
 		 function,
+		 offset,
 		 offset );
 
 		return( -1 );
@@ -1502,7 +1508,6 @@ ssize_t libfdata_stream_read_buffer(
          libcerror_error_t **error )
 {
 	libfdata_internal_stream_t *internal_stream = NULL;
-	libfdata_range_t *segment_data_range        = NULL;
 	static char *function                       = "libfdata_stream_read_buffer";
 	off64_t result_offset                       = 0;
 	off64_t segment_offset                      = 0;
@@ -1593,33 +1598,39 @@ ssize_t libfdata_stream_read_buffer(
 	}
 	/* Bail out early for requests to read empty buffers and beyond the end of the stream
 	 */
-	if( ( buffer_size == 0 )
-	 || ( (size64_t) internal_stream->current_offset >= stream_size ) )
+	if( (size64_t) internal_stream->current_offset >= stream_size )
 	{
-		return( 0 );
+		buffer_size = 0;
 	}
-	if( (size64_t) ( internal_stream->current_offset + buffer_size ) > stream_size )
+	else if( (size64_t) buffer_size > ( stream_size - internal_stream->current_offset ) )
 	{
 		buffer_size = (size_t) ( stream_size - internal_stream->current_offset );
 	}
-	if( libcdata_array_get_entry_by_index(
-	     internal_stream->segments_array,
-	     internal_stream->current_segment_index,
-	     (intptr_t **) &segment_data_range,
-	     error ) != 1 )
+	if( buffer_size == 0 )
 	{
-		libcerror_error_set(
-		 error,
-		 LIBCERROR_ERROR_DOMAIN_RUNTIME,
-		 LIBCERROR_RUNTIME_ERROR_GET_FAILED,
-		 "%s: unable to retrieve entry: %d from segments array.",
-		 function,
-		 internal_stream->current_segment_index );
+		return( 0 );
+	}
+	if( internal_stream->current_segment_data_range == NULL )
+	{
+		if( libcdata_array_get_entry_by_index(
+		     internal_stream->segments_array,
+		     internal_stream->current_segment_index,
+		     (intptr_t **) &( internal_stream->current_segment_data_range ),
+		     error ) != 1 )
+		{
+			libcerror_error_set(
+			 error,
+			 LIBCERROR_ERROR_DOMAIN_RUNTIME,
+			 LIBCERROR_RUNTIME_ERROR_GET_FAILED,
+			 "%s: unable to retrieve entry: %d from segments array.",
+			 function,
+			 internal_stream->current_segment_index );
 
-		return( -1 );
+			return( -1 );
+		}
 	}
 	if( libfdata_range_get(
-	     segment_data_range,
+	     internal_stream->current_segment_data_range,
 	     &segment_file_index,
 	     &segment_offset,
 	     &segment_size,
@@ -1637,6 +1648,7 @@ ssize_t libfdata_stream_read_buffer(
 		return( -1 );
 	}
 	if( ( internal_stream->segment_data_offset < 0 )
+	 || ( segment_offset > ( INT64_MAX - internal_stream->segment_data_offset ) )
 	 || ( (size64_t) internal_stream->segment_data_offset >= segment_size ) )
 	{
 		libcerror_error_set(
@@ -1652,6 +1664,8 @@ ssize_t libfdata_stream_read_buffer(
 
 	segment_data_size = segment_size - internal_stream->segment_data_offset;
 
+	/* Make sure the file IO handle is pointing to the correct offset
+	 */
 	result_offset = internal_stream->seek_segment_offset(
 	                 internal_stream->data_handle,
 	                 file_io_handle,
@@ -1666,13 +1680,16 @@ ssize_t libfdata_stream_read_buffer(
 		 error,
 		 LIBCERROR_ERROR_DOMAIN_IO,
 		 LIBCERROR_IO_ERROR_SEEK_FAILED,
-		 "%s: unable to seek segment: %d offset: %" PRIi64 ".",
+		 "%s: unable to seek segment: %d offset: %" PRIi64 " (0x%08" PRIx64 ").",
 		 function,
 		 internal_stream->current_segment_index,
+		 segment_offset,
 		 segment_offset );
 
 		return( -1 );
 	}
+	internal_stream->segment_offset = segment_offset;
+
 	while( buffer_size > 0 )
 	{
 		if( (size64_t) buffer_size <= segment_data_size )
@@ -1704,14 +1721,16 @@ ssize_t libfdata_stream_read_buffer(
 			 error,
 			 LIBCERROR_ERROR_DOMAIN_IO,
 			 LIBCERROR_IO_ERROR_READ_FAILED,
-			 "%s: unable to read segment: %d data at offset: 0x%08" PRIx64 ".",
+			 "%s: unable to read segment: %d data at offset: %" PRIi64 " (0x%08" PRIx64 ").",
 			 function,
 			 internal_stream->current_segment_index,
+			 segment_offset,
 			 segment_offset );
 
 			return( -1 );
 		}
 		internal_stream->current_offset      += read_size;
+		internal_stream->segment_offset      += read_size;
 		internal_stream->segment_data_offset += read_size;
 		segment_offset                       += read_size;
 		segment_data_size                    -= read_size;
@@ -1736,13 +1755,13 @@ ssize_t libfdata_stream_read_buffer(
 				return( -1 );
 			}
 			internal_stream->current_segment_index++;
-
-			internal_stream->segment_data_offset = 0;
+			internal_stream->current_segment_data_range = NULL;
+			internal_stream->segment_data_offset        = 0;
 
 			if( libcdata_array_get_entry_by_index(
 			     internal_stream->segments_array,
 			     internal_stream->current_segment_index,
-			     (intptr_t **) &segment_data_range,
+			     (intptr_t **) &( internal_stream->current_segment_data_range ),
 			     error ) != 1 )
 			{
 				libcerror_error_set(
@@ -1756,7 +1775,7 @@ ssize_t libfdata_stream_read_buffer(
 				return( -1 );
 			}
 			if( libfdata_range_get(
-			     segment_data_range,
+			     internal_stream->current_segment_data_range,
 			     &segment_file_index,
 			     &segment_offset,
 			     &segment_size,
@@ -1789,13 +1808,15 @@ ssize_t libfdata_stream_read_buffer(
 				 error,
 				 LIBCERROR_ERROR_DOMAIN_IO,
 				 LIBCERROR_IO_ERROR_SEEK_FAILED,
-				 "%s: unable to seek segment: %d offset: %" PRIi64 ".",
+				 "%s: unable to seek segment: %d offset: %" PRIi64 " (0x%08" PRIx64 ").",
 				 function,
 				 internal_stream->current_segment_index,
+				 segment_offset,
 				 segment_offset );
 
 				return( -1 );
 			}
+			internal_stream->segment_offset = segment_offset;
 		}
 	}
 	return( (ssize_t) buffer_offset );
@@ -1865,7 +1886,6 @@ ssize_t libfdata_stream_write_buffer(
          libcerror_error_t **error )
 {
 	libfdata_internal_stream_t *internal_stream = NULL;
-	libfdata_range_t *segment_data_range        = NULL;
 	static char *function                       = "libfdata_stream_write_buffer";
 	off64_t result_offset                       = 0;
 	off64_t segment_offset                      = 0;
@@ -1981,24 +2001,27 @@ ssize_t libfdata_stream_write_buffer(
 	}
 	if( (size64_t) internal_stream->current_offset < internal_stream->size )
 	{
-		if( libcdata_array_get_entry_by_index(
-		     internal_stream->segments_array,
-		     internal_stream->current_segment_index,
-		     (intptr_t **) &segment_data_range,
-		     error ) != 1 )
+		if( internal_stream->current_segment_data_range == NULL )
 		{
-			libcerror_error_set(
-			 error,
-			 LIBCERROR_ERROR_DOMAIN_RUNTIME,
-			 LIBCERROR_RUNTIME_ERROR_GET_FAILED,
-			 "%s: unable to retrieve entry: %d from segments array.",
-			 function,
-			 internal_stream->current_segment_index );
+			if( libcdata_array_get_entry_by_index(
+			     internal_stream->segments_array,
+			     internal_stream->current_segment_index,
+			     (intptr_t **) &( internal_stream->current_segment_data_range ),
+			     error ) != 1 )
+			{
+				libcerror_error_set(
+				 error,
+				 LIBCERROR_ERROR_DOMAIN_RUNTIME,
+				 LIBCERROR_RUNTIME_ERROR_GET_FAILED,
+				 "%s: unable to retrieve entry: %d from segments array.",
+				 function,
+				 internal_stream->current_segment_index );
 
-			return( -1 );
+				return( -1 );
+			}
 		}
 		if( libfdata_range_get(
-		     segment_data_range,
+		     internal_stream->current_segment_data_range,
 		     &segment_file_index,
 		     &segment_offset,
 		     &segment_size,
@@ -2036,6 +2059,7 @@ ssize_t libfdata_stream_write_buffer(
 		if( internal_stream->current_segment_index < number_of_segments )
 		{
 			internal_stream->current_segment_index++;
+			internal_stream->current_segment_data_range = NULL;
 		}
 		internal_stream->segment_data_offset = 0;
 
@@ -2098,6 +2122,8 @@ ssize_t libfdata_stream_write_buffer(
 
 		segment_data_size = segment_size;
 	}
+	/* Make sure the file IO handle is pointing to the correct offset
+	 */
 	result_offset = internal_stream->seek_segment_offset(
 			 internal_stream->data_handle,
 			 file_io_handle,
@@ -2112,13 +2138,16 @@ ssize_t libfdata_stream_write_buffer(
 		 error,
 		 LIBCERROR_ERROR_DOMAIN_IO,
 		 LIBCERROR_IO_ERROR_SEEK_FAILED,
-		 "%s: unable to seek segment: %d offset: %" PRIi64 ".",
+		 "%s: unable to seek segment: %d offset: %" PRIi64 " (0x%08" PRIx64 ").",
 		 function,
 		 internal_stream->current_segment_index,
+		 segment_offset,
 		 segment_offset );
 
 		return( -1 );
 	}
+	internal_stream->segment_offset = segment_offset;
+
 	while( buffer_size > 0 )
 	{
 		if( (size64_t) buffer_size <= segment_data_size )
@@ -2150,14 +2179,16 @@ ssize_t libfdata_stream_write_buffer(
 			 error,
 			 LIBCERROR_ERROR_DOMAIN_IO,
 			 LIBCERROR_IO_ERROR_WRITE_FAILED,
-			 "%s: unable to write segment: %d data at offset: 0x%08" PRIx64 ".",
+			 "%s: unable to write segment: %d data at offset: %" PRIi64 " (0x%08" PRIx64 ").",
 			 function,
 			 internal_stream->current_segment_index,
+			 segment_offset + internal_stream->segment_data_offset,
 			 segment_offset + internal_stream->segment_data_offset );
 
 			return( -1 );
 		}
 		internal_stream->current_offset      += write_size;
+		internal_stream->segment_offset      += write_size;
 		internal_stream->segment_data_offset += write_size;
 		segment_offset                       += write_size;
 		segment_data_size                    -= write_size;
@@ -2178,15 +2209,15 @@ ssize_t libfdata_stream_write_buffer(
 				return( -1 );
 			}
 			internal_stream->current_segment_index++;
-
-			internal_stream->segment_data_offset = 0;
+			internal_stream->current_segment_data_range = NULL;
+			internal_stream->segment_data_offset        = 0;
 
 			if( internal_stream->current_segment_index < number_of_segments )
 			{
 				if( libcdata_array_get_entry_by_index(
 				     internal_stream->segments_array,
 				     internal_stream->current_segment_index,
-				     (intptr_t **) &segment_data_range,
+				     (intptr_t **) &( internal_stream->current_segment_data_range ),
 				     error ) != 1 )
 				{
 					libcerror_error_set(
@@ -2200,7 +2231,7 @@ ssize_t libfdata_stream_write_buffer(
 					return( -1 );
 				}
 				if( libfdata_range_get(
-				     segment_data_range,
+				     internal_stream->current_segment_data_range,
 				     &segment_file_index,
 				     &segment_offset,
 				     &segment_size,
@@ -2293,13 +2324,15 @@ ssize_t libfdata_stream_write_buffer(
 				 error,
 				 LIBCERROR_ERROR_DOMAIN_IO,
 				 LIBCERROR_IO_ERROR_SEEK_FAILED,
-				 "%s: unable to seek segment: %d offset: %" PRIi64 ".",
+				 "%s: unable to seek segment: %d offset: %" PRIi64 " (0x%08" PRIx64 ").",
 				 function,
 				 internal_stream->current_segment_index,
+				 segment_offset,
 				 segment_offset );
 
 				return( -1 );
 			}
+			internal_stream->segment_offset = segment_offset;
 		}
 	}
 	return( (ssize_t) buffer_offset );
@@ -2377,64 +2410,69 @@ off64_t libfdata_stream_seek_offset(
 	if( libcnotify_verbose != 0 )
 	{
 		libcnotify_printf(
-		 "%s: seeking offset: %" PRIi64 ".\n",
+		 "%s: seeking offset: %" PRIi64 " (0x%08" PRIx64 ").\n",
 		 function,
+		 offset,
 		 offset );
 	}
 #endif
-	if( offset < 0 )
+	if( internal_stream->current_offset != offset )
 	{
-		libcerror_error_set(
-		 error,
-		 LIBCERROR_ERROR_DOMAIN_RUNTIME,
-		 LIBCERROR_RUNTIME_ERROR_VALUE_OUT_OF_BOUNDS,
-		 "%s: offset value out of bounds.",
-		 function );
-
-		return( -1 );
-	}
-	if( offset < (off64_t) stream_size )
-	{
-		if( libfdata_stream_get_segment_index_at_offset(
-		     stream,
-		     offset,
-		     &segment_index,
-		     &segment_data_offset,
-		     error ) != 1 )
+		if( offset < 0 )
 		{
 			libcerror_error_set(
 			 error,
 			 LIBCERROR_ERROR_DOMAIN_RUNTIME,
-			 LIBCERROR_RUNTIME_ERROR_GET_FAILED,
-			 "%s: unable to retrieve segment index at offset: 0x%08" PRIx64 ".",
-			 function,
-			 offset );
-
-			return( -1 );
-		}
-	}
-	else
-	{
-		if( libcdata_array_get_number_of_entries(
-		     internal_stream->segments_array,
-		     &segment_index,
-		     error ) != 1 )
-		{
-			libcerror_error_set(
-			 error,
-			 LIBCERROR_ERROR_DOMAIN_RUNTIME,
-			 LIBCERROR_RUNTIME_ERROR_GET_FAILED,
-			 "%s: unable to retrieve number of entries from segments array.",
+			 LIBCERROR_RUNTIME_ERROR_VALUE_OUT_OF_BOUNDS,
+			 "%s: offset value out of bounds.",
 			 function );
 
 			return( -1 );
 		}
-		segment_data_offset = 0;
-	}
-	internal_stream->current_segment_index = segment_index;
-	internal_stream->current_offset        = offset;
-	internal_stream->segment_data_offset   = segment_data_offset;
+		if( offset < (off64_t) stream_size )
+		{
+			if( libfdata_stream_get_segment_index_at_offset(
+			     stream,
+			     offset,
+			     &segment_index,
+			     &segment_data_offset,
+			     error ) != 1 )
+			{
+				libcerror_error_set(
+				 error,
+				 LIBCERROR_ERROR_DOMAIN_RUNTIME,
+				 LIBCERROR_RUNTIME_ERROR_GET_FAILED,
+				 "%s: unable to retrieve segment index at offset: %" PRIi64 " (0x%08" PRIx64 ").",
+				 function,
+				 offset,
+				 offset );
 
+				return( -1 );
+			}
+		}
+		else
+		{
+			if( libcdata_array_get_number_of_entries(
+			     internal_stream->segments_array,
+			     &segment_index,
+			     error ) != 1 )
+			{
+				libcerror_error_set(
+				 error,
+				 LIBCERROR_ERROR_DOMAIN_RUNTIME,
+				 LIBCERROR_RUNTIME_ERROR_GET_FAILED,
+				 "%s: unable to retrieve number of entries from segments array.",
+				 function );
+
+				return( -1 );
+			}
+			segment_data_offset = 0;
+		}
+		internal_stream->current_segment_index      = segment_index;
+		internal_stream->current_segment_data_range = NULL;
+		internal_stream->current_offset             = offset;
+		internal_stream->segment_data_offset        = segment_data_offset;
+	}
 	return( offset );
 }
 

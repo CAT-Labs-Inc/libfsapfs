@@ -1,7 +1,7 @@
 /*
  * The internal pool functions
  *
- * Copyright (C) 2009-2020, Joachim Metz <joachim.metz@gmail.com>
+ * Copyright (C) 2009-2024, Joachim Metz <joachim.metz@gmail.com>
  *
  * Refer to AUTHORS for acknowledgements.
  *
@@ -165,6 +165,7 @@ int libbfio_pool_initialize(
 	}
 #endif
 	internal_pool->maximum_number_of_open_handles = maximum_number_of_open_handles;
+	internal_pool->current_entry                  = -1;
 
 	*pool = (libbfio_pool_t *) internal_pool;
 
@@ -360,6 +361,9 @@ int libbfio_pool_clone(
 
 		goto on_error;
 	}
+	internal_destination_pool->current_entry  = -1;
+	internal_destination_pool->current_handle = NULL;
+
 	if( libcdata_array_clone(
 	     &( internal_destination_pool->handles_array ),
 	     internal_source_pool->handles_array,
@@ -663,9 +667,10 @@ int libbfio_internal_pool_append_handle_to_last_used_list(
      const libbfio_handle_t *handle,
      libcerror_error_t **error )
 {
-	libbfio_internal_handle_t *internal_handle      = NULL;
-	libcdata_list_element_t *last_used_list_element = NULL;
-	static char *function                           = "libbfio_internal_pool_append_handle_to_last_used_list";
+	libbfio_internal_handle_t *internal_handle           = NULL;
+	libcdata_list_element_t *last_used_list_element      = NULL;
+	libcdata_list_element_t *safe_last_used_list_element = NULL;
+	static char *function                                = "libbfio_internal_pool_append_handle_to_last_used_list";
 
 	if( internal_pool == NULL )
 	{
@@ -717,13 +722,13 @@ int libbfio_internal_pool_append_handle_to_last_used_list(
 			 "%s: unable to retrieve last list element from last used list.",
 			 function );
 
-			return( -1 );
+			goto on_error;
 		}
 	}
 	if( last_used_list_element == NULL )
 	{
 		if( libcdata_list_element_initialize(
-		     &last_used_list_element,
+		     &safe_last_used_list_element,
 		     error ) != 1 )
 		{
 			libcerror_error_set(
@@ -733,9 +738,11 @@ int libbfio_internal_pool_append_handle_to_last_used_list(
 			 "%s: unable to create last used list element.",
 			 function );
 
-			return( -1 );
+			goto on_error;
 		}
 		internal_pool->number_of_open_handles++;
+
+		last_used_list_element = safe_last_used_list_element;
 	}
 	else
 	{
@@ -753,7 +760,7 @@ int libbfio_internal_pool_append_handle_to_last_used_list(
 			 "%s: unable to retrieve value from last used list element.",
 			 function );
 
-			return( -1 );
+			goto on_error;
 		}
 		if( libcdata_list_remove_element(
 		     internal_pool->last_used_list,
@@ -767,8 +774,12 @@ int libbfio_internal_pool_append_handle_to_last_used_list(
 			 "%s: unable to remove last list element from last used list.",
 			 function );
 
-			return( -1 );
+			goto on_error;
 		}
+		safe_last_used_list_element = last_used_list_element;
+
+		internal_handle->pool_last_used_list_element = NULL;
+
 		if( internal_handle != NULL )
 		{
 			if( libbfio_handle_close(
@@ -782,15 +793,8 @@ int libbfio_internal_pool_append_handle_to_last_used_list(
 				 "%s: unable to close handle.",
 				 function );
 
-				libcdata_list_element_free(
-				 &last_used_list_element,
-				 NULL,
-				 NULL );
-
-				return( -1 );
+				goto on_error;
 			}
-			internal_handle->pool_last_used_list_element = NULL;
-
 			/* Make sure the truncate flag is removed from the handle
 			 */
 			internal_handle->access_flags &= ~( LIBBFIO_ACCESS_FLAG_TRUNCATE );
@@ -807,13 +811,11 @@ int libbfio_internal_pool_append_handle_to_last_used_list(
 		 error,
 		 LIBCERROR_ERROR_DOMAIN_RUNTIME,
 		 LIBCERROR_RUNTIME_ERROR_SET_FAILED,
-		 "%s: unable to set value int last used list element.",
+		 "%s: unable to set value in last used list element.",
 		 function );
 
-		return( -1 );
+		goto on_error;
 	}
-	internal_handle->pool_last_used_list_element = last_used_list_element;
-
 	if( libcdata_list_prepend_element(
 	     internal_pool->last_used_list,
 	     last_used_list_element,
@@ -826,14 +828,21 @@ int libbfio_internal_pool_append_handle_to_last_used_list(
 		 "%s: unable to prepend last used list element to list.",
 		 function );
 
+		goto on_error;
+	}
+	internal_handle->pool_last_used_list_element = last_used_list_element;
+
+	return( 1 );
+
+on_error:
+	if( safe_last_used_list_element != NULL )
+	{
 		libcdata_list_element_free(
-		 &last_used_list_element,
+		 &safe_last_used_list_element,
 		 NULL,
 		 NULL );
-
-		return( -1 );
 	}
-	return( 1 );
+	return( -1 );
 }
 
 /* Moves the handle to the front of the last used list
@@ -896,11 +905,9 @@ int libbfio_internal_pool_move_handle_to_front_of_last_used_list(
 		 "%s: unable to retrieve first list element from last used list.",
 		 function );
 
-		return( -1 );
+		goto on_error;
 	}
-	last_used_list_element = internal_handle->pool_last_used_list_element;
-
-	if( last_used_list_element == NULL )
+	if( internal_handle->pool_last_used_list_element == NULL )
 	{
 		libcerror_error_set(
 		 error,
@@ -909,9 +916,9 @@ int libbfio_internal_pool_move_handle_to_front_of_last_used_list(
 		 "%s: missing last used list element.",
 		 function );
 
-		return( -1 );
+		goto on_error;
 	}
-	if( last_used_list_element != first_list_element )
+	if( internal_handle->pool_last_used_list_element != first_list_element )
 	{
 		if( libcdata_list_remove_element(
 		     internal_pool->last_used_list,
@@ -925,8 +932,10 @@ int libbfio_internal_pool_move_handle_to_front_of_last_used_list(
 			 "%s: unable to remove last used list element from list.",
 			 function );
 
-			return( -1 );
+			goto on_error;
 		}
+		internal_handle->pool_last_used_list_element = NULL;
+
 		if( libcdata_list_prepend_element(
 		     internal_pool->last_used_list,
 		     last_used_list_element,
@@ -939,17 +948,21 @@ int libbfio_internal_pool_move_handle_to_front_of_last_used_list(
 			 "%s: unable to prepend last used list element to list.",
 			 function );
 
-			internal_handle->pool_last_used_list_element = NULL;
-
-			libcdata_list_element_free(
-			 &last_used_list_element,
-			 NULL,
-			 NULL );
-
-			return( -1 );
+			goto on_error;
 		}
+		internal_handle->pool_last_used_list_element = last_used_list_element;
 	}
 	return( 1 );
+
+on_error:
+	if( last_used_list_element != NULL )
+	{
+		libcdata_list_element_free(
+		 &last_used_list_element,
+		 NULL,
+		 NULL );
+	}
+	return( -1 );
 }
 
 /* Removes a handle from the last used list
@@ -1047,6 +1060,20 @@ int libbfio_internal_pool_remove_handle_from_last_used_list(
 			 LIBCERROR_ERROR_DOMAIN_RUNTIME,
 			 LIBCERROR_RUNTIME_ERROR_REMOVE_FAILED,
 			 "%s: unable to remove last list element from last used list.",
+			 function );
+
+			return( -1 );
+		}
+		if( libcdata_list_element_free(
+		     &last_used_list_element,
+		     NULL,
+		     error ) != 1 )
+		{
+			libcerror_error_set(
+			 error,
+			 LIBCERROR_ERROR_DOMAIN_RUNTIME,
+			 LIBCERROR_RUNTIME_ERROR_FINALIZE_FAILED,
+			 "%s: unable to free last used list element.",
 			 function );
 
 			return( -1 );
@@ -1579,6 +1606,11 @@ int libbfio_pool_set_handle(
 				}
 			}
 		}
+		if( entry == internal_pool->current_entry )
+		{
+			internal_pool->current_entry  = -1;
+			internal_pool->current_handle = NULL;
+		}
 	}
 #if defined( HAVE_MULTI_THREAD_SUPPORT ) && !defined( HAVE_LOCAL_LIBBFIO )
 	if( libcthreads_read_write_lock_release_for_write(
@@ -1605,7 +1637,7 @@ on_error:
 	libcdata_array_set_entry_by_index(
 	 internal_pool->handles_array,
 	 entry,
-	 NULL,
+	 (intptr_t *) backup_handle,
 	 NULL );
 
 	return( -1 );
@@ -1713,6 +1745,11 @@ int libbfio_pool_remove_handle(
 	}
 	if( result == 1 )
 	{
+		if( entry == internal_pool->current_entry )
+		{
+			internal_pool->current_entry  = -1;
+			internal_pool->current_handle = NULL;
+		}
 		if( libcdata_array_set_entry_by_index(
 		     internal_pool->handles_array,
 		     entry,
@@ -1859,10 +1896,11 @@ int libbfio_pool_set_maximum_number_of_open_handles(
      int maximum_number_of_open_handles,
      libcerror_error_t **error )
 {
-	libbfio_internal_handle_t *internal_handle      = NULL;
-	libbfio_internal_pool_t *internal_pool          = NULL;
-	libcdata_list_element_t *last_used_list_element = NULL;
-	static char *function                           = "libbfio_pool_set_maximum_number_of_open_handles";
+	libbfio_internal_handle_t *internal_handle           = NULL;
+	libbfio_internal_pool_t *internal_pool               = NULL;
+	libcdata_list_element_t *last_used_list_element      = NULL;
+	libcdata_list_element_t *safe_last_used_list_element = NULL;
+	static char *function                                = "libbfio_pool_set_maximum_number_of_open_handles";
 
 	if( pool == NULL )
 	{
@@ -1961,6 +1999,10 @@ int libbfio_pool_set_maximum_number_of_open_handles(
 
 			goto on_error;
 		}
+		safe_last_used_list_element = last_used_list_element;
+
+		internal_handle->pool_last_used_list_element = NULL;
+
 		if( libbfio_handle_close(
 		     (libbfio_handle_t *) internal_handle,
 		     error ) != 0 )
@@ -1976,14 +2018,12 @@ int libbfio_pool_set_maximum_number_of_open_handles(
 		}
 		internal_pool->number_of_open_handles--;
 
-		internal_handle->pool_last_used_list_element = NULL;
-
 		/* Make sure the truncate flag is removed from the handle
 		 */
 		internal_handle->access_flags &= ~( LIBBFIO_ACCESS_FLAG_TRUNCATE );
 
 		if( libcdata_list_element_free(
-		     &last_used_list_element,
+		     &safe_last_used_list_element,
 		     NULL,
 		     error ) != 1 )
 		{
@@ -2015,10 +2055,10 @@ int libbfio_pool_set_maximum_number_of_open_handles(
 	return( 1 );
 
 on_error:
-	if( last_used_list_element != NULL )
+	if( safe_last_used_list_element != NULL )
 	{
 		libcdata_list_element_free(
-		 &last_used_list_element,
+		 &safe_last_used_list_element,
 		 NULL,
 		 NULL );
 	}
@@ -2033,16 +2073,107 @@ on_error:
 /* Opens a handle in the pool
  * Returns 1 if successful or -1 on error
  */
+int libbfio_internal_pool_open(
+     libbfio_internal_pool_t *internal_pool,
+     int entry,
+     int access_flags,
+     libcerror_error_t **error )
+{
+	libbfio_handle_t *handle = NULL;
+	static char *function    = "libbfio_internal_pool_open";
+	int is_open              = 0;
+
+	if( internal_pool == NULL )
+	{
+		libcerror_error_set(
+		 error,
+		 LIBCERROR_ERROR_DOMAIN_ARGUMENTS,
+		 LIBCERROR_ARGUMENT_ERROR_INVALID_VALUE,
+		 "%s: invalid pool.",
+		 function );
+
+		return( -1 );
+	}
+	if( libcdata_array_get_entry_by_index(
+	     internal_pool->handles_array,
+	     entry,
+	     (intptr_t **) &handle,
+	     error ) != 1 )
+	{
+		libcerror_error_set(
+		 error,
+		 LIBCERROR_ERROR_DOMAIN_RUNTIME,
+		 LIBCERROR_RUNTIME_ERROR_GET_FAILED,
+		 "%s: unable to retrieve handle: %d.",
+		 function,
+		 entry );
+
+		return( -1 );
+	}
+	/* Make sure the handle is not already open
+	 */
+	is_open = libbfio_handle_is_open(
+	           handle,
+	           error );
+
+	if( is_open == -1 )
+	{
+		libcerror_error_set(
+		 error,
+		 LIBCERROR_ERROR_DOMAIN_RUNTIME,
+		 LIBCERROR_RUNTIME_ERROR_GET_FAILED,
+		 "%s: unable to determine if entry: %d is open.",
+		 function,
+	         entry );
+
+		return( -1 );
+	}
+	else if( is_open == 1 )
+	{
+		libcerror_error_set(
+		 error,
+		 LIBCERROR_ERROR_DOMAIN_RUNTIME,
+		 LIBCERROR_RUNTIME_ERROR_VALUE_ALREADY_SET,
+		 "%s: entry: %d is already open.",
+		 function,
+	         entry );
+
+		return( -1 );
+	}
+	if( libbfio_internal_pool_open_handle(
+	     internal_pool,
+	     handle,
+	     access_flags,
+	     error ) != 1 )
+	{
+		libcerror_error_set(
+		 error,
+		 LIBCERROR_ERROR_DOMAIN_IO,
+		 LIBCERROR_IO_ERROR_OPEN_FAILED,
+		 "%s: unable to open entry: %d.",
+		 function,
+		 entry );
+
+		return( -1 );
+	}
+	internal_pool->current_entry  = entry;
+	internal_pool->current_handle = handle;
+
+	return( 1 );
+}
+
+/* Opens a handle in the pool
+ * Returns 1 if successful or -1 on error
+ */
 int libbfio_pool_open(
      libbfio_pool_t *pool,
      int entry,
      int access_flags,
      libcerror_error_t **error )
 {
-	libbfio_handle_t *handle               = NULL;
 	libbfio_internal_pool_t *internal_pool = NULL;
 	static char *function                  = "libbfio_pool_open";
-	int is_open                            = 0;
+	int result                             = 1;
 
 	if( pool == NULL )
 	{
@@ -2072,55 +2203,9 @@ int libbfio_pool_open(
 		return( -1 );
 	}
 #endif
-	if( libcdata_array_get_entry_by_index(
-	     internal_pool->handles_array,
-	     entry,
-	     (intptr_t **) &handle,
-	     error ) != 1 )
-	{
-		libcerror_error_set(
-		 error,
-		 LIBCERROR_ERROR_DOMAIN_RUNTIME,
-		 LIBCERROR_RUNTIME_ERROR_GET_FAILED,
-		 "%s: unable to retrieve handle: %d.",
-		 function,
-		 entry );
-
-		goto on_error;
-	}
-	/* Make sure the handle is not open
-	 */
-	is_open = libbfio_handle_is_open(
-	           handle,
-	           error );
-
-	if( is_open == -1 )
-	{
-		libcerror_error_set(
-		 error,
-		 LIBCERROR_ERROR_DOMAIN_RUNTIME,
-		 LIBCERROR_RUNTIME_ERROR_GET_FAILED,
-		 "%s: unable to determine if entry: %d is open.",
-		 function,
-	         entry );
-
-		goto on_error;
-	}
-	else if( is_open == 1 )
-	{
-		libcerror_error_set(
-		 error,
-		 LIBCERROR_ERROR_DOMAIN_RUNTIME,
-		 LIBCERROR_RUNTIME_ERROR_VALUE_ALREADY_SET,
-		 "%s: entry: %d is already open.",
-		 function,
-	         entry );
-
-		goto on_error;
-	}
-	if( libbfio_internal_pool_open_handle(
+	if( libbfio_internal_pool_open(
 	     internal_pool,
-	     handle,
+	     entry,
 	     access_flags,
 	     error ) != 1 )
 	{
@@ -2132,7 +2217,7 @@ int libbfio_pool_open(
 		 function,
 		 entry );
 
-		goto on_error;
+		result = -1;
 	}
 #if defined( HAVE_MULTI_THREAD_SUPPORT ) && !defined( HAVE_LOCAL_LIBBFIO )
 	if( libcthreads_read_write_lock_release_for_write(
@@ -2149,15 +2234,7 @@ int libbfio_pool_open(
 		return( -1 );
 	}
 #endif
-	return( 1 );
-
-on_error:
-#if defined( HAVE_MULTI_THREAD_SUPPORT ) && !defined( HAVE_LOCAL_LIBBFIO )
-	libcthreads_read_write_lock_release_for_write(
-	 internal_pool->read_write_lock,
-	 NULL );
-#endif
-	return( -1 );
+	return( result );
 }
 
 /* Reopens a handle in the pool
@@ -2232,6 +2309,9 @@ int libbfio_pool_reopen(
 
 		goto on_error;
 	}
+	internal_pool->current_entry  = entry;
+	internal_pool->current_handle = handle;
+
 #if defined( HAVE_MULTI_THREAD_SUPPORT ) && !defined( HAVE_LOCAL_LIBBFIO )
 	if( libcthreads_read_write_lock_release_for_write(
 	     internal_pool->read_write_lock,
@@ -2266,10 +2346,11 @@ int libbfio_internal_pool_close(
      int entry,
      libcerror_error_t **error )
 {
-	libbfio_handle_t *handle                        = NULL;
-	libbfio_internal_handle_t *internal_handle      = NULL;
-	libcdata_list_element_t *last_used_list_element = NULL;
-	static char *function                           = "libbfio_internal_pool_close";
+	libbfio_handle_t *handle                             = NULL;
+	libbfio_internal_handle_t *internal_handle           = NULL;
+	libcdata_list_element_t *last_used_list_element      = NULL;
+	libcdata_list_element_t *safe_last_used_list_element = NULL;
+	static char *function                                = "libbfio_internal_pool_close";
 
 	if( internal_pool == NULL )
 	{
@@ -2356,10 +2437,12 @@ int libbfio_internal_pool_close(
 
 			goto on_error;
 		}
+		safe_last_used_list_element = last_used_list_element;
+
 		internal_handle->pool_last_used_list_element = NULL;
 
 		if( libcdata_list_element_free(
-		     &last_used_list_element,
+		     &safe_last_used_list_element,
 		     NULL,
 		     error ) != 1 )
 		{
@@ -2387,13 +2470,18 @@ int libbfio_internal_pool_close(
 
 		goto on_error;
 	}
+	if( entry == internal_pool->current_entry )
+	{
+		internal_pool->current_entry  = -1;
+		internal_pool->current_handle = NULL;
+	}
 	return( 0 );
 
 on_error:
-	if( last_used_list_element != NULL )
+	if( safe_last_used_list_element != NULL )
 	{
 		libcdata_list_element_free(
-		 &last_used_list_element,
+		 &safe_last_used_list_element,
 		 NULL,
 		 NULL );
 	}
@@ -2617,7 +2705,137 @@ on_error:
 	return( -1 );
 }
 
-/* Reads a buffer from a handle in the pool
+/* Retrieves a specific handle from the pool and opens it if needed
+ * Returns 1 if successful or -1 on error
+ */
+int libbfio_internal_pool_get_open_handle(
+     libbfio_internal_pool_t *internal_pool,
+     int entry,
+     libbfio_handle_t **handle,
+     libcerror_error_t **error )
+{
+	libbfio_handle_t *safe_handle = NULL;
+	static char *function         = "libbfio_internal_pool_get_open_handle";
+	int access_flags              = 0;
+	int is_open                   = 0;
+
+	if( internal_pool == NULL )
+	{
+		libcerror_error_set(
+		 error,
+		 LIBCERROR_ERROR_DOMAIN_ARGUMENTS,
+		 LIBCERROR_ARGUMENT_ERROR_INVALID_VALUE,
+		 "%s: invalid pool.",
+		 function );
+
+		return( -1 );
+	}
+	if( handle == NULL )
+	{
+		libcerror_error_set(
+		 error,
+		 LIBCERROR_ERROR_DOMAIN_ARGUMENTS,
+		 LIBCERROR_ARGUMENT_ERROR_INVALID_VALUE,
+		 "%s: invalid handle.",
+		 function );
+
+		return( -1 );
+	}
+	if( entry != internal_pool->current_entry )
+	{
+		if( libcdata_array_get_entry_by_index(
+		     internal_pool->handles_array,
+		     entry,
+		     (intptr_t **) &safe_handle,
+		     error ) != 1 )
+		{
+			libcerror_error_set(
+			 error,
+			 LIBCERROR_ERROR_DOMAIN_RUNTIME,
+			 LIBCERROR_RUNTIME_ERROR_GET_FAILED,
+			 "%s: unable to retrieve handle: %d.",
+			 function,
+			 entry );
+
+			return( -1 );
+		}
+		/* Make sure the handle is open
+		 */
+		is_open = libbfio_handle_is_open(
+		           safe_handle,
+		           error );
+
+		if( is_open == -1 )
+		{
+			libcerror_error_set(
+			 error,
+			 LIBCERROR_ERROR_DOMAIN_RUNTIME,
+			 LIBCERROR_RUNTIME_ERROR_GET_FAILED,
+			 "%s: unable to determine if entry: %d is open.",
+			 function,
+			 entry );
+
+			return( -1 );
+		}
+		else if( is_open == 0 )
+		{
+			if( libbfio_handle_get_access_flags(
+			     safe_handle,
+			     &access_flags,
+			     error ) != 1 )
+			{
+				libcerror_error_set(
+				 error,
+				 LIBCERROR_ERROR_DOMAIN_RUNTIME,
+				 LIBCERROR_RUNTIME_ERROR_GET_FAILED,
+				 "%s: unable to retrieve access flags.",
+				 function );
+
+				return( -1 );
+			}
+			if( libbfio_internal_pool_open_handle(
+			     internal_pool,
+			     safe_handle,
+			     access_flags,
+			     error ) != 1 )
+			{
+				libcerror_error_set(
+				 error,
+				 LIBCERROR_ERROR_DOMAIN_IO,
+				 LIBCERROR_IO_ERROR_OPEN_FAILED,
+				 "%s: unable to open entry: %d.",
+				 function,
+				 entry );
+
+				return( -1 );
+			}
+		}
+		if( internal_pool->maximum_number_of_open_handles != LIBBFIO_POOL_UNLIMITED_NUMBER_OF_OPEN_HANDLES )
+		{
+			if( libbfio_internal_pool_move_handle_to_front_of_last_used_list(
+			     internal_pool,
+			     safe_handle,
+			     error ) != 1 )
+			{
+				libcerror_error_set(
+				 error,
+				 LIBCERROR_ERROR_DOMAIN_RUNTIME,
+				 LIBCERROR_RUNTIME_ERROR_SET_FAILED,
+				 "%s: unable to move handle to front of last used list.",
+				 function );
+
+				return( -1 );
+			}
+		}
+		internal_pool->current_entry  = entry;
+		internal_pool->current_handle = safe_handle;
+	}
+	*handle = internal_pool->current_handle;
+
+	return( 1 );
+}
+
+/* Reads data at the current offset into the buffer
  * Returns the number of bytes read or -1 on error
  */
 ssize_t libbfio_pool_read_buffer(
@@ -2631,8 +2849,6 @@ ssize_t libbfio_pool_read_buffer(
 	libbfio_internal_pool_t *internal_pool = NULL;
 	static char *function                  = "libbfio_pool_read_buffer";
 	ssize_t read_count                     = 0;
-	int access_flags                       = 0;
-	int is_open                            = 0;
 
 	if( pool == NULL )
 	{
@@ -2662,10 +2878,10 @@ ssize_t libbfio_pool_read_buffer(
 		return( -1 );
 	}
 #endif
-	if( libcdata_array_get_entry_by_index(
-	     internal_pool->handles_array,
+	if( libbfio_internal_pool_get_open_handle(
+	     internal_pool,
 	     entry,
-	     (intptr_t **) &handle,
+	     &handle,
 	     error ) != 1 )
 	{
 		libcerror_error_set(
@@ -2676,93 +2892,28 @@ ssize_t libbfio_pool_read_buffer(
 		 function,
 		 entry );
 
-		goto on_error;
+		read_count = -1;
 	}
-	/* Make sure the handle is open
-	 */
-	is_open = libbfio_handle_is_open(
-	           handle,
-	           error );
-
-	if( is_open == -1 )
+	else
 	{
-		libcerror_error_set(
-		 error,
-		 LIBCERROR_ERROR_DOMAIN_RUNTIME,
-		 LIBCERROR_RUNTIME_ERROR_GET_FAILED,
-		 "%s: unable to determine if entry: %d is open.",
-		 function,
-	         entry );
+		read_count = libbfio_handle_read_buffer(
+		              handle,
+		              buffer,
+		              size,
+		              error );
 
-		goto on_error;
-	}
-	else if( is_open == 0 )
-	{
-		if( libbfio_handle_get_access_flags(
-		     handle,
-		     &access_flags,
-		     error ) != 1 )
-		{
-			libcerror_error_set(
-			 error,
-			 LIBCERROR_ERROR_DOMAIN_RUNTIME,
-			 LIBCERROR_RUNTIME_ERROR_GET_FAILED,
-			 "%s: unable to retrieve access flags.",
-			 function );
-
-			goto on_error;
-		}
-		if( libbfio_internal_pool_open_handle(
-		     internal_pool,
-		     handle,
-		     access_flags,
-		     error ) != 1 )
+		if( read_count < 0 )
 		{
 			libcerror_error_set(
 			 error,
 			 LIBCERROR_ERROR_DOMAIN_IO,
-			 LIBCERROR_IO_ERROR_OPEN_FAILED,
-			 "%s: unable to open entry: %d.",
+			 LIBCERROR_IO_ERROR_READ_FAILED,
+			 "%s: unable to read from entry: %d.",
 			 function,
 			 entry );
 
-			goto on_error;
+			read_count = -1;
 		}
-	}
-	if( internal_pool->maximum_number_of_open_handles != LIBBFIO_POOL_UNLIMITED_NUMBER_OF_OPEN_HANDLES )
-	{
-		if( libbfio_internal_pool_move_handle_to_front_of_last_used_list(
-		     internal_pool,
-		     handle,
-		     error ) != 1 )
-		{
-			libcerror_error_set(
-			 error,
-			 LIBCERROR_ERROR_DOMAIN_RUNTIME,
-			 LIBCERROR_RUNTIME_ERROR_SET_FAILED,
-			 "%s: unable to move handle to front of last used list.",
-			 function );
-
-			goto on_error;
-		}
-	}
-	read_count = libbfio_handle_read_buffer(
-	              handle,
-	              buffer,
-	              size,
-	              error );
-
-	if( read_count < 0 )
-	{
-		libcerror_error_set(
-		 error,
-		 LIBCERROR_ERROR_DOMAIN_IO,
-		 LIBCERROR_IO_ERROR_READ_FAILED,
-		 "%s: unable to read from entry: %d.",
-		 function,
-		 entry );
-
-		goto on_error;
 	}
 #if defined( HAVE_MULTI_THREAD_SUPPORT ) && !defined( HAVE_LOCAL_LIBBFIO )
 	if( libcthreads_read_write_lock_release_for_write(
@@ -2780,32 +2931,23 @@ ssize_t libbfio_pool_read_buffer(
 	}
 #endif
 	return( read_count );
-
-on_error:
-#if defined( HAVE_MULTI_THREAD_SUPPORT ) && !defined( HAVE_LOCAL_LIBBFIO )
-	libcthreads_read_write_lock_release_for_write(
-	 internal_pool->read_write_lock,
-	 NULL );
-#endif
-	return( -1 );
 }
 
-/* Writes a buffer to a handle in the pool
- * Returns the number of bytes written or -1 on error
+/* Reads data at a specific offset into the buffer
+ * Returns the number of bytes read or -1 on error
  */
-ssize_t libbfio_pool_write_buffer(
+ssize_t libbfio_pool_read_buffer_at_offset(
          libbfio_pool_t *pool,
          int entry,
-         const uint8_t *buffer,
+         uint8_t *buffer,
          size_t size,
+         off64_t offset,
          libcerror_error_t **error )
 {
 	libbfio_handle_t *handle               = NULL;
 	libbfio_internal_pool_t *internal_pool = NULL;
-	static char *function                  = "libbfio_pool_write_buffer";
-	ssize_t write_count                    = 0;
-	int access_flags                       = 0;
-	int is_open                            = 0;
+	static char *function                  = "libbfio_pool_read_buffer_at_offset";
+	ssize_t read_count                     = 0;
 
 	if( pool == NULL )
 	{
@@ -2835,10 +2977,10 @@ ssize_t libbfio_pool_write_buffer(
 		return( -1 );
 	}
 #endif
-	if( libcdata_array_get_entry_by_index(
-	     internal_pool->handles_array,
+	if( libbfio_internal_pool_get_open_handle(
+	     internal_pool,
 	     entry,
-	     (intptr_t **) &handle,
+	     &handle,
 	     error ) != 1 )
 	{
 		libcerror_error_set(
@@ -2849,93 +2991,129 @@ ssize_t libbfio_pool_write_buffer(
 		 function,
 		 entry );
 
-		goto on_error;
+		read_count = -1;
 	}
-	/* Make sure the handle is open
-	 */
-	is_open = libbfio_handle_is_open(
-	           handle,
-	           error );
+	else
+	{
+		read_count = libbfio_handle_read_buffer_at_offset(
+		              handle,
+		              buffer,
+		              size,
+		              offset,
+		              error );
 
-	if( is_open == -1 )
+		if( read_count < 0 )
+		{
+			libcerror_error_set(
+			 error,
+			 LIBCERROR_ERROR_DOMAIN_IO,
+			 LIBCERROR_IO_ERROR_READ_FAILED,
+			 "%s: unable to read from entry: %d at offset: %" PRIi64 " (0x%08" PRIx64 ").",
+			 function,
+			 entry,
+			 offset,
+			 offset );
+
+			read_count = -1;
+		}
+	}
+#if defined( HAVE_MULTI_THREAD_SUPPORT ) && !defined( HAVE_LOCAL_LIBBFIO )
+	if( libcthreads_read_write_lock_release_for_write(
+	     internal_pool->read_write_lock,
+	     error ) != 1 )
+	{
+		libcerror_error_set(
+		 error,
+		 LIBCERROR_ERROR_DOMAIN_RUNTIME,
+		 LIBCERROR_RUNTIME_ERROR_SET_FAILED,
+		 "%s: unable to release read/write lock for writing.",
+		 function );
+
+		return( -1 );
+	}
+#endif
+	return( read_count );
+}
+
+/* Writes data at the current offset from the buffer
+ * Returns the number of bytes written or -1 on error
+ */
+ssize_t libbfio_pool_write_buffer(
+         libbfio_pool_t *pool,
+         int entry,
+         const uint8_t *buffer,
+         size_t size,
+         libcerror_error_t **error )
+{
+	libbfio_handle_t *handle               = NULL;
+	libbfio_internal_pool_t *internal_pool = NULL;
+	static char *function                  = "libbfio_pool_write_buffer";
+	ssize_t write_count                    = 0;
+
+	if( pool == NULL )
+	{
+		libcerror_error_set(
+		 error,
+		 LIBCERROR_ERROR_DOMAIN_ARGUMENTS,
+		 LIBCERROR_ARGUMENT_ERROR_INVALID_VALUE,
+		 "%s: invalid pool.",
+		 function );
+
+		return( -1 );
+	}
+	internal_pool = (libbfio_internal_pool_t *) pool;
+
+#if defined( HAVE_MULTI_THREAD_SUPPORT ) && !defined( HAVE_LOCAL_LIBBFIO )
+	if( libcthreads_read_write_lock_grab_for_write(
+	     internal_pool->read_write_lock,
+	     error ) != 1 )
+	{
+		libcerror_error_set(
+		 error,
+		 LIBCERROR_ERROR_DOMAIN_RUNTIME,
+		 LIBCERROR_RUNTIME_ERROR_SET_FAILED,
+		 "%s: unable to grab read/write lock for writing.",
+		 function );
+
+		return( -1 );
+	}
+#endif
+	if( libbfio_internal_pool_get_open_handle(
+	     internal_pool,
+	     entry,
+	     &handle,
+	     error ) != 1 )
 	{
 		libcerror_error_set(
 		 error,
 		 LIBCERROR_ERROR_DOMAIN_RUNTIME,
 		 LIBCERROR_RUNTIME_ERROR_GET_FAILED,
-		 "%s: unable to determine if entry: %d is open.",
+		 "%s: unable to retrieve handle: %d.",
 		 function,
-	         entry );
+		 entry );
 
-		goto on_error;
+		write_count = -1;
 	}
-	else if( is_open == 0 )
+	else
 	{
-		if( libbfio_handle_get_access_flags(
-		     handle,
-		     &access_flags,
-		     error ) != 1 )
-		{
-			libcerror_error_set(
-			 error,
-			 LIBCERROR_ERROR_DOMAIN_RUNTIME,
-			 LIBCERROR_RUNTIME_ERROR_GET_FAILED,
-			 "%s: unable to retrieve access flags.",
-			 function );
+		write_count = libbfio_handle_write_buffer(
+		               handle,
+		               buffer,
+		               size,
+		               error );
 
-			goto on_error;
-		}
-		if( libbfio_internal_pool_open_handle(
-		     internal_pool,
-		     handle,
-		     access_flags,
-		     error ) != 1 )
+		if( write_count < 0 )
 		{
 			libcerror_error_set(
 			 error,
 			 LIBCERROR_ERROR_DOMAIN_IO,
-			 LIBCERROR_IO_ERROR_OPEN_FAILED,
-			 "%s: unable to open entry: %d.",
+			 LIBCERROR_IO_ERROR_WRITE_FAILED,
+			 "%s: unable to write to entry: %d.",
 			 function,
 			 entry );
 
-			goto on_error;
+			write_count = -1;
 		}
-	}
-	if( internal_pool->maximum_number_of_open_handles != LIBBFIO_POOL_UNLIMITED_NUMBER_OF_OPEN_HANDLES )
-	{
-		if( libbfio_internal_pool_move_handle_to_front_of_last_used_list(
-		     internal_pool,
-		     handle,
-		     error ) != 1 )
-		{
-			libcerror_error_set(
-			 error,
-			 LIBCERROR_ERROR_DOMAIN_RUNTIME,
-			 LIBCERROR_RUNTIME_ERROR_SET_FAILED,
-			 "%s: unable to move handle to front of last used list.",
-			 function );
-
-			goto on_error;
-		}
-	}
-	write_count = libbfio_handle_write_buffer(
-	               handle,
-	               buffer,
-	               size,
-	               error );
-
-	if( write_count < 0 )
-	{
-		libcerror_error_set(
-		 error,
-		 LIBCERROR_ERROR_DOMAIN_IO,
-		 LIBCERROR_IO_ERROR_WRITE_FAILED,
-		 "%s: unable to write to entry: %d.",
-		 function,
-		 entry );
-
-		goto on_error;
 	}
 #if defined( HAVE_MULTI_THREAD_SUPPORT ) && !defined( HAVE_LOCAL_LIBBFIO )
 	if( libcthreads_read_write_lock_release_for_write(
@@ -2953,14 +3131,108 @@ ssize_t libbfio_pool_write_buffer(
 	}
 #endif
 	return( write_count );
+}
 
-on_error:
+/* Writes data at a specific offset from the buffer
+ * Returns the number of bytes written or -1 on error
+ */
+ssize_t libbfio_pool_write_buffer_at_offset(
+         libbfio_pool_t *pool,
+         int entry,
+         const uint8_t *buffer,
+         size_t size,
+         off64_t offset,
+         libcerror_error_t **error )
+{
+	libbfio_handle_t *handle               = NULL;
+	libbfio_internal_pool_t *internal_pool = NULL;
+	static char *function                  = "libbfio_pool_write_buffer_at_offset";
+	ssize_t write_count                    = 0;
+
+	if( pool == NULL )
+	{
+		libcerror_error_set(
+		 error,
+		 LIBCERROR_ERROR_DOMAIN_ARGUMENTS,
+		 LIBCERROR_ARGUMENT_ERROR_INVALID_VALUE,
+		 "%s: invalid pool.",
+		 function );
+
+		return( -1 );
+	}
+	internal_pool = (libbfio_internal_pool_t *) pool;
+
 #if defined( HAVE_MULTI_THREAD_SUPPORT ) && !defined( HAVE_LOCAL_LIBBFIO )
-	libcthreads_read_write_lock_release_for_write(
-	 internal_pool->read_write_lock,
-	 NULL );
+	if( libcthreads_read_write_lock_grab_for_write(
+	     internal_pool->read_write_lock,
+	     error ) != 1 )
+	{
+		libcerror_error_set(
+		 error,
+		 LIBCERROR_ERROR_DOMAIN_RUNTIME,
+		 LIBCERROR_RUNTIME_ERROR_SET_FAILED,
+		 "%s: unable to grab read/write lock for writing.",
+		 function );
+
+		return( -1 );
+	}
 #endif
-	return( -1 );
+	if( libbfio_internal_pool_get_open_handle(
+	     internal_pool,
+	     entry,
+	     &handle,
+	     error ) != 1 )
+	{
+		libcerror_error_set(
+		 error,
+		 LIBCERROR_ERROR_DOMAIN_RUNTIME,
+		 LIBCERROR_RUNTIME_ERROR_GET_FAILED,
+		 "%s: unable to retrieve handle: %d.",
+		 function,
+		 entry );
+
+		write_count = -1;
+	}
+	else
+	{
+		write_count = libbfio_handle_write_buffer_at_offset(
+		               handle,
+		               buffer,
+		               size,
+		               offset,
+		               error );
+
+		if( write_count < 0 )
+		{
+			libcerror_error_set(
+			 error,
+			 LIBCERROR_ERROR_DOMAIN_IO,
+			 LIBCERROR_IO_ERROR_WRITE_FAILED,
+			 "%s: unable to write to entry: %d at offset: %" PRIi64 " (0x%08" PRIx64 ").",
+			 function,
+			 entry,
+			 offset,
+			 offset );
+
+			write_count = -1;
+		}
+	}
+#if defined( HAVE_MULTI_THREAD_SUPPORT ) && !defined( HAVE_LOCAL_LIBBFIO )
+	if( libcthreads_read_write_lock_release_for_write(
+	     internal_pool->read_write_lock,
+	     error ) != 1 )
+	{
+		libcerror_error_set(
+		 error,
+		 LIBCERROR_ERROR_DOMAIN_RUNTIME,
+		 LIBCERROR_RUNTIME_ERROR_SET_FAILED,
+		 "%s: unable to release read/write lock for writing.",
+		 function );
+
+		return( -1 );
+	}
+#endif
+	return( write_count );
 }
 
 /* Seeks an offset in a handle in the pool
@@ -2976,9 +3248,6 @@ off64_t libbfio_pool_seek_offset(
 	libbfio_handle_t *handle               = NULL;
 	libbfio_internal_pool_t *internal_pool = NULL;
 	static char *function                  = "libbfio_pool_seek_offset";
-	off64_t seek_offset                    = 0;
-	int access_flags                       = 0;
-	int is_open                            = 0;
 
 	if( pool == NULL )
 	{
@@ -3008,10 +3277,10 @@ off64_t libbfio_pool_seek_offset(
 		return( -1 );
 	}
 #endif
-	if( libcdata_array_get_entry_by_index(
-	     internal_pool->handles_array,
+	if( libbfio_internal_pool_get_open_handle(
+	     internal_pool,
 	     entry,
-	     (intptr_t **) &handle,
+	     &handle,
 	     error ) != 1 )
 	{
 		libcerror_error_set(
@@ -3022,94 +3291,28 @@ off64_t libbfio_pool_seek_offset(
 		 function,
 		 entry );
 
-		goto on_error;
+		offset = -1;
 	}
-	/* Make sure the handle is open
-	 */
-	is_open = libbfio_handle_is_open(
-	           handle,
-	           error );
-
-	if( is_open == -1 )
+	else
 	{
-		libcerror_error_set(
-		 error,
-		 LIBCERROR_ERROR_DOMAIN_RUNTIME,
-		 LIBCERROR_RUNTIME_ERROR_GET_FAILED,
-		 "%s: unable to determine if entry: %d is open.",
-		 function,
-	         entry );
+		offset = libbfio_handle_seek_offset(
+		          handle,
+		          offset,
+		          whence,
+		          error );
 
-		goto on_error;
-	}
-	else if( is_open == 0 )
-	{
-		if( libbfio_handle_get_access_flags(
-		     handle,
-		     &access_flags,
-		     error ) != 1 )
-		{
-			libcerror_error_set(
-			 error,
-			 LIBCERROR_ERROR_DOMAIN_RUNTIME,
-			 LIBCERROR_RUNTIME_ERROR_GET_FAILED,
-			 "%s: unable to retrieve access flags.",
-			 function );
-
-			goto on_error;
-		}
-		if( libbfio_internal_pool_open_handle(
-		     internal_pool,
-		     handle,
-		     access_flags,
-		     error ) != 1 )
+		if( offset == -1 )
 		{
 			libcerror_error_set(
 			 error,
 			 LIBCERROR_ERROR_DOMAIN_IO,
-			 LIBCERROR_IO_ERROR_OPEN_FAILED,
-			 "%s: unable to open entry: %d.",
+			 LIBCERROR_IO_ERROR_SEEK_FAILED,
+			 "%s: unable to seek offset in entry: %d.",
 			 function,
 			 entry );
 
-			goto on_error;
+			offset = -1;
 		}
-	}
-	if( internal_pool->maximum_number_of_open_handles != LIBBFIO_POOL_UNLIMITED_NUMBER_OF_OPEN_HANDLES )
-	{
-		if( libbfio_internal_pool_move_handle_to_front_of_last_used_list(
-		     internal_pool,
-		     handle,
-		     error ) != 1 )
-		{
-			libcerror_error_set(
-			 error,
-			 LIBCERROR_ERROR_DOMAIN_RUNTIME,
-			 LIBCERROR_RUNTIME_ERROR_SET_FAILED,
-			 "%s: unable to move handle to front of last used list.",
-			 function );
-
-			goto on_error;
-		}
-	}
-	seek_offset = libbfio_handle_seek_offset(
-	               handle,
-	               offset,
-	               whence,
-	               error );
-
-	if( seek_offset == -1 )
-	{
-		libcerror_error_set(
-		 error,
-		 LIBCERROR_ERROR_DOMAIN_IO,
-		 LIBCERROR_IO_ERROR_SEEK_FAILED,
-		 "%s: unable to seek offset: %" PRIi64 " in entry: %d.",
-		 function,
-		 offset,
-		 entry );
-
-		goto on_error;
 	}
 #if defined( HAVE_MULTI_THREAD_SUPPORT ) && !defined( HAVE_LOCAL_LIBBFIO )
 	if( libcthreads_read_write_lock_release_for_write(
@@ -3126,15 +3329,7 @@ off64_t libbfio_pool_seek_offset(
 		return( -1 );
 	}
 #endif
-	return( seek_offset );
-
-on_error:
-#if defined( HAVE_MULTI_THREAD_SUPPORT ) && !defined( HAVE_LOCAL_LIBBFIO )
-	libcthreads_read_write_lock_release_for_write(
-	 internal_pool->read_write_lock,
-	 NULL );
-#endif
-	return( -1 );
+	return( offset );
 }
 
 /* Retrieves the current offset in a handle in the pool
@@ -3149,8 +3344,7 @@ int libbfio_pool_get_offset(
 	libbfio_handle_t *handle               = NULL;
 	libbfio_internal_pool_t *internal_pool = NULL;
 	static char *function                  = "libbfio_pool_get_offset";
-	int access_flags                       = 0;
-	int is_open                            = 0;
+	int result                             = 1;
 
 	if( pool == NULL )
 	{
@@ -3180,10 +3374,10 @@ int libbfio_pool_get_offset(
 		return( -1 );
 	}
 #endif
-	if( libcdata_array_get_entry_by_index(
-	     internal_pool->handles_array,
+	if( libbfio_internal_pool_get_open_handle(
+	     internal_pool,
 	     entry,
-	     (intptr_t **) &handle,
+	     &handle,
 	     error ) != 1 )
 	{
 		libcerror_error_set(
@@ -3194,72 +3388,24 @@ int libbfio_pool_get_offset(
 		 function,
 		 entry );
 
-		goto on_error;
+		result = -1;
 	}
-	/* Make sure the handle is open
-	 */
-	is_open = libbfio_handle_is_open(
-	           handle,
-	           error );
-
-	if( is_open == -1 )
+	else
 	{
-		libcerror_error_set(
-		 error,
-		 LIBCERROR_ERROR_DOMAIN_RUNTIME,
-		 LIBCERROR_RUNTIME_ERROR_GET_FAILED,
-		 "%s: unable to determine if entry: %d is open.",
-		 function,
-	         entry );
-
-		goto on_error;
-	}
-	else if( is_open == 0 )
-	{
-		if( libbfio_handle_get_access_flags(
+		if( libbfio_handle_get_offset(
 		     handle,
-		     &access_flags,
+		     offset,
 		     error ) != 1 )
 		{
 			libcerror_error_set(
 			 error,
 			 LIBCERROR_ERROR_DOMAIN_RUNTIME,
 			 LIBCERROR_RUNTIME_ERROR_GET_FAILED,
-			 "%s: unable to retrieve access flags.",
+			 "%s: unable to retrieve offset.",
 			 function );
 
-			goto on_error;
+			result = -1;
 		}
-		if( libbfio_internal_pool_open_handle(
-		     internal_pool,
-		     handle,
-		     access_flags,
-		     error ) != 1 )
-		{
-			libcerror_error_set(
-			 error,
-			 LIBCERROR_ERROR_DOMAIN_IO,
-			 LIBCERROR_IO_ERROR_OPEN_FAILED,
-			 "%s: unable to open entry: %d.",
-			 function,
-			 entry );
-
-			goto on_error;
-		}
-	}
-	if( libbfio_handle_get_offset(
-	     handle,
-	     offset,
-	     error ) != 1 )
-	{
-		libcerror_error_set(
-		 error,
-		 LIBCERROR_ERROR_DOMAIN_RUNTIME,
-		 LIBCERROR_RUNTIME_ERROR_GET_FAILED,
-		 "%s: unable to retrieve offset.",
-		 function );
-
-		goto on_error;
 	}
 #if defined( HAVE_MULTI_THREAD_SUPPORT ) && !defined( HAVE_LOCAL_LIBBFIO )
 	if( libcthreads_read_write_lock_release_for_write(
@@ -3276,15 +3422,7 @@ int libbfio_pool_get_offset(
 		return( -1 );
 	}
 #endif
-	return( 1 );
-
-on_error:
-#if defined( HAVE_MULTI_THREAD_SUPPORT ) && !defined( HAVE_LOCAL_LIBBFIO )
-	libcthreads_read_write_lock_release_for_write(
-	 internal_pool->read_write_lock,
-	 NULL );
-#endif
-	return( -1 );
+	return( result );
 }
 
 /* Retrieves the size of a handle in the pool
@@ -3299,8 +3437,7 @@ int libbfio_pool_get_size(
 	libbfio_handle_t *handle               = NULL;
 	libbfio_internal_pool_t *internal_pool = NULL;
 	static char *function                  = "libbfio_pool_get_size";
-	int access_flags                       = 0;
-	int is_open                            = 0;
+	int result                             = 1;
 
 	if( pool == NULL )
 	{
@@ -3330,10 +3467,10 @@ int libbfio_pool_get_size(
 		return( -1 );
 	}
 #endif
-	if( libcdata_array_get_entry_by_index(
-	     internal_pool->handles_array,
+	if( libbfio_internal_pool_get_open_handle(
+	     internal_pool,
 	     entry,
-	     (intptr_t **) &handle,
+	     &handle,
 	     error ) != 1 )
 	{
 		libcerror_error_set(
@@ -3344,73 +3481,25 @@ int libbfio_pool_get_size(
 		 function,
 		 entry );
 
-		goto on_error;
+		result = -1;
 	}
-	/* Make sure the handle is open
-	 */
-	is_open = libbfio_handle_is_open(
-	           handle,
-	           error );
-
-	if( is_open == -1 )
+	else
 	{
-		libcerror_error_set(
-		 error,
-		 LIBCERROR_ERROR_DOMAIN_RUNTIME,
-		 LIBCERROR_RUNTIME_ERROR_GET_FAILED,
-		 "%s: unable to determine if entry: %d is open.",
-		 function,
-	         entry );
-
-		goto on_error;
-	}
-	else if( is_open == 0 )
-	{
-		if( libbfio_handle_get_access_flags(
+		if( libbfio_handle_get_size(
 		     handle,
-		     &access_flags,
+		     size,
 		     error ) != 1 )
 		{
 			libcerror_error_set(
 			 error,
 			 LIBCERROR_ERROR_DOMAIN_RUNTIME,
 			 LIBCERROR_RUNTIME_ERROR_GET_FAILED,
-			 "%s: unable to retrieve access flags.",
-			 function );
-
-			goto on_error;
-		}
-		if( libbfio_internal_pool_open_handle(
-		     internal_pool,
-		     handle,
-		     access_flags,
-		     error ) != 1 )
-		{
-			libcerror_error_set(
-			 error,
-			 LIBCERROR_ERROR_DOMAIN_IO,
-			 LIBCERROR_IO_ERROR_OPEN_FAILED,
-			 "%s: unable to open entry: %d.",
+			 "%s: unable to retrieve size of entry: %d.",
 			 function,
 			 entry );
 
-			goto on_error;
+			result = -1;
 		}
-	}
-	if( libbfio_handle_get_size(
-	     handle,
-	     size,
-	     error ) != 1 )
-	{
-		libcerror_error_set(
-		 error,
-		 LIBCERROR_ERROR_DOMAIN_RUNTIME,
-		 LIBCERROR_RUNTIME_ERROR_GET_FAILED,
-		 "%s: unable to retrieve size of entry: %d.",
-		 function,
-		 entry );
-
-		goto on_error;
 	}
 #if defined( HAVE_MULTI_THREAD_SUPPORT ) && !defined( HAVE_LOCAL_LIBBFIO )
 	if( libcthreads_read_write_lock_release_for_write(
@@ -3427,14 +3516,6 @@ int libbfio_pool_get_size(
 		return( -1 );
 	}
 #endif
-	return( 1 );
-
-on_error:
-#if defined( HAVE_MULTI_THREAD_SUPPORT ) && !defined( HAVE_LOCAL_LIBBFIO )
-	libcthreads_read_write_lock_release_for_write(
-	 internal_pool->read_write_lock,
-	 NULL );
-#endif
-	return( -1 );
+	return( result );
 }
 

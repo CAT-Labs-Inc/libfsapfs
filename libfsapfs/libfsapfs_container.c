@@ -1,7 +1,7 @@
 /*
  * Container functions
  *
- * Copyright (C) 2018-2020, Joachim Metz <joachim.metz@gmail.com>
+ * Copyright (C) 2018-2024, Joachim Metz <joachim.metz@gmail.com>
  *
  * Refer to AUTHORS for acknowledgements.
  *
@@ -623,7 +623,7 @@ int libfsapfs_container_open_file_io_handle(
 	static char *function                              = "libfsapfs_container_open_file_io_handle";
 	int bfio_access_flags                              = 0;
 	int file_io_handle_is_open                         = 0;
-	int file_io_handle_opened_in_library               = 0;
+	uint8_t file_io_handle_opened_in_library           = 0;
 
 	if( container == NULL )
 	{
@@ -2280,6 +2280,7 @@ int libfsapfs_container_get_volume_by_index(
 	     internal_container->object_map_btree,
 	     internal_container->file_io_handle,
 	     internal_container->superblock->volume_object_identifiers[ volume_index ],
+	     internal_container->superblock->object_transaction_identifier,
 	     &object_map_descriptor,
 	     error ) != 1 )
 	{
@@ -2287,9 +2288,10 @@ int libfsapfs_container_get_volume_by_index(
 		 error,
 		 LIBCERROR_ERROR_DOMAIN_RUNTIME,
 		 LIBCERROR_RUNTIME_ERROR_GET_FAILED,
-		 "%s: unable to retrieve object map descriptor for volume object identifier: %" PRIu64 ".",
+		 "%s: unable to retrieve object map descriptor for volume object identifier: %" PRIu64 " (transaction: %" PRIu64 ").",
 		 function,
-		 internal_container->superblock->volume_object_identifiers[ volume_index ] );
+		 internal_container->superblock->volume_object_identifiers[ volume_index ],
+		 internal_container->superblock->object_transaction_identifier );
 
 		goto on_error;
 	}

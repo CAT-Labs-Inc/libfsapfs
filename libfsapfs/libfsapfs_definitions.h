@@ -1,7 +1,7 @@
 /*
  * The internal definitions
  *
- * Copyright (C) 2018-2020, Joachim Metz <joachim.metz@gmail.com>
+ * Copyright (C) 2018-2024, Joachim Metz <joachim.metz@gmail.com>
  *
  * Refer to AUTHORS for acknowledgements.
  *
@@ -37,11 +37,11 @@
  * for local use of libfsapfs
  */
 #else
-#define LIBFSAPFS_VERSION					20201107
+#define LIBFSAPFS_VERSION					20240429
 
 /* The version string
  */
-#define LIBFSAPFS_VERSION_STRING				"20201107"
+#define LIBFSAPFS_VERSION_STRING				"20240429"
 
 /* The file access
  * bit 1        set to 1 for read access
@@ -67,6 +67,19 @@ enum LIBFSAPFS_ACCESS_FLAGS
  */
 #define LIBFSAPFS_SEPARATOR					'/'
 
+/* The file types
+ */
+enum LIBFSAPFS_FILE_TYPES
+{
+	LIBFSAPFS_FILE_TYPE_FIFO				= 0x1000,
+	LIBFSAPFS_FILE_TYPE_CHARACTER_DEVICE			= 0x2000,
+	LIBFSAPFS_FILE_TYPE_DIRECTORY				= 0x4000,
+	LIBFSAPFS_FILE_TYPE_BLOCK_DEVICE			= 0x6000,
+	LIBFSAPFS_FILE_TYPE_REGULAR_FILE			= 0x8000,
+	LIBFSAPFS_FILE_TYPE_SYMBOLIC_LINK			= 0xa000,
+	LIBFSAPFS_FILE_TYPE_SOCKET				= 0xc000
+};
+
 #endif /* !defined( HAVE_LOCAL_LIBFSAPFS ) */
 
 /* The compression methods
@@ -75,7 +88,8 @@ enum LIBFSAPFS_COMPRESSION_METHODS
 {
 	LIBFSAPFS_COMPRESSION_METHOD_NONE			= 0,
 	LIBFSAPFS_COMPRESSION_METHOD_DEFLATE			= 1,
-	LIBFSAPFS_COMPRESSION_METHOD_LZVN			= 2,
+	LIBFSAPFS_COMPRESSION_METHOD_LZFSE			= 2,
+	LIBFSAPFS_COMPRESSION_METHOD_LZVN			= 3,
 
 	LIBFSAPFS_COMPRESSION_METHOD_UNKNOWN5			= 5
 };

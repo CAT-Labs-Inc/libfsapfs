@@ -1,14 +1,15 @@
-AC_PREREQ( 2.59 )
+AC_PREREQ([2.71])
 
 AC_INIT(
  [libfsapfs],
- [20201107],
+ [20240429],
  [joachim.metz@gmail.com])
 
 AC_CONFIG_SRCDIR(
  [include/libfsapfs.h.in])
 
 AM_INIT_AUTOMAKE([gnu 1.6 tar-ustar])
+AM_EXTRA_RECURSIVE_TARGETS([sources splint])
 
 AC_CONFIG_MACRO_DIR([m4])
 
@@ -16,7 +17,7 @@ dnl Check for host type
 AC_CANONICAL_HOST
 
 dnl Check for libtool DLL support
-AC_LIBTOOL_WIN32_DLL
+LT_INIT([win32-dll])
 
 dnl Checks for programs
 AC_PROG_CC
@@ -26,7 +27,6 @@ AC_PROG_MAKE_SET
 AC_PROG_INSTALL
 
 dnl Check for libtool
-AC_PROG_LIBTOOL
 AC_SUBST(LIBTOOL_DEPS)
 
 dnl Check for pkg-config
@@ -34,7 +34,7 @@ AC_PATH_PROG(PKGCONFIG,[pkg-config])
 
 dnl Support of internationalization (i18n)
 AM_GNU_GETTEXT([external])
-AM_GNU_GETTEXT_VERSION([0.18.1])
+AM_GNU_GETTEXT_VERSION([0.21])
 
 dnl Check for compiler language support
 AC_C_CONST
@@ -109,6 +109,9 @@ AX_LIBFDATETIME_CHECK_ENABLE
 dnl Check if libfguid or required headers and functions are available
 AX_LIBFGUID_CHECK_ENABLE
 
+dnl Check if libfmos or required headers and functions are available
+AX_LIBFMOS_CHECK_ENABLE
+
 dnl Check if zlib or required headers and functions are available
 AX_ZLIB_CHECK_ENABLE
 AX_ZLIB_CHECK_UNCOMPRESS
@@ -126,7 +129,7 @@ dnl Check if libfsapfs Python bindings (pyfsapfs) required headers and functions
 AX_PYTHON_CHECK_ENABLE
 
 AS_IF(
-  [test "x${ac_cv_enable_python}" != xno || test "x${ac_cv_enable_python2}" != xno || test "x${ac_cv_enable_python3}" != xno],
+  [test "x${ac_cv_enable_python}" != xno],
   [dnl Headers included in pyfsapfs/pyfsapfs_error.c
   AC_CHECK_HEADERS([stdarg.h varargs.h])
 
@@ -156,14 +159,14 @@ CFLAGS="$CFLAGS -Wall";
 
 dnl Check if requires and build requires should be set in spec file
 AS_IF(
- [test "x$ac_cv_libcerror" = xyes || test "x$ac_cv_libcthreads" = xyes || test "x$ac_cv_libcdata" = xyes || test "x$ac_cv_libclocale" = xyes || test "x$ac_cv_libcnotify" = xyes || test "x$ac_cv_libcsplit" = xyes || test "x$ac_cv_libuna" = xyes || test "x$ac_cv_libcfile" = xyes || test "x$ac_cv_libcpath" = xyes || test "x$ac_cv_libbfio" = xyes || test "x$ac_cv_libfcache" = xyes || test "x$ac_cv_libfdata" = xyes || test "x$ac_cv_libfdatetime" = xyes || test "x$ac_cv_libfguid" = xyes || test "x$ac_cv_zlib" != xno || test "x$ac_cv_libhmac" = xyes || test "x$ac_cv_libcaes" = xyes || test "x$ac_cv_libcrypto" != xno],
+ [test "x$ac_cv_libcerror" = xyes || test "x$ac_cv_libcthreads" = xyes || test "x$ac_cv_libcdata" = xyes || test "x$ac_cv_libclocale" = xyes || test "x$ac_cv_libcnotify" = xyes || test "x$ac_cv_libcsplit" = xyes || test "x$ac_cv_libuna" = xyes || test "x$ac_cv_libcfile" = xyes || test "x$ac_cv_libcpath" = xyes || test "x$ac_cv_libbfio" = xyes || test "x$ac_cv_libfcache" = xyes || test "x$ac_cv_libfdata" = xyes || test "x$ac_cv_libfdatetime" = xyes || test "x$ac_cv_libfguid" = xyes || test "x$ac_cv_libfmos" = xyes || test "x$ac_cv_zlib" != xno || test "x$ac_cv_libhmac" = xyes || test "x$ac_cv_libcaes" = xyes || test "x$ac_cv_libcrypto" != xno],
  [AC_SUBST(
   [libfsapfs_spec_requires],
   [Requires:])
  ])
 
 AS_IF(
- [test "x$ac_cv_libfuse" != xno],
+ [test "x$ac_cv_libcrypto" != xno || test "x$ac_cv_libfuse" != xno],
  [AC_SUBST(
   [libfsapfs_spec_tools_build_requires],
   [BuildRequires:])
@@ -197,12 +200,11 @@ AC_CONFIG_FILES([libfcache/Makefile])
 AC_CONFIG_FILES([libfdata/Makefile])
 AC_CONFIG_FILES([libfdatetime/Makefile])
 AC_CONFIG_FILES([libfguid/Makefile])
+AC_CONFIG_FILES([libfmos/Makefile])
 AC_CONFIG_FILES([libhmac/Makefile])
 AC_CONFIG_FILES([libcaes/Makefile])
 AC_CONFIG_FILES([libfsapfs/Makefile])
 AC_CONFIG_FILES([pyfsapfs/Makefile])
-AC_CONFIG_FILES([pyfsapfs-python2/Makefile])
-AC_CONFIG_FILES([pyfsapfs-python3/Makefile])
 AC_CONFIG_FILES([fsapfstools/Makefile])
 AC_CONFIG_FILES([po/Makefile.in])
 AC_CONFIG_FILES([po/Makevars])
@@ -222,6 +224,7 @@ AC_CONFIG_FILES([dpkg/changelog])
 AC_CONFIG_FILES([libfsapfs/libfsapfs.rc])
 AC_CONFIG_FILES([libfsapfs.pc])
 AC_CONFIG_FILES([libfsapfs.spec])
+AC_CONFIG_FILES([setup.cfg])
 dnl Generate a source configuration file
 AC_CONFIG_HEADERS([common/config.h])
 
@@ -244,8 +247,10 @@ Building:
    libfdata support:                            $ac_cv_libfdata
    libfdatetime support:                        $ac_cv_libfdatetime
    libfguid support:                            $ac_cv_libfguid
+   libfmos support:                             $ac_cv_libfmos
    DEFLATE compression support:                 $ac_cv_uncompress
    libhmac support:                             $ac_cv_libhmac
+   MD5 support:                                 $ac_cv_libhmac_md5
    SHA256 support:                              $ac_cv_libhmac_sha256
    libcaes support:                             $ac_cv_libcaes
    AES-ECB support:                             $ac_cv_libcaes_aes_ecb

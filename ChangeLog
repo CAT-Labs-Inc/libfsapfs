@@ -1,11 +1,23 @@
 TODO
-* split off attribute record fom extended attribute
+* rename volume name to volume label ?
+
+* handle transaction identifier mismatch
+
+* fill attribute value_data_file_extents
+* complete snapshot support
+* extended attribute extent support
+  * extent support, add to Python binding
+  * move libfsapfs_internal_extended_attribute_get_data_stream to libfsapfs_attributes.[ch]
+  * for extended attributes by name look up use native B-tree structures
+
+* handle non-inline attribute symbolic link
 
 * improve format support
 ** check for more compression methods
 ** Add resource fork support
 ** read zlib compressed resource fork data footer
 ** Check deflate compressed files edge case where first byte is 0x#f
+** add support for solaris and bsdos device numbers
 
 * add snapshot support
 ** add API function to retrieve creation time
@@ -37,7 +49,6 @@ library:
 ** read backup container superblocks
 
 * API
-** separate internal external attribute descriptor and API external descriptor
 ** Add function to provide volume size
 ** Add function to provide volume date and time values
 
@@ -50,7 +61,6 @@ library:
 
 Python bindings:
 * add extents object?
-* add extended_attribute object
 
 Tools:
 * fsapfsinfo tool
@@ -60,13 +70,13 @@ Tools:
 ** handle \r in filename
 ** print hardlinks for -E option?
 ** "-E all" instead of using next_object_identifier walk leaf nodes
+
 * fsapfsmount tool
 ** prompt user for password or recovery password when needed
 ** make symbolic links an absolute path which accounts for mount point
 ** add owner and group identifier support?
 ** add support for all volumes
 ** add volume selection support
-** add extended attributes support
 ** does fuse override file types such as socket?
 ** dokan add symbolic link support
 

@@ -1,6 +1,6 @@
 AM_CPPFLAGS = \
-	-I$(top_srcdir)/include \
-	-I$(top_srcdir)/common \
+	-I../include -I$(top_srcdir)/include \
+	-I../common -I$(top_srcdir)/common \
 	@LIBCERROR_CPPFLAGS@ \
 	@LIBCTHREADS_CPPFLAGS@ \
 	@LIBCDATA_CPPFLAGS@ \
@@ -15,6 +15,7 @@ AM_CPPFLAGS = \
 	@LIBFDATA_CPPFLAGS@ \
 	@LIBFDATETIME_CPPFLAGS@ \
 	@LIBFGUID_CPPFLAGS@ \
+	@LIBFMOS_CPPFLAGS@ \
 	@LIBCRYPTO_CPPFLAGS@ \
 	@LIBHMAC_CPPFLAGS@ \
 	@LIBCAES_CPPFLAGS@ \
@@ -41,6 +42,9 @@ libfsapfs_la_SOURCES = \
 	fsapfs_space_manager.h \
 	fsapfs_volume_superblock.h \
 	libfsapfs.c \
+	libfsapfs_attributes.c libfsapfs_attributes.h \
+	libfsapfs_attribute_values.c libfsapfs_attribute_values.h \
+	libfsapfs_bit_stream.c libfsapfs_bit_stream.h \
 	libfsapfs_btree_entry.c libfsapfs_btree_entry.h \
 	libfsapfs_btree_footer.c libfsapfs_btree_footer.h \
 	libfsapfs_btree_node.c libfsapfs_btree_node.h \
@@ -73,9 +77,11 @@ libfsapfs_la_SOURCES = \
 	libfsapfs_extent_reference_tree.c libfsapfs_extent_reference_tree.h \
 	libfsapfs_file_entry.c libfsapfs_file_entry.h \
 	libfsapfs_file_extent.c libfsapfs_file_extent.h \
+	libfsapfs_file_system.c libfsapfs_file_system.h \
 	libfsapfs_file_system_btree.c libfsapfs_file_system_btree.h \
 	libfsapfs_file_system_data_handle.c libfsapfs_file_system_data_handle.h \
 	libfsapfs_fusion_middle_tree.c libfsapfs_fusion_middle_tree.h \
+	libfsapfs_huffman_tree.c libfsapfs_huffman_tree.h \
 	libfsapfs_inode.c libfsapfs_inode.h \
 	libfsapfs_io_handle.c libfsapfs_io_handle.h \
 	libfsapfs_key_bag_entry.c libfsapfs_key_bag_entry.h \
@@ -92,9 +98,9 @@ libfsapfs_la_SOURCES = \
 	libfsapfs_libfdata.h \
 	libfsapfs_libfdatetime.h \
 	libfsapfs_libfguid.h \
+	libfsapfs_libfmos.h \
 	libfsapfs_libhmac.h \
 	libfsapfs_libuna.h \
-	libfsapfs_lzvn.c libfsapfs_lzvn.h \
 	libfsapfs_name.c libfsapfs_name.h \
 	libfsapfs_name_hash.c libfsapfs_name_hash.h \
 	libfsapfs_notify.c libfsapfs_notify.h \
@@ -130,6 +136,7 @@ libfsapfs_la_LIBADD = \
 	@LIBFDATA_LIBADD@ \
 	@LIBFDATETIME_LIBADD@ \
 	@LIBFGUID_LIBADD@ \
+	@LIBFMOS_LIBADD@ \
 	@LIBHMAC_LIBADD@ \
 	@LIBCAES_LIBADD@ \
 	@LIBCRYPTO_LIBADD@ \
@@ -144,15 +151,15 @@ EXTRA_DIST = \
 	libfsapfs.rc \
 	libfsapfs.rc.in
 
-MAINTAINERCLEANFILES = \
+DISTCLEANFILES = \
+	libfsapfs_definitions.h \
+	libfsapfs.rc \
+	Makefile \
 	Makefile.in
 
-distclean: clean
-	/bin/rm -f libfsapfs_definitions.h
-	/bin/rm -f libfsapfs.rc
-	/bin/rm -f Makefile
+sources-local: $(BUILT_SOURCES)
 
-splint:
+splint-local:
 	@echo "Running splint on libfsapfs ..."
 	-splint -preproc -redef $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(AM_CPPFLAGS) $(libfsapfs_la_SOURCES)
 

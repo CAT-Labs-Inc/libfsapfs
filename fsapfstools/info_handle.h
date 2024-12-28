@@ -1,7 +1,7 @@
 /*
  * Info handle
  *
- * Copyright (C) 2018-2020, Joachim Metz <joachim.metz@gmail.com>
+ * Copyright (C) 2018-2024, Joachim Metz <joachim.metz@gmail.com>
  *
  * Refer to AUTHORS for acknowledgements.
  *
@@ -175,15 +175,15 @@ int info_handle_uuid_value_fprint(
      const uint8_t *uuid_data,
      libcerror_error_t **error );
 
-void info_handle_compatible_features_flags_fprint(
+void info_handle_volume_compatible_features_flags_fprint(
       uint64_t compatible_features_flags,
       FILE *notify_stream );
 
-void info_handle_incompatible_features_flags_fprint(
+void info_handle_volume_incompatible_features_flags_fprint(
       uint64_t incompatible_features_flags,
       FILE *notify_stream );
 
-void info_handle_read_only_compatible_features_flags_fprint(
+void info_handle_volume_read_only_compatible_features_flags_fprint(
       uint64_t read_only_compatible_features_flags,
       FILE *notify_stream );
 
@@ -192,6 +192,12 @@ int info_handle_file_entry_value_fprint(
      libfsapfs_file_entry_t *file_entry,
      const system_character_t *path,
      size_t path_length,
+     libcerror_error_t **error );
+
+int info_handle_bodyfile_name_value_fprint(
+     info_handle_t *info_handle,
+     const system_character_t *value_string,
+     size_t value_string_length,
      libcerror_error_t **error );
 
 int info_handle_file_entry_value_with_name_fprint(

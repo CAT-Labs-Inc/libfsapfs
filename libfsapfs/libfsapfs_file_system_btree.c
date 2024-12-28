@@ -1,7 +1,7 @@
 /*
  * The file system B-tree functions
  *
- * Copyright (C) 2018-2020, Joachim Metz <joachim.metz@gmail.com>
+ * Copyright (C) 2018-2024, Joachim Metz <joachim.metz@gmail.com>
  *
  * Refer to AUTHORS for acknowledgements.
  *
@@ -24,6 +24,7 @@
 #include <memory.h>
 #include <types.h>
 
+#include "libfsapfs_attribute_values.h"
 #include "libfsapfs_btree_entry.h"
 #include "libfsapfs_btree_node.h"
 #include "libfsapfs_data_block.h"
@@ -31,7 +32,6 @@
 #include "libfsapfs_definitions.h"
 #include "libfsapfs_directory_record.h"
 #include "libfsapfs_encryption_context.h"
-#include "libfsapfs_extended_attribute.h"
 #include "libfsapfs_file_extent.h"
 #include "libfsapfs_file_system_btree.h"
 #include "libfsapfs_inode.h"
@@ -192,7 +192,7 @@ int libfsapfs_file_system_btree_free(
 	}
 	if( *file_system_btree != NULL )
 	{
-		/* The io_handle, data_block_vector iand object_map_btree are referenced and freed elsewhere
+		/* The io_handle, data_block_vector and object_map_btree are referenced and freed elsewhere
 		 */
 		if( libfcache_cache_free(
 		     &( ( *file_system_btree )->node_cache ),
@@ -235,6 +235,7 @@ int libfsapfs_file_system_btree_get_sub_node_block_number_from_entry(
      libfsapfs_file_system_btree_t *file_system_btree,
      libbfio_handle_t *file_io_handle,
      libfsapfs_btree_entry_t *entry,
+     uint64_t transaction_identifier,
      uint64_t *sub_node_block_number,
      libcerror_error_t **error )
 {
@@ -306,15 +307,17 @@ int libfsapfs_file_system_btree_get_sub_node_block_number_from_entry(
 	if( libcnotify_verbose != 0 )
 	{
 		libcnotify_printf(
-		 "%s: sub node object identifier: %" PRIu64 "\n",
+		 "%s: sub node object identifier: %" PRIu64 " (transaction: %" PRIu64 ")\n",
 		 function,
-		 sub_node_object_identifier );
+		 sub_node_object_identifier,
+		 transaction_identifier );
 	}
 #endif
 	result = libfsapfs_object_map_btree_get_descriptor_by_object_identifier(
 	          file_system_btree->object_map_btree,
 	          file_io_handle,
 	          sub_node_object_identifier,
+	          transaction_identifier,
 	          &object_map_descriptor,
 	          error );
 
@@ -324,9 +327,10 @@ int libfsapfs_file_system_btree_get_sub_node_block_number_from_entry(
 		 error,
 		 LIBCERROR_ERROR_DOMAIN_RUNTIME,
 		 LIBCERROR_RUNTIME_ERROR_GET_FAILED,
-		 "%s: unable to retrieve object map descriptor for sub node object identifier: %" PRIu64 ".",
+		 "%s: unable to retrieve object map descriptor for sub node object identifier: %" PRIu64 " (transaction: %" PRIu64 ").",
 		 function,
-		 sub_node_object_identifier );
+		 sub_node_object_identifier,
+		 transaction_identifier );
 
 		goto on_error;
 	}
@@ -381,7 +385,7 @@ on_error:
 }
 
 /* Retrieves the file system B-tree root node
- * Returns 1 if successful or -1 on error
+ * Returns 1 if successful, 0 if not available or -1 on error
  */
 int libfsapfs_file_system_btree_get_root_node(
      libfsapfs_file_system_btree_t *file_system_btree,
@@ -544,6 +548,23 @@ int libfsapfs_file_system_btree_get_root_node(
 
 			goto on_error;
 		}
+		if( node->object_type == 0x00000000UL )
+		{
+			if( libfsapfs_btree_node_free(
+			     &node,
+			     error ) != 1 )
+			{
+				libcerror_error_set(
+				 error,
+				 LIBCERROR_ERROR_DOMAIN_RUNTIME,
+				 LIBCERROR_RUNTIME_ERROR_FINALIZE_FAILED,
+				 "%s: unable to free node.",
+				 function );
+
+				goto on_error;
+			}
+			return( 0 );
+		}
 		if( ( node->object_type != 0x00000002UL )
 		 && ( node->object_type != 0x10000002UL ) )
 		{
@@ -578,7 +599,7 @@ int libfsapfs_file_system_btree_get_root_node(
 			 LIBCERROR_RUNTIME_ERROR_UNSUPPORTED_VALUE,
 			 "%s: unsupported flags: 0x%04" PRIx16 ".",
 			 function,
-			 ( *root_node )->node_header->flags );
+			 node->node_header->flags );
 
 			goto on_error;
 		}
@@ -1209,6 +1230,7 @@ int libfsapfs_file_system_btree_get_entry_by_identifier(
      libbfio_handle_t *file_io_handle,
      uint64_t identifier,
      uint8_t data_type,
+     uint64_t transaction_identifier,
      libfsapfs_btree_node_t **btree_node,
      libfsapfs_btree_entry_t **btree_entry,
      libcerror_error_t **error )
@@ -1254,12 +1276,14 @@ int libfsapfs_file_system_btree_get_entry_by_identifier(
 
 		return( -1 );
 	}
-	if( libfsapfs_file_system_btree_get_root_node(
-	     file_system_btree,
-	     file_io_handle,
-	     file_system_btree->root_node_block_number,
-	     &node,
-	     error ) != 1 )
+	result = libfsapfs_file_system_btree_get_root_node(
+	          file_system_btree,
+	          file_io_handle,
+	          file_system_btree->root_node_block_number,
+	          &node,
+	          error );
+
+	if( result == -1 )
 	{
 		libcerror_error_set(
 		 error,
@@ -1269,6 +1293,10 @@ int libfsapfs_file_system_btree_get_entry_by_identifier(
 		 function );
 
 		return( -1 );
+	}
+	else if( result == 0 )
+	{
+		return( 0 );
 	}
 	do
 	{
@@ -1333,6 +1361,7 @@ int libfsapfs_file_system_btree_get_entry_by_identifier(
 		     file_system_btree,
 		     file_io_handle,
 		     entry,
+		     transaction_identifier,
 		     &sub_node_block_number,
 		     error ) != 1 )
 		{
@@ -1653,6 +1682,7 @@ int libfsapfs_file_system_btree_get_directory_record_from_branch_node_by_utf8_na
      const uint8_t *utf8_string,
      size_t utf8_string_length,
      uint32_t name_hash,
+     uint64_t transaction_identifier,
      libfsapfs_directory_record_t **directory_record,
      int recursion_depth,
      libcerror_error_t **error )
@@ -1720,9 +1750,10 @@ int libfsapfs_file_system_btree_get_directory_record_from_branch_node_by_utf8_na
 	if( libcnotify_verbose != 0 )
 	{
 		libcnotify_printf(
-		 "%s: retrieving directory record: %" PRIu64 "\n",
+		 "%s: retrieving directory record: %" PRIu64 " (transaction: %" PRIu64 ")\n",
 		 function,
-		 parent_identifier );
+		 parent_identifier,
+		 transaction_identifier );
 	}
 #endif
 	is_leaf_node = libfsapfs_btree_node_is_leaf_node(
@@ -1923,6 +1954,7 @@ int libfsapfs_file_system_btree_get_directory_record_from_branch_node_by_utf8_na
 	     file_system_btree,
 	     file_io_handle,
 	     previous_entry,
+	     transaction_identifier,
 	     &sub_node_block_number,
 	     error ) != 1 )
 	{
@@ -1989,6 +2021,7 @@ int libfsapfs_file_system_btree_get_directory_record_from_branch_node_by_utf8_na
 			  utf8_string,
 			  utf8_string_length,
 			  name_hash,
+			  transaction_identifier,
 			  directory_record,
 			  recursion_depth + 1,
 			  error );
@@ -2306,6 +2339,7 @@ int libfsapfs_file_system_btree_get_directory_record_from_branch_node_by_utf16_n
      const uint16_t *utf16_string,
      size_t utf16_string_length,
      uint32_t name_hash,
+     uint64_t transaction_identifier,
      libfsapfs_directory_record_t **directory_record,
      int recursion_depth,
      libcerror_error_t **error )
@@ -2373,9 +2407,10 @@ int libfsapfs_file_system_btree_get_directory_record_from_branch_node_by_utf16_n
 	if( libcnotify_verbose != 0 )
 	{
 		libcnotify_printf(
-		 "%s: retrieving directory record: %" PRIu64 "\n",
+		 "%s: retrieving directory record: %" PRIu64 " (transaction: %" PRIu64 ")\n",
 		 function,
-		 parent_identifier );
+		 parent_identifier,
+		 transaction_identifier );
 	}
 #endif
 	is_leaf_node = libfsapfs_btree_node_is_leaf_node(
@@ -2576,6 +2611,7 @@ int libfsapfs_file_system_btree_get_directory_record_from_branch_node_by_utf16_n
 	     file_system_btree,
 	     file_io_handle,
 	     previous_entry,
+	     transaction_identifier,
 	     &sub_node_block_number,
 	     error ) != 1 )
 	{
@@ -2642,6 +2678,7 @@ int libfsapfs_file_system_btree_get_directory_record_from_branch_node_by_utf16_n
 			  utf16_string,
 			  utf16_string_length,
 			  name_hash,
+			  transaction_identifier,
 			  directory_record,
 			  recursion_depth + 1,
 			  error );
@@ -2944,6 +2981,7 @@ int libfsapfs_file_system_btree_get_directory_entries_from_branch_node(
      libbfio_handle_t *file_io_handle,
      libfsapfs_btree_node_t *node,
      uint64_t parent_identifier,
+     uint64_t transaction_identifier,
      libcdata_array_t *directory_entries,
      int recursion_depth,
      libcerror_error_t **error )
@@ -3025,9 +3063,10 @@ int libfsapfs_file_system_btree_get_directory_entries_from_branch_node(
 	if( libcnotify_verbose != 0 )
 	{
 		libcnotify_printf(
-		 "%s: retrieving directory entries of: %" PRIu64 "\n",
+		 "%s: retrieving directory entries of: %" PRIu64 " (transaction: %" PRIu64 ")\n",
 		 function,
-		 parent_identifier );
+		 parent_identifier,
+		 transaction_identifier );
 	}
 #endif
 	if( libfsapfs_btree_node_get_number_of_entries(
@@ -3134,6 +3173,7 @@ int libfsapfs_file_system_btree_get_directory_entries_from_branch_node(
 			     file_system_btree,
 			     file_io_handle,
 			     previous_entry,
+			     transaction_identifier,
 			     &sub_node_block_number,
 			     error ) != 1 )
 			{
@@ -3194,6 +3234,7 @@ int libfsapfs_file_system_btree_get_directory_entries_from_branch_node(
 				          file_io_handle,
 				          sub_node,
 				          parent_identifier,
+				          transaction_identifier,
 				          directory_entries,
 				          recursion_depth + 1,
 				          error );
@@ -3222,6 +3263,7 @@ int libfsapfs_file_system_btree_get_directory_entries_from_branch_node(
 	     file_system_btree,
 	     file_io_handle,
 	     previous_entry,
+	     transaction_identifier,
 	     &sub_node_block_number,
 	     error ) != 1 )
 	{
@@ -3282,6 +3324,7 @@ int libfsapfs_file_system_btree_get_directory_entries_from_branch_node(
 		          file_io_handle,
 		          sub_node,
 		          parent_identifier,
+		          transaction_identifier,
 		          directory_entries,
 		          recursion_depth + 1,
 		          error );
@@ -3320,6 +3363,7 @@ int libfsapfs_file_system_btree_get_directory_entries(
      libfsapfs_file_system_btree_t *file_system_btree,
      libbfio_handle_t *file_io_handle,
      uint64_t parent_identifier,
+     uint64_t transaction_identifier,
      libcdata_array_t *directory_entries,
      libcerror_error_t **error )
 {
@@ -3367,17 +3411,20 @@ int libfsapfs_file_system_btree_get_directory_entries(
 	if( libcnotify_verbose != 0 )
 	{
 		libcnotify_printf(
-		 "%s: retrieving directory entries of: %" PRIu64 "\n",
+		 "%s: retrieving directory entries of: %" PRIu64 " (transaction: %" PRIu64 ")\n",
 		 function,
-		 parent_identifier );
+		 parent_identifier,
+		 transaction_identifier );
 	}
 #endif
-	if( libfsapfs_file_system_btree_get_root_node(
-	     file_system_btree,
-	     file_io_handle,
-	     file_system_btree->root_node_block_number,
-	     &root_node,
-	     error ) != 1 )
+	result = libfsapfs_file_system_btree_get_root_node(
+	          file_system_btree,
+	          file_io_handle,
+	          file_system_btree->root_node_block_number,
+	          &root_node,
+	          error );
+
+	if( result == -1 )
 	{
 		libcerror_error_set(
 		 error,
@@ -3387,6 +3434,10 @@ int libfsapfs_file_system_btree_get_directory_entries(
 		 function );
 
 		goto on_error;
+	}
+	else if( result == 0 )
+	{
+		return( 0 );
 	}
 	if( root_node == NULL )
 	{
@@ -3430,6 +3481,7 @@ int libfsapfs_file_system_btree_get_directory_entries(
 		          file_io_handle,
 		          root_node,
 		          parent_identifier,
+		          transaction_identifier,
 		          directory_entries,
 		          0,
 		          error );
@@ -3480,30 +3532,29 @@ on_error:
 	return( -1 );
 }
 
-/* Retrieves extended attributes for a specific identifier from the file system B-tree leaf node
+/* Retrieves attributes for a specific identifier from the file system B-tree leaf node
  * Returns 1 if successful, 0 if not found or -1 on error
  */
-int libfsapfs_file_system_btree_get_extended_attributes_from_leaf_node(
+int libfsapfs_file_system_btree_get_attributes_from_leaf_node(
      libfsapfs_file_system_btree_t *file_system_btree,
-     libbfio_handle_t *file_io_handle,
      libfsapfs_btree_node_t *node,
      uint64_t identifier,
-     libcdata_array_t *extended_attributes,
+     libcdata_array_t *extended_attributes_array,
      libcerror_error_t **error )
 {
-	libfsapfs_btree_entry_t *btree_entry               = NULL;
-	libfsapfs_extended_attribute_t *extended_attribute = NULL;
-	static char *function                              = "libfsapfs_file_system_btree_get_extended_attributes_from_leaf_node";
-	uint64_t file_system_identifier                    = 0;
-	uint64_t lookup_identifier                         = 0;
-	int btree_entry_index                              = 0;
-	int entry_index                                    = 0;
-	int found_extended_attribute                       = 0;
-	int is_leaf_node                                   = 0;
-	int number_of_entries                              = 0;
+	libfsapfs_attribute_values_t *attribute_values = NULL;
+	libfsapfs_btree_entry_t *btree_entry           = NULL;
+	static char *function                          = "libfsapfs_file_system_btree_get_attributes_from_leaf_node";
+	uint64_t file_system_identifier                = 0;
+	uint64_t lookup_identifier                     = 0;
+	int btree_entry_index                          = 0;
+	int entry_index                                = 0;
+	int found_attribute                            = 0;
+	int is_leaf_node                               = 0;
+	int number_of_entries                          = 0;
 
 #if defined( HAVE_DEBUG_OUTPUT )
-	uint8_t file_system_data_type                      = 0;
+	uint8_t file_system_data_type                  = 0;
 #endif
 
 	if( file_system_btree == NULL )
@@ -3661,25 +3712,21 @@ int libfsapfs_file_system_btree_get_extended_attributes_from_leaf_node(
 		{
 			continue;
 		}
-		if( libfsapfs_extended_attribute_initialize(
-		     &extended_attribute,
-		     file_system_btree->io_handle,
-		     file_io_handle,
-		     file_system_btree->encryption_context,
-		     file_system_btree,
+		if( libfsapfs_attribute_values_initialize(
+		     &attribute_values,
 		     error ) != 1 )
 		{
 			libcerror_error_set(
 			 error,
 			 LIBCERROR_ERROR_DOMAIN_RUNTIME,
 			 LIBCERROR_RUNTIME_ERROR_INITIALIZE_FAILED,
-			 "%s: unable to create extended attribute.",
+			 "%s: unable to create attribute values.",
 			 function );
 
 			goto on_error;
 		}
-		if( libfsapfs_extended_attribute_read_key_data(
-		     extended_attribute,
+		if( libfsapfs_attribute_values_read_key_data(
+		     attribute_values,
 		     btree_entry->key_data,
 		     (size_t) btree_entry->key_data_size,
 		     error ) != 1 )
@@ -3688,13 +3735,13 @@ int libfsapfs_file_system_btree_get_extended_attributes_from_leaf_node(
 			 error,
 			 LIBCERROR_ERROR_DOMAIN_IO,
 			 LIBCERROR_IO_ERROR_READ_FAILED,
-			 "%s: unable to read extended attribute key data.",
+			 "%s: unable to read attribute values key data.",
 			 function );
 
 			goto on_error;
 		}
-		if( libfsapfs_extended_attribute_read_value_data(
-		     extended_attribute,
+		if( libfsapfs_attribute_values_read_value_data(
+		     attribute_values,
 		     btree_entry->value_data,
 		     (size_t) btree_entry->value_data_size,
 		     error ) != 1 )
@@ -3703,68 +3750,69 @@ int libfsapfs_file_system_btree_get_extended_attributes_from_leaf_node(
 			 error,
 			 LIBCERROR_ERROR_DOMAIN_IO,
 			 LIBCERROR_IO_ERROR_READ_FAILED,
-			 "%s: unable to read extended attribute value data.",
+			 "%s: unable to read attribute values value data.",
 			 function );
 
 			goto on_error;
 		}
 		if( libcdata_array_append_entry(
-		     extended_attributes,
+		     extended_attributes_array,
 		     &entry_index,
-		     (intptr_t *) extended_attribute,
+		     (intptr_t *) attribute_values,
 		     error ) != 1 )
 		{
 			libcerror_error_set(
 			 error,
 			 LIBCERROR_ERROR_DOMAIN_RUNTIME,
 			 LIBCERROR_RUNTIME_ERROR_APPEND_FAILED,
-			 "%s: unable to append extended attribute to array.",
+			 "%s: unable to append attribute values to extended attributes array.",
 			 function );
 
 			goto on_error;
 		}
-		extended_attribute = NULL;
+		attribute_values = NULL;
 
-		found_extended_attribute = 1;
+		found_attribute = 1;
 	}
-	return( found_extended_attribute );
+	return( found_attribute );
 
 on_error:
-	if( extended_attribute != NULL )
+	if( attribute_values != NULL )
 	{
-		libfsapfs_internal_extended_attribute_free(
-		 (libfsapfs_internal_extended_attribute_t **) &extended_attribute,
+		libfsapfs_attribute_values_free(
+		 &attribute_values,
 		 NULL );
 	}
 	libcdata_array_empty(
-	 extended_attributes,
-	 (int (*)(intptr_t **, libcerror_error_t **)) &libfsapfs_internal_extended_attribute_free,
+	 extended_attributes_array,
+	 (int (*)(intptr_t **, libcerror_error_t **)) &libfsapfs_attribute_values_free,
 	 NULL );
 
 	return( -1 );
 }
 
-/* Retrieves extended attributes for a specific identifier from the file system B-tree branch node
+/* Retrieves attributes for a specific identifier from the file system B-tree branch node
  * Returns 1 if successful, 0 if not found or -1 on error
  */
-int libfsapfs_file_system_btree_get_extended_attributes_from_branch_node(
+int libfsapfs_file_system_btree_get_attributes_from_branch_node(
      libfsapfs_file_system_btree_t *file_system_btree,
      libbfio_handle_t *file_io_handle,
      libfsapfs_btree_node_t *node,
      uint64_t identifier,
-     libcdata_array_t *extended_attributes,
+     uint64_t transaction_identifier,
+     libcdata_array_t *extended_attributes_array,
      int recursion_depth,
      libcerror_error_t **error )
 {
 	libfsapfs_btree_entry_t *entry          = NULL;
 	libfsapfs_btree_entry_t *previous_entry = NULL;
 	libfsapfs_btree_node_t *sub_node        = NULL;
-	static char *function                   = "libfsapfs_file_system_btree_get_extended_attributes_from_branch_node";
+	static char *function                   = "libfsapfs_file_system_btree_get_attributes_from_branch_node";
 	uint64_t file_system_identifier         = 0;
 	uint64_t sub_node_block_number          = 0;
 	uint8_t file_system_data_type           = 0;
 	int entry_index                         = 0;
-	int found_extended_attribute            = 0;
+	int found_attribute                     = 0;
 	int is_leaf_node                        = 0;
 	int number_of_entries                   = 0;
 	int result                              = 0;
@@ -3833,9 +3881,10 @@ int libfsapfs_file_system_btree_get_extended_attributes_from_branch_node(
 	if( libcnotify_verbose != 0 )
 	{
 		libcnotify_printf(
-		 "%s: retrieving extended attributes of: %" PRIu64 "\n",
+		 "%s: retrieving attributes of: %" PRIu64 " (transaction: %" PRIu64 ")\n",
 		 function,
-		 identifier );
+		 identifier,
+		 transaction_identifier );
 	}
 #endif
 	if( libfsapfs_btree_node_get_number_of_entries(
@@ -3942,6 +3991,7 @@ int libfsapfs_file_system_btree_get_extended_attributes_from_branch_node(
 			     file_system_btree,
 			     file_io_handle,
 			     previous_entry,
+			     transaction_identifier,
 			     &sub_node_block_number,
 			     error ) != 1 )
 			{
@@ -3988,22 +4038,22 @@ int libfsapfs_file_system_btree_get_extended_attributes_from_branch_node(
 			}
 			if( is_leaf_node != 0 )
 			{
-				result = libfsapfs_file_system_btree_get_extended_attributes_from_leaf_node(
+				result = libfsapfs_file_system_btree_get_attributes_from_leaf_node(
 				          file_system_btree,
-				          file_io_handle,
 				          sub_node,
 				          identifier,
-				          extended_attributes,
+				          extended_attributes_array,
 				          error );
 			}
 			else
 			{
-				result = libfsapfs_file_system_btree_get_extended_attributes_from_branch_node(
+				result = libfsapfs_file_system_btree_get_attributes_from_branch_node(
 				          file_system_btree,
 				          file_io_handle,
 				          sub_node,
 				          identifier,
-				          extended_attributes,
+				          transaction_identifier,
+				          extended_attributes_array,
 				          recursion_depth + 1,
 				          error );
 			}
@@ -4013,7 +4063,7 @@ int libfsapfs_file_system_btree_get_extended_attributes_from_branch_node(
 				 error,
 				 LIBCERROR_ERROR_DOMAIN_RUNTIME,
 				 LIBCERROR_RUNTIME_ERROR_GET_FAILED,
-				 "%s: unable to retrieve extended attributes: %" PRIu64 " from file system B-tree sub node.",
+				 "%s: unable to retrieve attributes: %" PRIu64 " from file system B-tree sub node.",
 				 function,
 				 identifier );
 
@@ -4021,7 +4071,7 @@ int libfsapfs_file_system_btree_get_extended_attributes_from_branch_node(
 			}
 			else if( result != 0 )
 			{
-				found_extended_attribute = 1;
+				found_attribute = 1;
 			}
 			sub_node = NULL;
 		}
@@ -4031,6 +4081,7 @@ int libfsapfs_file_system_btree_get_extended_attributes_from_branch_node(
 	     file_system_btree,
 	     file_io_handle,
 	     previous_entry,
+	     transaction_identifier,
 	     &sub_node_block_number,
 	     error ) != 1 )
 	{
@@ -4077,22 +4128,22 @@ int libfsapfs_file_system_btree_get_extended_attributes_from_branch_node(
 	}
 	if( is_leaf_node != 0 )
 	{
-		result = libfsapfs_file_system_btree_get_extended_attributes_from_leaf_node(
+		result = libfsapfs_file_system_btree_get_attributes_from_leaf_node(
 		          file_system_btree,
-		          file_io_handle,
 		          sub_node,
 		          identifier,
-		          extended_attributes,
+		          extended_attributes_array,
 		          error );
 	}
 	else
 	{
-		result = libfsapfs_file_system_btree_get_extended_attributes_from_branch_node(
+		result = libfsapfs_file_system_btree_get_attributes_from_branch_node(
 		          file_system_btree,
 		          file_io_handle,
 		          sub_node,
 		          identifier,
-		          extended_attributes,
+		          transaction_identifier,
+		          extended_attributes_array,
 		          recursion_depth + 1,
 		          error );
 	}
@@ -4102,7 +4153,7 @@ int libfsapfs_file_system_btree_get_extended_attributes_from_branch_node(
 		 error,
 		 LIBCERROR_ERROR_DOMAIN_RUNTIME,
 		 LIBCERROR_RUNTIME_ERROR_GET_FAILED,
-		 "%s: unable to retrieve extended attributes: %" PRIu64 " from file system B-tree sub node.",
+		 "%s: unable to retrieve attributes: %" PRIu64 " from file system B-tree sub node.",
 		 function,
 		 identifier );
 
@@ -4110,31 +4161,32 @@ int libfsapfs_file_system_btree_get_extended_attributes_from_branch_node(
 	}
 	else if( result != 0 )
 	{
-		found_extended_attribute = 1;
+		found_attribute = 1;
 	}
-	return( found_extended_attribute );
+	return( found_attribute );
 
 on_error:
 	libcdata_array_empty(
-	 extended_attributes,
-	 (int (*)(intptr_t **, libcerror_error_t **)) &libfsapfs_internal_extended_attribute_free,
+	 extended_attributes_array,
+	 (int (*)(intptr_t **, libcerror_error_t **)) &libfsapfs_attribute_values_free,
 	 NULL );
 
 	return( -1 );
 }
 
-/* Retrieves extended attributes for a specific identifier from the file system B-tree
+/* Retrieves attributes for a specific identifier from the file system B-tree
  * Returns 1 if successful, 0 if not found or -1 on error
  */
-int libfsapfs_file_system_btree_get_extended_attributes(
+int libfsapfs_file_system_btree_get_attributes(
      libfsapfs_file_system_btree_t *file_system_btree,
      libbfio_handle_t *file_io_handle,
      uint64_t identifier,
-     libcdata_array_t *extended_attributes,
+     uint64_t transaction_identifier,
+     libcdata_array_t *extended_attributes_array,
      libcerror_error_t **error )
 {
 	libfsapfs_btree_node_t *root_node = NULL;
-	static char *function             = "libfsapfs_file_system_btree_get_extended_attributes";
+	static char *function             = "libfsapfs_file_system_btree_get_attributes";
 	int is_leaf_node                  = 0;
 	int result                        = 0;
 
@@ -4177,17 +4229,20 @@ int libfsapfs_file_system_btree_get_extended_attributes(
 	if( libcnotify_verbose != 0 )
 	{
 		libcnotify_printf(
-		 "%s: retrieving extended attributes of: %" PRIu64 "\n",
+		 "%s: retrieving attributes of: %" PRIu64 " (transaction: %" PRIu64 ")\n",
 		 function,
-		 identifier );
+		 identifier,
+		 transaction_identifier );
 	}
 #endif
-	if( libfsapfs_file_system_btree_get_root_node(
-	     file_system_btree,
-	     file_io_handle,
-	     file_system_btree->root_node_block_number,
-	     &root_node,
-	     error ) != 1 )
+	result = libfsapfs_file_system_btree_get_root_node(
+	          file_system_btree,
+	          file_io_handle,
+	          file_system_btree->root_node_block_number,
+	          &root_node,
+	          error );
+
+	if( result == -1 )
 	{
 		libcerror_error_set(
 		 error,
@@ -4197,6 +4252,10 @@ int libfsapfs_file_system_btree_get_extended_attributes(
 		 function );
 
 		goto on_error;
+	}
+	else if( result == 0 )
+	{
+		return( 0 );
 	}
 	if( root_node == NULL )
 	{
@@ -4226,22 +4285,22 @@ int libfsapfs_file_system_btree_get_extended_attributes(
 	}
 	if( is_leaf_node != 0 )
 	{
-		result = libfsapfs_file_system_btree_get_extended_attributes_from_leaf_node(
+		result = libfsapfs_file_system_btree_get_attributes_from_leaf_node(
 		          file_system_btree,
-		          file_io_handle,
 		          root_node,
 		          identifier,
-		          extended_attributes,
+		          extended_attributes_array,
 		          error );
 	}
 	else
 	{
-		result = libfsapfs_file_system_btree_get_extended_attributes_from_branch_node(
+		result = libfsapfs_file_system_btree_get_attributes_from_branch_node(
 		          file_system_btree,
 		          file_io_handle,
 		          root_node,
 		          identifier,
-		          extended_attributes,
+		          transaction_identifier,
+		          extended_attributes_array,
 		          0,
 		          error );
 	}
@@ -4251,7 +4310,7 @@ int libfsapfs_file_system_btree_get_extended_attributes(
 		 error,
 		 LIBCERROR_ERROR_DOMAIN_RUNTIME,
 		 LIBCERROR_RUNTIME_ERROR_GET_FAILED,
-		 "%s: unable to retrieve extended attributes: %" PRIu64 " from file system B-tree root node.",
+		 "%s: unable to retrieve attributes: %" PRIu64 " from file system B-tree root node.",
 		 function,
 		 identifier );
 
@@ -4284,8 +4343,8 @@ int libfsapfs_file_system_btree_get_extended_attributes(
 
 on_error:
 	libcdata_array_empty(
-	 extended_attributes,
-	 (int (*)(intptr_t **, libcerror_error_t **)) &libfsapfs_internal_extended_attribute_free,
+	 extended_attributes_array,
+	 (int (*)(intptr_t **, libcerror_error_t **)) &libfsapfs_attribute_values_free,
 	 NULL );
 
 	return( -1 );
@@ -4547,6 +4606,7 @@ int libfsapfs_file_system_btree_get_file_extents_from_branch_node(
      libbfio_handle_t *file_io_handle,
      libfsapfs_btree_node_t *node,
      uint64_t identifier,
+     uint64_t transaction_identifier,
      libcdata_array_t *file_extents,
      int recursion_depth,
      libcerror_error_t **error )
@@ -4629,9 +4689,10 @@ int libfsapfs_file_system_btree_get_file_extents_from_branch_node(
 	if( libcnotify_verbose != 0 )
 	{
 		libcnotify_printf(
-		 "%s: retrieving file extents of: %" PRIu64 "\n",
+		 "%s: retrieving file extents of: %" PRIu64 " (transaction: %" PRIu64 ")\n",
 		 function,
-		 identifier );
+		 identifier,
+		 transaction_identifier );
 	}
 #endif
 	if( libfsapfs_btree_node_get_number_of_entries(
@@ -4762,6 +4823,7 @@ int libfsapfs_file_system_btree_get_file_extents_from_branch_node(
 			     file_system_btree,
 			     file_io_handle,
 			     previous_entry,
+			     transaction_identifier,
 			     &sub_node_block_number,
 			     error ) != 1 )
 			{
@@ -4822,6 +4884,7 @@ int libfsapfs_file_system_btree_get_file_extents_from_branch_node(
 				          file_io_handle,
 				          sub_node,
 				          identifier,
+				          transaction_identifier,
 				          file_extents,
 				          recursion_depth + 1,
 				          error );
@@ -4852,6 +4915,7 @@ int libfsapfs_file_system_btree_get_file_extents_from_branch_node(
 	     file_system_btree,
 	     file_io_handle,
 	     previous_entry,
+	     transaction_identifier,
 	     &sub_node_block_number,
 	     error ) != 1 )
 	{
@@ -4912,6 +4976,7 @@ int libfsapfs_file_system_btree_get_file_extents_from_branch_node(
 		          file_io_handle,
 		          sub_node,
 		          identifier,
+		          transaction_identifier,
 		          file_extents,
 		          recursion_depth + 1,
 		          error );
@@ -4950,6 +5015,7 @@ int libfsapfs_file_system_btree_get_file_extents(
      libfsapfs_file_system_btree_t *file_system_btree,
      libbfio_handle_t *file_io_handle,
      uint64_t identifier,
+     uint64_t transaction_identifier,
      libcdata_array_t *file_extents,
      libcerror_error_t **error )
 {
@@ -4973,17 +5039,20 @@ int libfsapfs_file_system_btree_get_file_extents(
 	if( libcnotify_verbose != 0 )
 	{
 		libcnotify_printf(
-		 "%s: retrieving file extents of: %" PRIu64 "\n",
+		 "%s: retrieving file extents of: %" PRIu64 " (transaction: %" PRIu64 ")\n",
 		 function,
-		 identifier );
+		 identifier,
+		 transaction_identifier );
 	}
 #endif
-	if( libfsapfs_file_system_btree_get_root_node(
-	     file_system_btree,
-	     file_io_handle,
-	     file_system_btree->root_node_block_number,
-	     &root_node,
-	     error ) != 1 )
+	result = libfsapfs_file_system_btree_get_root_node(
+	          file_system_btree,
+	          file_io_handle,
+	          file_system_btree->root_node_block_number,
+	          &root_node,
+	          error );
+
+	if( result == -1 )
 	{
 		libcerror_error_set(
 		 error,
@@ -4993,6 +5062,10 @@ int libfsapfs_file_system_btree_get_file_extents(
 		 function );
 
 		goto on_error;
+	}
+	else if( result == 0 )
+	{
+		return( 0 );
 	}
 	is_leaf_node = libfsapfs_btree_node_is_leaf_node(
 	                root_node,
@@ -5025,6 +5098,7 @@ int libfsapfs_file_system_btree_get_file_extents(
 		          file_io_handle,
 		          root_node,
 		          identifier,
+		          transaction_identifier,
 		          file_extents,
 		          0,
 		          error );
@@ -5059,11 +5133,13 @@ int libfsapfs_file_system_btree_get_inode_by_identifier(
      libfsapfs_file_system_btree_t *file_system_btree,
      libbfio_handle_t *file_io_handle,
      uint64_t identifier,
+     uint64_t transaction_identifier,
      libfsapfs_inode_t **inode,
      libcerror_error_t **error )
 {
 	libfsapfs_btree_entry_t *btree_entry = NULL;
 	libfsapfs_btree_node_t *btree_node   = NULL;
+	libfsapfs_inode_t *safe_inode        = NULL;
 	static char *function                = "libfsapfs_file_system_btree_get_inode_by_identifier";
 	int result                           = 0;
 
@@ -5128,9 +5204,10 @@ int libfsapfs_file_system_btree_get_inode_by_identifier(
 	if( libcnotify_verbose != 0 )
 	{
 		libcnotify_printf(
-		 "%s: retrieving inode of: %" PRIu64 "\n",
+		 "%s: retrieving inode of: %" PRIu64 " (transaction: %" PRIu64 ")\n",
 		 function,
-		 identifier );
+		 identifier,
+		 transaction_identifier );
 	}
 #endif
 	result = libfsapfs_file_system_btree_get_entry_by_identifier(
@@ -5138,6 +5215,7 @@ int libfsapfs_file_system_btree_get_inode_by_identifier(
 	          file_io_handle,
 	          identifier,
 	          LIBFSAPFS_FILE_SYSTEM_DATA_TYPE_INODE,
+	          transaction_identifier,
 	          &btree_node,
 	          &btree_entry,
 	          error );
@@ -5178,7 +5256,7 @@ int libfsapfs_file_system_btree_get_inode_by_identifier(
 			goto on_error;
 		}
 		if( libfsapfs_inode_initialize(
-		     inode,
+		     &safe_inode,
 		     error ) != 1 )
 		{
 			libcerror_error_set(
@@ -5191,7 +5269,7 @@ int libfsapfs_file_system_btree_get_inode_by_identifier(
 			goto on_error;
 		}
 		if( libfsapfs_inode_read_key_data(
-		     *inode,
+		     safe_inode,
 		     btree_entry->key_data,
 		     (size_t) btree_entry->key_data_size,
 		     error ) != 1 )
@@ -5206,7 +5284,7 @@ int libfsapfs_file_system_btree_get_inode_by_identifier(
 			goto on_error;
 		}
 		if( libfsapfs_inode_read_value_data(
-		     *inode,
+		     safe_inode,
 		     btree_entry->value_data,
 		     (size_t) btree_entry->value_data_size,
 		     error ) != 1 )
@@ -5245,13 +5323,15 @@ int libfsapfs_file_system_btree_get_inode_by_identifier(
 	}
 #endif /* defined( HAVE_PROFILER ) */
 
+	*inode = safe_inode;
+
 	return( result );
 
 on_error:
-	if( *inode != NULL )
+	if( safe_inode != NULL )
 	{
 		libfsapfs_inode_free(
-		 inode,
+		 &safe_inode,
 		 NULL );
 	}
 	return( -1 );
@@ -5266,6 +5346,7 @@ int libfsapfs_file_system_btree_get_inode_by_utf8_name(
      uint64_t parent_identifier,
      const uint8_t *utf8_string,
      size_t utf8_string_length,
+     uint64_t transaction_identifier,
      libfsapfs_inode_t **inode,
      libfsapfs_directory_record_t **directory_record,
      libcerror_error_t **error )
@@ -5356,12 +5437,14 @@ int libfsapfs_file_system_btree_get_inode_by_utf8_name(
 
 		return( -1 );
 	}
-	if( libfsapfs_file_system_btree_get_root_node(
-	     file_system_btree,
-	     file_io_handle,
-	     file_system_btree->root_node_block_number,
-	     &root_node,
-	     error ) != 1 )
+	result = libfsapfs_file_system_btree_get_root_node(
+	          file_system_btree,
+	          file_io_handle,
+	          file_system_btree->root_node_block_number,
+	          &root_node,
+	          error );
+
+	if( result == -1 )
 	{
 		libcerror_error_set(
 		 error,
@@ -5371,6 +5454,10 @@ int libfsapfs_file_system_btree_get_inode_by_utf8_name(
 		 function );
 
 		goto on_error;
+	}
+	else if( result == 0 )
+	{
+		return( 0 );
 	}
 	is_leaf_node = libfsapfs_btree_node_is_leaf_node(
 	                root_node,
@@ -5425,6 +5512,7 @@ int libfsapfs_file_system_btree_get_inode_by_utf8_name(
 			  utf8_string,
 			  utf8_string_length,
 			  name_hash,
+			  transaction_identifier,
 			  directory_record,
 			  0,
 			  error );
@@ -5466,6 +5554,7 @@ int libfsapfs_file_system_btree_get_inode_by_utf8_name(
 		          file_io_handle,
 		          lookup_identifier,
 		          LIBFSAPFS_FILE_SYSTEM_DATA_TYPE_INODE,
+		          transaction_identifier,
 		          &btree_node,
 		          &btree_entry,
 		          error );
@@ -5575,6 +5664,7 @@ int libfsapfs_file_system_btree_get_inode_by_utf8_path(
      uint64_t parent_identifier,
      const uint8_t *utf8_string,
      size_t utf8_string_length,
+     uint64_t transaction_identifier,
      libfsapfs_inode_t **inode,
      libfsapfs_directory_record_t **directory_record,
      libcerror_error_t **error )
@@ -5670,12 +5760,14 @@ int libfsapfs_file_system_btree_get_inode_by_utf8_path(
 
 		return( -1 );
 	}
-	if( libfsapfs_file_system_btree_get_root_node(
-	     file_system_btree,
-	     file_io_handle,
-	     file_system_btree->root_node_block_number,
-	     &root_node,
-	     error ) != 1 )
+	result = libfsapfs_file_system_btree_get_root_node(
+	          file_system_btree,
+	          file_io_handle,
+	          file_system_btree->root_node_block_number,
+	          &root_node,
+	          error );
+
+	if( result == -1 )
 	{
 		libcerror_error_set(
 		 error,
@@ -5685,6 +5777,10 @@ int libfsapfs_file_system_btree_get_inode_by_utf8_path(
 		 function );
 
 		goto on_error;
+	}
+	else if( result == 0 )
+	{
+		return( 0 );
 	}
 	is_leaf_node = libfsapfs_btree_node_is_leaf_node(
 	                root_node,
@@ -5810,6 +5906,7 @@ int libfsapfs_file_system_btree_get_inode_by_utf8_path(
 					  utf8_string_segment,
 					  utf8_string_segment_length,
 				          name_hash,
+				          transaction_identifier,
 					  &safe_directory_record,
 					  0,
 					  error );
@@ -5854,6 +5951,7 @@ int libfsapfs_file_system_btree_get_inode_by_utf8_path(
 		          file_io_handle,
 		          lookup_identifier,
 		          LIBFSAPFS_FILE_SYSTEM_DATA_TYPE_INODE,
+		          transaction_identifier,
 		          &btree_node,
 		          &btree_entry,
 		          error );
@@ -5965,6 +6063,7 @@ int libfsapfs_file_system_btree_get_inode_by_utf16_name(
      uint64_t parent_identifier,
      const uint16_t *utf16_string,
      size_t utf16_string_length,
+     uint64_t transaction_identifier,
      libfsapfs_inode_t **inode,
      libfsapfs_directory_record_t **directory_record,
      libcerror_error_t **error )
@@ -6055,12 +6154,14 @@ int libfsapfs_file_system_btree_get_inode_by_utf16_name(
 
 		return( -1 );
 	}
-	if( libfsapfs_file_system_btree_get_root_node(
-	     file_system_btree,
-	     file_io_handle,
-	     file_system_btree->root_node_block_number,
-	     &root_node,
-	     error ) != 1 )
+	result = libfsapfs_file_system_btree_get_root_node(
+	          file_system_btree,
+	          file_io_handle,
+	          file_system_btree->root_node_block_number,
+	          &root_node,
+	          error );
+
+	if( result == -1 )
 	{
 		libcerror_error_set(
 		 error,
@@ -6070,6 +6171,10 @@ int libfsapfs_file_system_btree_get_inode_by_utf16_name(
 		 function );
 
 		goto on_error;
+	}
+	else if( result == 0 )
+	{
+		return( 0 );
 	}
 	is_leaf_node = libfsapfs_btree_node_is_leaf_node(
 	                root_node,
@@ -6124,6 +6229,7 @@ int libfsapfs_file_system_btree_get_inode_by_utf16_name(
 			  utf16_string,
 			  utf16_string_length,
 			  name_hash,
+			  transaction_identifier,
 			  directory_record,
 			  0,
 			  error );
@@ -6165,6 +6271,7 @@ int libfsapfs_file_system_btree_get_inode_by_utf16_name(
 		          file_io_handle,
 		          lookup_identifier,
 		          LIBFSAPFS_FILE_SYSTEM_DATA_TYPE_INODE,
+		          transaction_identifier,
 		          &btree_node,
 		          &btree_entry,
 		          error );
@@ -6274,6 +6381,7 @@ int libfsapfs_file_system_btree_get_inode_by_utf16_path(
      uint64_t parent_identifier,
      const uint16_t *utf16_string,
      size_t utf16_string_length,
+     uint64_t transaction_identifier,
      libfsapfs_inode_t **inode,
      libfsapfs_directory_record_t **directory_record,
      libcerror_error_t **error )
@@ -6369,12 +6477,14 @@ int libfsapfs_file_system_btree_get_inode_by_utf16_path(
 
 		return( -1 );
 	}
-	if( libfsapfs_file_system_btree_get_root_node(
-	     file_system_btree,
-	     file_io_handle,
-	     file_system_btree->root_node_block_number,
-	     &root_node,
-	     error ) != 1 )
+	result = libfsapfs_file_system_btree_get_root_node(
+	          file_system_btree,
+	          file_io_handle,
+	          file_system_btree->root_node_block_number,
+	          &root_node,
+	          error );
+
+	if( result == -1 )
 	{
 		libcerror_error_set(
 		 error,
@@ -6384,6 +6494,10 @@ int libfsapfs_file_system_btree_get_inode_by_utf16_path(
 		 function );
 
 		goto on_error;
+	}
+	else if( result == 0 )
+	{
+		return( 0 );
 	}
 	is_leaf_node = libfsapfs_btree_node_is_leaf_node(
 	                root_node,
@@ -6509,6 +6623,7 @@ int libfsapfs_file_system_btree_get_inode_by_utf16_path(
 					  utf16_string_segment,
 					  utf16_string_segment_length,
 				          name_hash,
+				          transaction_identifier,
 					  &safe_directory_record,
 					  0,
 					  error );
@@ -6553,6 +6668,7 @@ int libfsapfs_file_system_btree_get_inode_by_utf16_path(
 		          file_io_handle,
 		          lookup_identifier,
 		          LIBFSAPFS_FILE_SYSTEM_DATA_TYPE_INODE,
+		          transaction_identifier,
 		          &btree_node,
 		          &btree_entry,
 		          error );

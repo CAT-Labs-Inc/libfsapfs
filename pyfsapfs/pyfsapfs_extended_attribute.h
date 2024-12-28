@@ -1,7 +1,7 @@
 /*
  * Python object wrapper of libfsapfs_extended_attribute_t
  *
- * Copyright (C) 2018-2020, Joachim Metz <joachim.metz@gmail.com>
+ * Copyright (C) 2018-2024, Joachim Metz <joachim.metz@gmail.com>
  *
  * Refer to AUTHORS for acknowledgements.
  *
@@ -92,6 +92,19 @@ PyObject *pyfsapfs_extended_attribute_get_offset(
 PyObject *pyfsapfs_extended_attribute_get_size(
            pyfsapfs_extended_attribute_t *pyfsapfs_extended_attribute,
            PyObject *arguments );
+
+PyObject *pyfsapfs_extended_attribute_get_number_of_extents(
+           pyfsapfs_extended_attribute_t *pyfsapfs_extended_attribute,
+           PyObject *arguments );
+
+PyObject *pyfsapfs_extended_attribute_get_extent_by_index(
+           pyfsapfs_extended_attribute_t *pyfsapfs_extended_attribute,
+           int extent_index );
+
+PyObject *pyfsapfs_extended_attribute_get_extent(
+           pyfsapfs_extended_attribute_t *pyfsapfs_extended_attribute,
+           PyObject *arguments,
+           PyObject *keywords );
 
 #if defined( __cplusplus )
 }

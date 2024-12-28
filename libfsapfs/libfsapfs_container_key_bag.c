@@ -1,7 +1,7 @@
 /*
  * The container key bag functions
  *
- * Copyright (C) 2018-2020, Joachim Metz <joachim.metz@gmail.com>
+ * Copyright (C) 2018-2024, Joachim Metz <joachim.metz@gmail.com>
  *
  * Refer to AUTHORS for acknowledgements.
  *
@@ -242,7 +242,7 @@ int libfsapfs_container_key_bag_read_file_io_handle(
 		return( -1 );
 	}
 	encrypted_data = (uint8_t *) memory_allocate(
-	                              sizeof( uint8_t ) * data_size );
+	                              sizeof( uint8_t ) * (size_t) data_size );
 
 	if( encrypted_data == NULL )
 	{
@@ -265,27 +265,11 @@ int libfsapfs_container_key_bag_read_file_io_handle(
 		 file_offset );
 	}
 #endif
-	if( libbfio_handle_seek_offset(
-	     file_io_handle,
-	     file_offset,
-	     SEEK_SET,
-	     error ) == -1 )
-	{
-		libcerror_error_set(
-		 error,
-		 LIBCERROR_ERROR_DOMAIN_IO,
-		 LIBCERROR_IO_ERROR_SEEK_FAILED,
-		 "%s: unable to seek encrypted data offset: %" PRIi64 " (0x%08" PRIx64 ").",
-		 function,
-		 file_offset,
-		 file_offset );
-
-		goto on_error;
-	}
-	read_count = libbfio_handle_read_buffer(
+	read_count = libbfio_handle_read_buffer_at_offset(
 	              file_io_handle,
 	              encrypted_data,
 	              (size_t) data_size,
+	              file_offset,
 	              error );
 
 	if( read_count != (ssize_t) data_size )
@@ -294,13 +278,15 @@ int libfsapfs_container_key_bag_read_file_io_handle(
 		 error,
 		 LIBCERROR_ERROR_DOMAIN_IO,
 		 LIBCERROR_IO_ERROR_READ_FAILED,
-		 "%s: unable to read encrypted data.",
-		 function );
+		 "%s: unable to read encrypted data at offset: %" PRIi64 " (0x%08" PRIx64 ").",
+		 function,
+		 file_offset,
+		 file_offset );
 
 		goto on_error;
 	}
 	data = (uint8_t *) memory_allocate(
-	                    sizeof( uint8_t ) * data_size );
+	                    sizeof( uint8_t ) * (size_t) data_size );
 
 	if( data == NULL )
 	{
@@ -348,9 +334,9 @@ int libfsapfs_container_key_bag_read_file_io_handle(
 	     encryption_context,
 	     LIBCAES_CRYPT_MODE_DECRYPT,
 	     encrypted_data,
-	     data_size,
+	     (size_t) data_size,
 	     data,
-	     data_size,
+	     (size_t) data_size,
 	     (uint64_t) ( file_offset / io_handle->bytes_per_sector ),
 	     io_handle->bytes_per_sector,
 	     error ) != 1 )

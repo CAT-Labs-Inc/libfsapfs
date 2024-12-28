@@ -1,7 +1,7 @@
 /*
  * Volume functions
  *
- * Copyright (C) 2018-2020, Joachim Metz <joachim.metz@gmail.com>
+ * Copyright (C) 2018-2024, Joachim Metz <joachim.metz@gmail.com>
  *
  * Refer to AUTHORS for acknowledgements.
  *
@@ -32,6 +32,7 @@
 #include "libfsapfs_encryption_context.h"
 #include "libfsapfs_extent_reference_tree.h"
 #include "libfsapfs_file_entry.h"
+#include "libfsapfs_file_system.h"
 #include "libfsapfs_file_system_btree.h"
 #include "libfsapfs_file_system_data_handle.h"
 #include "libfsapfs_inode.h"
@@ -381,6 +382,7 @@ int libfsapfs_internal_volume_open_read(
 	     internal_volume->superblock,
 	     file_io_handle,
 	     file_offset,
+	     0,
 	     error ) != 1 )
 	{
 		libcerror_error_set(
@@ -725,6 +727,7 @@ int libfsapfs_internal_volume_open_read(
 		if( libfsapfs_snapshot_metadata_tree_get_snapshots(
 		     internal_volume->snapshot_metadata_tree,
 		     internal_volume->file_io_handle,
+		     internal_volume->superblock->transaction_identifier,
 		     internal_volume->snapshots,
 		     error ) == -1 )
 		{
@@ -1089,17 +1092,17 @@ int libfsapfs_internal_volume_close(
 
 		result = -1;
 	}
-	if( internal_volume->file_system_btree != NULL )
+	if( internal_volume->file_system != NULL )
 	{
-		if( libfsapfs_file_system_btree_free(
-		     &( internal_volume->file_system_btree ),
+		if( libfsapfs_file_system_free(
+		     &( internal_volume->file_system ),
 		     error ) != 1 )
 		{
 			libcerror_error_set(
 			 error,
 			 LIBCERROR_ERROR_DOMAIN_RUNTIME,
 			 LIBCERROR_RUNTIME_ERROR_FINALIZE_FAILED,
-			 "%s: unable to free file system B-tree.",
+			 "%s: unable to free file system.",
 			 function );
 
 			result = -1;
@@ -1145,82 +1148,78 @@ int libfsapfs_internal_volume_unlock(
 	}
 	if( internal_volume->key_bag == NULL )
 	{
-		libcerror_error_set(
-		 error,
-		 LIBCERROR_ERROR_DOMAIN_RUNTIME,
-		 LIBCERROR_RUNTIME_ERROR_VALUE_MISSING,
-		 "%s: invalid volume - missing key bag.",
-		 function );
-
-		return( -1 );
+		result = 1;
 	}
-	result = libfsapfs_volume_key_bag_get_volume_key(
-	          internal_volume->key_bag,
-	          internal_volume->user_password,
-	          internal_volume->user_password_size - 1,
-	          internal_volume->recovery_password,
-	          internal_volume->recovery_password_size - 1,
-	          volume_key,
-	          256,
-	          error );
-
-	if( result == -1 )
+	else
 	{
-		libcerror_error_set(
-		 error,
-		 LIBCERROR_ERROR_DOMAIN_RUNTIME,
-		 LIBCERROR_RUNTIME_ERROR_GET_FAILED,
-		 "%s: unable to retrieve volume key using password.",
-		 function );
+		result = libfsapfs_volume_key_bag_get_volume_key(
+		          internal_volume->key_bag,
+		          internal_volume->user_password,
+		          internal_volume->user_password_size - 1,
+		          internal_volume->recovery_password,
+		          internal_volume->recovery_password_size - 1,
+		          volume_key,
+		          256,
+		          error );
 
-		goto on_error;
-	}
-	else if( result != 0 )
-	{
-		if( libfsapfs_container_key_bag_get_volume_master_key_by_identifier(
-		     internal_volume->container_key_bag,
-		     internal_volume->superblock->volume_identifier,
-		     volume_key,
-		     256,
-		     volume_master_key,
-		     256,
-		     error ) != 1 )
+		if( result == -1 )
 		{
 			libcerror_error_set(
 			 error,
 			 LIBCERROR_ERROR_DOMAIN_RUNTIME,
 			 LIBCERROR_RUNTIME_ERROR_GET_FAILED,
-			 "%s: unable to retrieve volume master key.",
+			 "%s: unable to retrieve volume key using password.",
 			 function );
 
 			goto on_error;
 		}
-		memory_set(
-		 volume_key,
-		 0,
-		 32 );
-
-		if( libfsapfs_encryption_context_set_keys(
-		     internal_volume->encryption_context,
-		     volume_master_key,
-		     16,
-		     &( volume_master_key[ 16 ] ),
-		     16,
-		     error ) != 1 )
+		else if( result != 0 )
 		{
-			libcerror_error_set(
-			 error,
-			 LIBCERROR_ERROR_DOMAIN_RUNTIME,
-			 LIBCERROR_RUNTIME_ERROR_SET_FAILED,
-			 "%s: unable to set keys in encryption context.",
-			 function );
+			if( libfsapfs_container_key_bag_get_volume_master_key_by_identifier(
+			     internal_volume->container_key_bag,
+			     internal_volume->superblock->volume_identifier,
+			     volume_key,
+			     256,
+			     volume_master_key,
+			     256,
+			     error ) != 1 )
+			{
+				libcerror_error_set(
+				 error,
+				 LIBCERROR_ERROR_DOMAIN_RUNTIME,
+				 LIBCERROR_RUNTIME_ERROR_GET_FAILED,
+				 "%s: unable to retrieve volume master key.",
+				 function );
 
-			goto on_error;
+				goto on_error;
+			}
+			memory_set(
+			 volume_key,
+			 0,
+			 32 );
+
+			if( libfsapfs_encryption_context_set_keys(
+			     internal_volume->encryption_context,
+			     volume_master_key,
+			     16,
+			     &( volume_master_key[ 16 ] ),
+			     16,
+			     error ) != 1 )
+			{
+				libcerror_error_set(
+				 error,
+				 LIBCERROR_ERROR_DOMAIN_RUNTIME,
+				 LIBCERROR_RUNTIME_ERROR_SET_FAILED,
+				 "%s: unable to set keys in encryption context.",
+				 function );
+
+				goto on_error;
+			}
+			memory_set(
+			 volume_master_key,
+			 0,
+			 32 );
 		}
-		memory_set(
-		 volume_master_key,
-		 0,
-		 32 );
 	}
 	if( result != 0 )
 	{
@@ -2021,20 +2020,23 @@ int libfsapfs_volume_set_utf8_password(
 		internal_volume->user_password      = NULL;
 		internal_volume->user_password_size = 0;
 	}
-	internal_volume->user_password_size = 1 + narrow_string_length(
-	                                           (char *) utf8_string );
+	internal_volume->user_password_size = narrow_string_length(
+	                                       (char *) utf8_string );
 
-	if( internal_volume->user_password_size > (size_t) MEMORY_MAXIMUM_ALLOCATION_SIZE )
+	if( ( internal_volume->user_password_size == 0 )
+	 || ( internal_volume->user_password_size > (size_t) ( MEMORY_MAXIMUM_ALLOCATION_SIZE - 1 ) ) )
 	{
 		libcerror_error_set(
 		 error,
 		 LIBCERROR_ERROR_DOMAIN_RUNTIME,
-		 LIBCERROR_RUNTIME_ERROR_VALUE_EXCEEDS_MAXIMUM,
-		 "%s: invalid volume - user password size value exceeds maximum allocation size.",
+		 LIBCERROR_RUNTIME_ERROR_VALUE_OUT_OF_BOUNDS,
+		 "%s: invalid volume - user password size value out of bounds.",
 		 function );
 
 		goto on_error;
 	}
+	internal_volume->user_password_size += 1;
+
 	internal_volume->user_password = (uint8_t *) memory_allocate(
 	                                              sizeof( uint8_t ) * internal_volume->user_password_size );
 
@@ -2064,8 +2066,6 @@ int libfsapfs_volume_set_utf8_password(
 		goto on_error;
 	}
 	internal_volume->user_password[ internal_volume->user_password_size - 1 ] = 0;
-
-	internal_volume->user_password_is_set = 1;
 
 #if defined( HAVE_DEBUG_OUTPUT )
 	if( libcnotify_verbose != 0 )
@@ -2193,19 +2193,20 @@ int libfsapfs_volume_set_utf16_password(
 
 		goto on_error;
 	}
-	internal_volume->user_password_size += 1;
-
-	if( internal_volume->user_password_size > (size_t) MEMORY_MAXIMUM_ALLOCATION_SIZE )
+	if( ( internal_volume->user_password_size == 0 )
+	 || ( internal_volume->user_password_size > (size_t) ( MEMORY_MAXIMUM_ALLOCATION_SIZE - 1 ) ) )
 	{
 		libcerror_error_set(
 		 error,
 		 LIBCERROR_ERROR_DOMAIN_RUNTIME,
-		 LIBCERROR_RUNTIME_ERROR_VALUE_EXCEEDS_MAXIMUM,
-		 "%s: invalid volume - user password size value exceeds maximum allocation size.",
+		 LIBCERROR_RUNTIME_ERROR_VALUE_OUT_OF_BOUNDS,
+		 "%s: invalid volume - user password size value out of bounds.",
 		 function );
 
 		goto on_error;
 	}
+	internal_volume->user_password_size += 1;
+
 	internal_volume->user_password = (uint8_t *) memory_allocate(
 	                                              sizeof( uint8_t ) * internal_volume->user_password_size );
 
@@ -2237,8 +2238,6 @@ int libfsapfs_volume_set_utf16_password(
 		goto on_error;
 	}
 	internal_volume->user_password[ internal_volume->user_password_size - 1 ] = 0;
-
-	internal_volume->user_password_is_set = 1;
 
 #if defined( HAVE_DEBUG_OUTPUT )
 	if( libcnotify_verbose != 0 )
@@ -2351,20 +2350,23 @@ int libfsapfs_volume_set_utf8_recovery_password(
 		internal_volume->recovery_password      = NULL;
 		internal_volume->recovery_password_size = 0;
 	}
-	internal_volume->recovery_password_size = 1 + narrow_string_length(
-	                                               (char *) utf8_string );
+	internal_volume->recovery_password_size = narrow_string_length(
+	                                           (char *) utf8_string );
 
-	if( internal_volume->recovery_password_size > (size_t) MEMORY_MAXIMUM_ALLOCATION_SIZE )
+	if( ( internal_volume->recovery_password_size == 0 )
+	 || ( internal_volume->recovery_password_size > (size_t) ( MEMORY_MAXIMUM_ALLOCATION_SIZE - 1 ) ) )
 	{
 		libcerror_error_set(
 		 error,
 		 LIBCERROR_ERROR_DOMAIN_RUNTIME,
-		 LIBCERROR_RUNTIME_ERROR_VALUE_EXCEEDS_MAXIMUM,
-		 "%s: invalid volume - recovery password size value exceeds maximum allocation size.",
+		 LIBCERROR_RUNTIME_ERROR_VALUE_OUT_OF_BOUNDS,
+		 "%s: invalid volume - user recovery password size value out of bounds.",
 		 function );
 
 		goto on_error;
 	}
+	internal_volume->recovery_password_size += 1;
+
 	internal_volume->recovery_password = (uint8_t *) memory_allocate(
 	                                                  sizeof( uint8_t ) * internal_volume->recovery_password_size );
 
@@ -2394,8 +2396,6 @@ int libfsapfs_volume_set_utf8_recovery_password(
 		goto on_error;
 	}
 	internal_volume->recovery_password[ internal_volume->recovery_password_size - 1 ] = 0;
-
-	internal_volume->recovery_password_is_set = 1;
 
 #if defined( HAVE_DEBUG_OUTPUT )
 	if( libcnotify_verbose != 0 )
@@ -2523,19 +2523,20 @@ int libfsapfs_volume_set_utf16_recovery_password(
 
 		goto on_error;
 	}
-	internal_volume->recovery_password_size += 1;
-
-	if( internal_volume->recovery_password_size > (size_t) MEMORY_MAXIMUM_ALLOCATION_SIZE )
+	if( ( internal_volume->recovery_password_size == 0 )
+	 || ( internal_volume->recovery_password_size > (size_t) ( MEMORY_MAXIMUM_ALLOCATION_SIZE - 1 ) ) )
 	{
 		libcerror_error_set(
 		 error,
 		 LIBCERROR_ERROR_DOMAIN_RUNTIME,
-		 LIBCERROR_RUNTIME_ERROR_VALUE_EXCEEDS_MAXIMUM,
-		 "%s: invalid volume - recovery password size value exceeds maximum allocation size.",
+		 LIBCERROR_RUNTIME_ERROR_VALUE_OUT_OF_BOUNDS,
+		 "%s: invalid volume - user recovery password size value out of bounds.",
 		 function );
 
 		goto on_error;
 	}
+	internal_volume->recovery_password_size += 1;
+
 	internal_volume->recovery_password = (uint8_t *) memory_allocate(
 	                                                  sizeof( uint8_t ) * internal_volume->recovery_password_size );
 
@@ -2567,8 +2568,6 @@ int libfsapfs_volume_set_utf16_recovery_password(
 		goto on_error;
 	}
 	internal_volume->recovery_password[ internal_volume->recovery_password_size - 1 ] = 0;
-
-	internal_volume->recovery_password_is_set = 1;
 
 #if defined( HAVE_DEBUG_OUTPUT )
 	if( libcnotify_verbose != 0 )
@@ -2616,6 +2615,113 @@ on_error:
 	 NULL );
 #endif
 	return( -1 );
+}
+
+/* Retrieves the root directory file entry
+ * Returns 1 if successful, or 0 if not available or -1 on error
+ */
+int libfsapfs_volume_get_root_directory(
+     libfsapfs_volume_t *volume,
+     libfsapfs_file_entry_t **file_entry,
+     libcerror_error_t **error )
+{
+	libfsapfs_internal_volume_t *internal_volume = NULL;
+	static char *function                        = "libfsapfs_volume_get_root_directory";
+	int result                                   = 1;
+
+	if( volume == NULL )
+	{
+		libcerror_error_set(
+		 error,
+		 LIBCERROR_ERROR_DOMAIN_ARGUMENTS,
+		 LIBCERROR_ARGUMENT_ERROR_INVALID_VALUE,
+		 "%s: invalid volume.",
+		 function );
+
+		return( -1 );
+	}
+	internal_volume = (libfsapfs_internal_volume_t *) volume;
+
+	if( internal_volume->superblock == NULL )
+	{
+		libcerror_error_set(
+		 error,
+		 LIBCERROR_ERROR_DOMAIN_RUNTIME,
+		 LIBCERROR_RUNTIME_ERROR_VALUE_MISSING,
+		 "%s: invalid volume - missing superblock.",
+		 function );
+
+		return( -1 );
+	}
+#if defined( HAVE_LIBFSAPFS_MULTI_THREAD_SUPPORT )
+	if( libcthreads_read_write_lock_grab_for_write(
+	     internal_volume->read_write_lock,
+	     error ) != 1 )
+	{
+		libcerror_error_set(
+		 error,
+		 LIBCERROR_ERROR_DOMAIN_RUNTIME,
+		 LIBCERROR_RUNTIME_ERROR_SET_FAILED,
+		 "%s: unable to grab read/write lock for writing.",
+		 function );
+
+		return( -1 );
+	}
+#endif
+	if( internal_volume->file_system == NULL )
+	{
+		if( libfsapfs_internal_volume_get_file_system(
+		     internal_volume,
+		     error ) != 1 )
+		{
+			libcerror_error_set(
+			 error,
+			 LIBCERROR_ERROR_DOMAIN_RUNTIME,
+			 LIBCERROR_RUNTIME_ERROR_GET_FAILED,
+			 "%s: unable to determine file system.",
+			 function );
+
+			result = -1;
+		}
+	}
+	if( result != -1 )
+	{
+		result = libfsapfs_file_system_get_file_entry_by_identifier(
+		          internal_volume->file_system,
+		          internal_volume->file_io_handle,
+		          2,
+		          internal_volume->superblock->transaction_identifier,
+		          file_entry,
+		          error );
+
+		if( result == -1 )
+		{
+			libcerror_error_set(
+			 error,
+			 LIBCERROR_ERROR_DOMAIN_RUNTIME,
+			 LIBCERROR_RUNTIME_ERROR_GET_FAILED,
+			 "%s: unable to retrieve root directory inode: 2 from file system B-tree.",
+			 function );
+
+			result = -1;
+		}
+	}
+#if defined( HAVE_LIBFSAPFS_MULTI_THREAD_SUPPORT )
+	if( libcthreads_read_write_lock_release_for_write(
+	     internal_volume->read_write_lock,
+	     error ) != 1 )
+	{
+		libcerror_error_set(
+		 error,
+		 LIBCERROR_ERROR_DOMAIN_RUNTIME,
+		 LIBCERROR_RUNTIME_ERROR_SET_FAILED,
+		 "%s: unable to release read/write lock for writing.",
+		 function );
+
+		return( -1 );
+	}
+#endif
+	return( result );
 }
 
 /* Retrieves the next file entry identifier
@@ -2688,16 +2794,18 @@ int libfsapfs_volume_get_next_file_entry_identifier(
 	return( 1 );
 }
 
-/* Determines the file system B-tree
+/* Determines the file system
  * Returns 1 if successful or -1 on error
  */
-int libfsapfs_internal_volume_get_file_system_btree(
+int libfsapfs_internal_volume_get_file_system(
      libfsapfs_internal_volume_t *internal_volume,
      libcerror_error_t **error )
 {
+	libfsapfs_file_system_btree_t *file_system_btree         = NULL;
 	libfsapfs_object_map_descriptor_t *object_map_descriptor = NULL;
-	static char *function                                    = "libfsapfs_internal_volume_get_file_system_btree";
+	static char *function                                    = "libfsapfs_internal_volume_get_file_system";
 	uint8_t use_case_folding                                 = 0;
+	int result                                               = 0;
 
 	if( internal_volume == NULL )
 	{
@@ -2723,9 +2831,11 @@ int libfsapfs_internal_volume_get_file_system_btree(
 	}
 	if( internal_volume->is_locked != 0 )
 	{
-		if( libfsapfs_internal_volume_unlock(
-		     internal_volume,
-		     error ) != 1 )
+		result = libfsapfs_internal_volume_unlock(
+		          internal_volume,
+		          error );
+
+		if( result == -1 )
 		{
 			libcerror_error_set(
 			 error,
@@ -2741,17 +2851,30 @@ int libfsapfs_internal_volume_get_file_system_btree(
 	     internal_volume->object_map_btree,
 	     internal_volume->file_io_handle,
 	     internal_volume->superblock->file_system_root_object_identifier,
+	     internal_volume->superblock->transaction_identifier,
 	     &object_map_descriptor,
 	     error ) != 1 )
 	{
-		libcerror_error_set(
-		 error,
-		 LIBCERROR_ERROR_DOMAIN_RUNTIME,
-		 LIBCERROR_RUNTIME_ERROR_GET_FAILED,
-		 "%s: unable to retrieve object map descriptor for file system root object identifier: %" PRIu64 ".",
-		 function,
-		 internal_volume->superblock->file_system_root_object_identifier );
-
+		if( result == 0 )
+		{
+/* TODO check if this fails on a T2 encrypted image */
+			libcerror_error_set(
+			 error,
+			 LIBCERROR_ERROR_DOMAIN_RUNTIME,
+			 LIBCERROR_RUNTIME_ERROR_GENERIC,
+			 "%s: unable to unlock volume.",
+			 function );
+		}
+		else
+		{
+			libcerror_error_set(
+			 error,
+			 LIBCERROR_ERROR_DOMAIN_RUNTIME,
+			 LIBCERROR_RUNTIME_ERROR_GET_FAILED,
+			 "%s: unable to retrieve object map descriptor for file system root object identifier: %" PRIu64 ".",
+			 function,
+			 internal_volume->superblock->file_system_root_object_identifier );
+		}
 		goto on_error;
 	}
 	if( object_map_descriptor == NULL )
@@ -2765,12 +2888,12 @@ int libfsapfs_internal_volume_get_file_system_btree(
 
 		goto on_error;
 	}
-	if( ( internal_volume->superblock->incompatible_features_flags & 0x00000000000000001 ) != 0 )
+	if( ( internal_volume->superblock->incompatible_features_flags & 0x00000000000000001ULL ) != 0 )
 	{
 		use_case_folding = 1;
 	}
 	if( libfsapfs_file_system_btree_initialize(
-	     &( internal_volume->file_system_btree ),
+	     &file_system_btree,
 	     internal_volume->io_handle,
 	     internal_volume->encryption_context,
 	     internal_volume->file_system_data_block_vector,
@@ -2784,6 +2907,22 @@ int libfsapfs_internal_volume_get_file_system_btree(
 		 LIBCERROR_ERROR_DOMAIN_RUNTIME,
 		 LIBCERROR_RUNTIME_ERROR_INITIALIZE_FAILED,
 		 "%s: unable to create file system B-tree.",
+		 function );
+
+		goto on_error;
+	}
+	if( libfsapfs_file_system_initialize(
+	     &( internal_volume->file_system ),
+	     internal_volume->io_handle,
+	     internal_volume->encryption_context,
+	     file_system_btree,
+	     error ) != 1 )
+	{
+		libcerror_error_set(
+		 error,
+		 LIBCERROR_ERROR_DOMAIN_RUNTIME,
+		 LIBCERROR_RUNTIME_ERROR_INITIALIZE_FAILED,
+		 "%s: unable to create file system.",
 		 function );
 
 		goto on_error;
@@ -2810,10 +2949,16 @@ on_error:
 		 &object_map_descriptor,
 		 NULL );
 	}
-	if( internal_volume->file_system_btree != NULL )
+	if( file_system_btree != NULL )
 	{
 		libfsapfs_file_system_btree_free(
-		 &( internal_volume->file_system_btree ),
+		 &file_system_btree,
+		 NULL );
+	}
+	if( internal_volume->file_system != NULL )
+	{
+		libfsapfs_file_system_free(
+		 &( internal_volume->file_system ),
 		 NULL );
 	}
 	return( -1 );
@@ -2828,10 +2973,9 @@ int libfsapfs_volume_get_file_entry_by_identifier(
      libfsapfs_file_entry_t **file_entry,
      libcerror_error_t **error )
 {
-	libfsapfs_inode_t *inode                     = NULL;
 	libfsapfs_internal_volume_t *internal_volume = NULL;
 	static char *function                        = "libfsapfs_volume_get_file_entry_by_identifier";
-	int result                                   = 0;
+	int result                                   = 1;
 
 	if( volume == NULL )
 	{
@@ -2846,24 +2990,13 @@ int libfsapfs_volume_get_file_entry_by_identifier(
 	}
 	internal_volume = (libfsapfs_internal_volume_t *) volume;
 
-	if( file_entry == NULL )
-	{
-		libcerror_error_set(
-		 error,
-		 LIBCERROR_ERROR_DOMAIN_ARGUMENTS,
-		 LIBCERROR_ARGUMENT_ERROR_INVALID_VALUE,
-		 "%s: invalid file entry.",
-		 function );
-
-		return( -1 );
-	}
-	if( *file_entry != NULL )
+	if( internal_volume->superblock == NULL )
 	{
 		libcerror_error_set(
 		 error,
 		 LIBCERROR_ERROR_DOMAIN_RUNTIME,
-		 LIBCERROR_RUNTIME_ERROR_VALUE_ALREADY_SET,
-		 "%s: invalid file entry value already set.",
+		 LIBCERROR_RUNTIME_ERROR_VALUE_MISSING,
+		 "%s: invalid volume - missing superblock.",
 		 function );
 
 		return( -1 );
@@ -2883,9 +3016,9 @@ int libfsapfs_volume_get_file_entry_by_identifier(
 		return( -1 );
 	}
 #endif
-	if( internal_volume->file_system_btree == NULL )
+	if( internal_volume->file_system == NULL )
 	{
-		if( libfsapfs_internal_volume_get_file_system_btree(
+		if( libfsapfs_internal_volume_get_file_system(
 		     internal_volume,
 		     error ) != 1 )
 		{
@@ -2893,51 +3026,33 @@ int libfsapfs_volume_get_file_entry_by_identifier(
 			 error,
 			 LIBCERROR_ERROR_DOMAIN_RUNTIME,
 			 LIBCERROR_RUNTIME_ERROR_GET_FAILED,
-			 "%s: unable to determine file system B-tree.",
+			 "%s: unable to determine file system.",
 			 function );
 
-			goto on_error;
+			result = -1;
 		}
 	}
-	result = libfsapfs_file_system_btree_get_inode_by_identifier(
-	          internal_volume->file_system_btree,
-	          internal_volume->file_io_handle,
-	          identifier,
-	          &inode,
-	          error );
-
-	if( result == -1 )
+	if( result != -1 )
 	{
-		libcerror_error_set(
-		 error,
-		 LIBCERROR_ERROR_DOMAIN_RUNTIME,
-		 LIBCERROR_RUNTIME_ERROR_GET_FAILED,
-		 "%s: unable to retrieve inode: %" PRIu64 " from file system B-tree.",
-		 function,
-		 identifier );
+		result = libfsapfs_file_system_get_file_entry_by_identifier(
+		          internal_volume->file_system,
+		          internal_volume->file_io_handle,
+		          identifier,
+		          internal_volume->superblock->transaction_identifier,
+		          file_entry,
+		          error );
 
-		goto on_error;
-	}
-	else if( result != 0 )
-	{
-		if( libfsapfs_file_entry_initialize(
-		     file_entry,
-		     internal_volume->io_handle,
-		     internal_volume->file_io_handle,
-		     internal_volume->encryption_context,
-		     internal_volume->file_system_btree,
-		     inode,
-		     NULL,
-		     error ) != 1 )
+		if( result == -1 )
 		{
 			libcerror_error_set(
 			 error,
 			 LIBCERROR_ERROR_DOMAIN_RUNTIME,
-			 LIBCERROR_RUNTIME_ERROR_INITIALIZE_FAILED,
-			 "%s: unable to create file entry.",
-			 function );
+			 LIBCERROR_RUNTIME_ERROR_GET_FAILED,
+			 "%s: unable to retrieve inode: %" PRIu64 " from file system B-tree.",
+			 function,
+			 identifier );
 
-			goto on_error;
+			result = -1;
 		}
 	}
 #if defined( HAVE_LIBFSAPFS_MULTI_THREAD_SUPPORT )
@@ -2956,164 +3071,6 @@ int libfsapfs_volume_get_file_entry_by_identifier(
 	}
 #endif
 	return( result );
-
-on_error:
-#if defined( HAVE_LIBFSAPFS_MULTI_THREAD_SUPPORT )
-	libcthreads_read_write_lock_release_for_write(
-	 internal_volume->read_write_lock,
-	 NULL );
-#endif
-	return( -1 );
-}
-
-/* Retrieves the root directory file entry
- * Returns 1 if successful or -1 on error
- */
-int libfsapfs_volume_get_root_directory(
-     libfsapfs_volume_t *volume,
-     libfsapfs_file_entry_t **file_entry,
-     libcerror_error_t **error )
-{
-	libfsapfs_inode_t *inode                     = NULL;
-	libfsapfs_internal_volume_t *internal_volume = NULL;
-	static char *function                        = "libfsapfs_volume_get_root_directory";
-	int result                                   = 0;
-
-	if( volume == NULL )
-	{
-		libcerror_error_set(
-		 error,
-		 LIBCERROR_ERROR_DOMAIN_ARGUMENTS,
-		 LIBCERROR_ARGUMENT_ERROR_INVALID_VALUE,
-		 "%s: invalid volume.",
-		 function );
-
-		return( -1 );
-	}
-	internal_volume = (libfsapfs_internal_volume_t *) volume;
-
-	if( file_entry == NULL )
-	{
-		libcerror_error_set(
-		 error,
-		 LIBCERROR_ERROR_DOMAIN_ARGUMENTS,
-		 LIBCERROR_ARGUMENT_ERROR_INVALID_VALUE,
-		 "%s: invalid file entry.",
-		 function );
-
-		return( -1 );
-	}
-	if( *file_entry != NULL )
-	{
-		libcerror_error_set(
-		 error,
-		 LIBCERROR_ERROR_DOMAIN_RUNTIME,
-		 LIBCERROR_RUNTIME_ERROR_VALUE_ALREADY_SET,
-		 "%s: invalid file entry value already set.",
-		 function );
-
-		return( -1 );
-	}
-#if defined( HAVE_LIBFSAPFS_MULTI_THREAD_SUPPORT )
-	if( libcthreads_read_write_lock_grab_for_write(
-	     internal_volume->read_write_lock,
-	     error ) != 1 )
-	{
-		libcerror_error_set(
-		 error,
-		 LIBCERROR_ERROR_DOMAIN_RUNTIME,
-		 LIBCERROR_RUNTIME_ERROR_SET_FAILED,
-		 "%s: unable to grab read/write lock for writing.",
-		 function );
-
-		return( -1 );
-	}
-#endif
-	if( internal_volume->file_system_btree == NULL )
-	{
-		if( libfsapfs_internal_volume_get_file_system_btree(
-		     internal_volume,
-		     error ) != 1 )
-		{
-			libcerror_error_set(
-			 error,
-			 LIBCERROR_ERROR_DOMAIN_RUNTIME,
-			 LIBCERROR_RUNTIME_ERROR_GET_FAILED,
-			 "%s: unable to determine file system B-tree.",
-			 function );
-
-			goto on_error;
-		}
-	}
-	result = libfsapfs_file_system_btree_get_inode_by_identifier(
-	          internal_volume->file_system_btree,
-	          internal_volume->file_io_handle,
-	          2,
-	          &inode,
-	          error );
-
-	if( result != 1 )
-	{
-		libcerror_error_set(
-		 error,
-		 LIBCERROR_ERROR_DOMAIN_RUNTIME,
-		 LIBCERROR_RUNTIME_ERROR_GET_FAILED,
-		 "%s: unable to retrieve root directory inode from file system B-tree.",
-		 function );
-
-		goto on_error;
-	}
-/* TODO return 0 if no root directory inode */
-
-	if( libfsapfs_file_entry_initialize(
-	     file_entry,
-	     internal_volume->io_handle,
-	     internal_volume->file_io_handle,
-	     internal_volume->encryption_context,
-	     internal_volume->file_system_btree,
-	     inode,
-	     NULL,
-	     error ) != 1 )
-	{
-		libcerror_error_set(
-		 error,
-		 LIBCERROR_ERROR_DOMAIN_RUNTIME,
-		 LIBCERROR_RUNTIME_ERROR_INITIALIZE_FAILED,
-		 "%s: unable to create file entry.",
-		 function );
-
-		goto on_error;
-	}
-#if defined( HAVE_LIBFSAPFS_MULTI_THREAD_SUPPORT )
-	if( libcthreads_read_write_lock_release_for_write(
-	     internal_volume->read_write_lock,
-	     error ) != 1 )
-	{
-		libcerror_error_set(
-		 error,
-		 LIBCERROR_ERROR_DOMAIN_RUNTIME,
-		 LIBCERROR_RUNTIME_ERROR_SET_FAILED,
-		 "%s: unable to release read/write lock for writing.",
-		 function );
-
-		return( -1 );
-	}
-#endif
-	return( 1 );
-
-on_error:
-	if( inode != NULL )
-	{
-		libfsapfs_inode_free(
-		 &inode,
-		 NULL );
-	}
-#if defined( HAVE_LIBFSAPFS_MULTI_THREAD_SUPPORT )
-	libcthreads_read_write_lock_release_for_write(
-	 internal_volume->read_write_lock,
-	 NULL );
-#endif
-	return( -1 );
 }
 
 /* Retrieves the file entry for an UTF-8 encoded path
@@ -3126,11 +3083,9 @@ int libfsapfs_volume_get_file_entry_by_utf8_path(
      libfsapfs_file_entry_t **file_entry,
      libcerror_error_t **error )
 {
-	libfsapfs_directory_record_t *directory_record = NULL;
-	libfsapfs_inode_t *inode                       = NULL;
-	libfsapfs_internal_volume_t *internal_volume   = NULL;
-	static char *function                          = "libfsapfs_volume_get_file_entry_by_utf8_path";
-	int result                                     = 0;
+	libfsapfs_internal_volume_t *internal_volume = NULL;
+	static char *function                        = "libfsapfs_volume_get_file_entry_by_utf8_path";
+	int result                                   = 1;
 
 	if( volume == NULL )
 	{
@@ -3145,6 +3100,17 @@ int libfsapfs_volume_get_file_entry_by_utf8_path(
 	}
 	internal_volume = (libfsapfs_internal_volume_t *) volume;
 
+	if( internal_volume->superblock == NULL )
+	{
+		libcerror_error_set(
+		 error,
+		 LIBCERROR_ERROR_DOMAIN_RUNTIME,
+		 LIBCERROR_RUNTIME_ERROR_VALUE_MISSING,
+		 "%s: invalid volume - missing superblock.",
+		 function );
+
+		return( -1 );
+	}
 	if( file_entry == NULL )
 	{
 		libcerror_error_set(
@@ -3182,9 +3148,9 @@ int libfsapfs_volume_get_file_entry_by_utf8_path(
 		return( -1 );
 	}
 #endif
-	if( internal_volume->file_system_btree == NULL )
+	if( internal_volume->file_system == NULL )
 	{
-		if( libfsapfs_internal_volume_get_file_system_btree(
+		if( libfsapfs_internal_volume_get_file_system(
 		     internal_volume,
 		     error ) != 1 )
 		{
@@ -3192,56 +3158,34 @@ int libfsapfs_volume_get_file_entry_by_utf8_path(
 			 error,
 			 LIBCERROR_ERROR_DOMAIN_RUNTIME,
 			 LIBCERROR_RUNTIME_ERROR_GET_FAILED,
-			 "%s: unable to determine file system B-tree.",
+			 "%s: unable to determine file system.",
 			 function );
 
-			goto on_error;
+			result = -1;
 		}
 	}
-	result = libfsapfs_file_system_btree_get_inode_by_utf8_path(
-	          internal_volume->file_system_btree,
-	          internal_volume->file_io_handle,
-	          2,
-	          utf8_string,
-	          utf8_string_length,
-	          &inode,
-	          &directory_record,
-	          error );
-
-	if( result == -1 )
+	if( result != -1 )
 	{
-		libcerror_error_set(
-		 error,
-		 LIBCERROR_ERROR_DOMAIN_RUNTIME,
-		 LIBCERROR_RUNTIME_ERROR_GET_FAILED,
-		 "%s: unable to retrieve inode from file system B-tree.",
-		 function );
+		result = libfsapfs_file_system_get_file_entry_by_utf8_path(
+		          internal_volume->file_system,
+		          internal_volume->file_io_handle,
+		          utf8_string,
+		          utf8_string_length,
+		          internal_volume->superblock->transaction_identifier,
+		          file_entry,
+		          error );
 
-		goto on_error;
-	}
-	else if( result != 0 )
-	{
-		if( libfsapfs_file_entry_initialize(
-		     file_entry,
-		     internal_volume->io_handle,
-		     internal_volume->file_io_handle,
-		     internal_volume->encryption_context,
-		     internal_volume->file_system_btree,
-		     inode,
-		     directory_record,
-		     error ) != 1 )
+		if( result == -1 )
 		{
 			libcerror_error_set(
 			 error,
 			 LIBCERROR_ERROR_DOMAIN_RUNTIME,
-			 LIBCERROR_RUNTIME_ERROR_INITIALIZE_FAILED,
-			 "%s: unable to create file entry.",
+			 LIBCERROR_RUNTIME_ERROR_GET_FAILED,
+			 "%s: unable to retrieve file entry from file system by UTF-8 path.",
 			 function );
 
-			goto on_error;
+			result = -1;
 		}
-		inode            = NULL;
-		directory_record = NULL;
 	}
 #if defined( HAVE_LIBFSAPFS_MULTI_THREAD_SUPPORT )
 	if( libcthreads_read_write_lock_release_for_write(
@@ -3259,32 +3203,6 @@ int libfsapfs_volume_get_file_entry_by_utf8_path(
 	}
 #endif
 	return( result );
-
-on_error:
-	if( *file_entry != NULL )
-	{
-		libfsapfs_file_entry_free(
-		 file_entry,
-		 NULL );
-	}
-	if( directory_record != NULL )
-	{
-		libfsapfs_directory_record_free(
-		 &directory_record,
-		 NULL );
-	}
-	if( inode != NULL )
-	{
-		libfsapfs_inode_free(
-		 &inode,
-		 NULL );
-	}
-#if defined( HAVE_LIBFSAPFS_MULTI_THREAD_SUPPORT )
-	libcthreads_read_write_lock_release_for_write(
-	 internal_volume->read_write_lock,
-	 NULL );
-#endif
-	return( -1 );
 }
 
 /* Retrieves the file entry for an UTF-16 encoded path
@@ -3297,11 +3215,9 @@ int libfsapfs_volume_get_file_entry_by_utf16_path(
      libfsapfs_file_entry_t **file_entry,
      libcerror_error_t **error )
 {
-	libfsapfs_directory_record_t *directory_record = NULL;
-	libfsapfs_inode_t *inode                       = NULL;
-	libfsapfs_internal_volume_t *internal_volume   = NULL;
-	static char *function                          = "libfsapfs_volume_get_file_entry_by_utf16_path";
-	int result                                     = 0;
+	libfsapfs_internal_volume_t *internal_volume = NULL;
+	static char *function                        = "libfsapfs_volume_get_file_entry_by_utf16_path";
+	int result                                   = 1;
 
 	if( volume == NULL )
 	{
@@ -3316,6 +3232,17 @@ int libfsapfs_volume_get_file_entry_by_utf16_path(
 	}
 	internal_volume = (libfsapfs_internal_volume_t *) volume;
 
+	if( internal_volume->superblock == NULL )
+	{
+		libcerror_error_set(
+		 error,
+		 LIBCERROR_ERROR_DOMAIN_RUNTIME,
+		 LIBCERROR_RUNTIME_ERROR_VALUE_MISSING,
+		 "%s: invalid volume - missing superblock.",
+		 function );
+
+		return( -1 );
+	}
 	if( file_entry == NULL )
 	{
 		libcerror_error_set(
@@ -3353,9 +3280,9 @@ int libfsapfs_volume_get_file_entry_by_utf16_path(
 		return( -1 );
 	}
 #endif
-	if( internal_volume->file_system_btree == NULL )
+	if( internal_volume->file_system == NULL )
 	{
-		if( libfsapfs_internal_volume_get_file_system_btree(
+		if( libfsapfs_internal_volume_get_file_system(
 		     internal_volume,
 		     error ) != 1 )
 		{
@@ -3363,56 +3290,34 @@ int libfsapfs_volume_get_file_entry_by_utf16_path(
 			 error,
 			 LIBCERROR_ERROR_DOMAIN_RUNTIME,
 			 LIBCERROR_RUNTIME_ERROR_GET_FAILED,
-			 "%s: unable to determine file system B-tree.",
+			 "%s: unable to determine file system.",
 			 function );
 
-			goto on_error;
+			result = -1;
 		}
 	}
-	result = libfsapfs_file_system_btree_get_inode_by_utf16_path(
-	          internal_volume->file_system_btree,
-	          internal_volume->file_io_handle,
-	          2,
-	          utf16_string,
-	          utf16_string_length,
-	          &inode,
-	          &directory_record,
-	          error );
-
-	if( result == -1 )
+	if( result != -1 )
 	{
-		libcerror_error_set(
-		 error,
-		 LIBCERROR_ERROR_DOMAIN_RUNTIME,
-		 LIBCERROR_RUNTIME_ERROR_GET_FAILED,
-		 "%s: unable to retrieve inode from file system B-tree.",
-		 function );
+		result = libfsapfs_file_system_get_file_entry_by_utf16_path(
+		          internal_volume->file_system,
+		          internal_volume->file_io_handle,
+		          utf16_string,
+		          utf16_string_length,
+		          internal_volume->superblock->transaction_identifier,
+		          file_entry,
+		          error );
 
-		goto on_error;
-	}
-	else if( result != 0 )
-	{
-		if( libfsapfs_file_entry_initialize(
-		     file_entry,
-		     internal_volume->io_handle,
-		     internal_volume->file_io_handle,
-		     internal_volume->encryption_context,
-		     internal_volume->file_system_btree,
-		     inode,
-		     directory_record,
-		     error ) != 1 )
+		if( result == -1 )
 		{
 			libcerror_error_set(
 			 error,
 			 LIBCERROR_ERROR_DOMAIN_RUNTIME,
-			 LIBCERROR_RUNTIME_ERROR_INITIALIZE_FAILED,
-			 "%s: unable to create file entry.",
+			 LIBCERROR_RUNTIME_ERROR_GET_FAILED,
+			 "%s: unable to retrieve file entry from file system by UTF-16 path.",
 			 function );
 
-			goto on_error;
+			result = -1;
 		}
-		inode            = NULL;
-		directory_record = NULL;
 	}
 #if defined( HAVE_LIBFSAPFS_MULTI_THREAD_SUPPORT )
 	if( libcthreads_read_write_lock_release_for_write(
@@ -3430,32 +3335,6 @@ int libfsapfs_volume_get_file_entry_by_utf16_path(
 	}
 #endif
 	return( result );
-
-on_error:
-	if( *file_entry != NULL )
-	{
-		libfsapfs_file_entry_free(
-		 file_entry,
-		 NULL );
-	}
-	if( directory_record != NULL )
-	{
-		libfsapfs_directory_record_free(
-		 &directory_record,
-		 NULL );
-	}
-	if( inode != NULL )
-	{
-		libfsapfs_inode_free(
-		 &inode,
-		 NULL );
-	}
-#if defined( HAVE_LIBFSAPFS_MULTI_THREAD_SUPPORT )
-	libcthreads_read_write_lock_release_for_write(
-	 internal_volume->read_write_lock,
-	 NULL );
-#endif
-	return( -1 );
 }
 
 /* Retrieves the number of snapshots

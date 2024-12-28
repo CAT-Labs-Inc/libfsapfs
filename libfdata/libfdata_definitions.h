@@ -1,7 +1,7 @@
 /*
  * The internal definitions
  *
- * Copyright (C) 2010-2020, Joachim Metz <joachim.metz@gmail.com>
+ * Copyright (C) 2010-2024, Joachim Metz <joachim.metz@gmail.com>
  *
  * Refer to AUTHORS for acknowledgements.
  *
@@ -33,11 +33,11 @@
  * for local use of libfdata
  */
 #else
-#define LIBFDATA_VERSION						20200728
+#define LIBFDATA_VERSION						20240415
 
 /* The libfdata version string
  */
-#define LIBFDATA_VERSION_STRING						"20200728"
+#define LIBFDATA_VERSION_STRING						"20240415"
 
 /* The library flag definitions
  */
@@ -185,19 +185,6 @@ enum LIBFDATA_READ_FLAGS
         LIBFDATA_READ_FLAG_NO_CACHE					= 0x80
 };
 
-/* The btree search flag definitions
- */
-enum LIBFDATA_BTREE_SEARCH_FLAGS
-{
-	/* Flag to additionally scan the previous node
-	 */
-        LIBFDATA_BTREE_SEARCH_FLAG_SCAN_PREVIOUS_NODE			= 0x01,
-
-	/* Flag to additionally scan the next node
-	 */
-        LIBFDATA_BTREE_SEARCH_FLAG_SCAN_NEXT_NODE			= 0x02
-};
-
 /* The tree node flag definitions
  */
 enum LIBFDATA_TREE_NODE_FLAGS
@@ -240,20 +227,7 @@ enum LIBFDATA_TREE_NODE_INSERT_FLAGS
 	LIBFDATA_TREE_NODE_INSERT_FLAG_UNIQUE_SUB_NODE_VALUES		= 0x01
 };
 
-#endif
-
-/* The btree node flag definitions
- */
-enum LIBFDATA_BTREE_NODE_FLAGS
-{
-	/* The node is a branch
-	 */
-	LIBFDATA_BTREE_NODE_FLAG_IS_BRANCH				= 0x02,
-
-	/* The node is a leaf
-	 */
-	LIBFDATA_BTREE_NODE_FLAG_IS_LEAF				= 0x04
-};
+#endif /* !defined( HAVE_LOCAL_LIBFDATA ) */
 
 #define LIBFDATA_BTREE_NODE_LEVEL_UNLIMITED				-1
 
@@ -271,5 +245,5 @@ enum LIBFDATA_LIST_ELEMENT_FLAGS
 	LIBFDATA_LIST_ELEMENT_FLAG_HAS_MAPPED_SIZE			= 0x10
 };
 
-#endif
+#endif /* !defined( _LIBFDATA_INTERNAL_DEFINITIONS_H ) */
 

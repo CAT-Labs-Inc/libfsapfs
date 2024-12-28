@@ -1,4 +1,5 @@
 MSVSCPP_FILES = \
+	fsapfs_test_bit_stream/fsapfs_test_bit_stream.vcproj \
 	fsapfs_test_btree_entry/fsapfs_test_btree_entry.vcproj \
 	fsapfs_test_btree_footer/fsapfs_test_btree_footer.vcproj \
 	fsapfs_test_btree_node/fsapfs_test_btree_node.vcproj \
@@ -26,9 +27,11 @@ MSVSCPP_FILES = \
 	fsapfs_test_extended_attribute/fsapfs_test_extended_attribute.vcproj \
 	fsapfs_test_extent_reference_tree/fsapfs_test_extent_reference_tree.vcproj \
 	fsapfs_test_file_extent/fsapfs_test_file_extent.vcproj \
+	fsapfs_test_file_system/fsapfs_test_file_system.vcproj \
 	fsapfs_test_file_system_btree/fsapfs_test_file_system_btree.vcproj \
 	fsapfs_test_file_system_data_handle/fsapfs_test_file_system_data_handle.vcproj \
 	fsapfs_test_fusion_middle_tree/fsapfs_test_fusion_middle_tree.vcproj \
+	fsapfs_test_huffman_tree/fsapfs_test_huffman_tree.vcproj \
 	fsapfs_test_inode/fsapfs_test_inode.vcproj \
 	fsapfs_test_io_handle/fsapfs_test_io_handle.vcproj \
 	fsapfs_test_key_bag_entry/fsapfs_test_key_bag_entry.vcproj \
@@ -47,6 +50,13 @@ MSVSCPP_FILES = \
 	fsapfs_test_snapshot_metadata_tree/fsapfs_test_snapshot_metadata_tree.vcproj \
 	fsapfs_test_space_manager/fsapfs_test_space_manager.vcproj \
 	fsapfs_test_support/fsapfs_test_support.vcproj \
+	fsapfs_test_tools_bodyfile/fsapfs_test_tools_bodyfile.vcproj \
+	fsapfs_test_tools_digest_hash/fsapfs_test_tools_digest_hash.vcproj \
+	fsapfs_test_tools_info_handle/fsapfs_test_tools_info_handle.vcproj \
+	fsapfs_test_tools_mount_path_string/fsapfs_test_tools_mount_path_string.vcproj \
+	fsapfs_test_tools_output/fsapfs_test_tools_output.vcproj \
+	fsapfs_test_tools_path_string/fsapfs_test_tools_path_string.vcproj \
+	fsapfs_test_tools_signal/fsapfs_test_tools_signal.vcproj \
 	fsapfs_test_volume/fsapfs_test_volume.vcproj \
 	fsapfs_test_volume_key_bag/fsapfs_test_volume_key_bag.vcproj \
 	fsapfs_test_volume_superblock/fsapfs_test_volume_superblock.vcproj \
@@ -66,6 +76,7 @@ MSVSCPP_FILES = \
 	libfdata/libfdata.vcproj \
 	libfdatetime/libfdatetime.vcproj \
 	libfguid/libfguid.vcproj \
+	libfmos/libfmos.vcproj \
 	libfsapfs/libfsapfs.vcproj \
 	libhmac/libhmac.vcproj \
 	libuna/libuna.vcproj \
@@ -76,9 +87,7 @@ MSVSCPP_FILES = \
 EXTRA_DIST = \
 	$(MSVSCPP_FILES)
 
-MAINTAINERCLEANFILES = \
+DISTCLEANFILES = \
+	Makefile \
 	Makefile.in
-
-distclean: clean
-	/bin/rm -f Makefile
 

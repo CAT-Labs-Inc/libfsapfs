@@ -1,0 +1,1 @@
+  * Build with -O2 on amd64 and ppc64el to avoid test failures.

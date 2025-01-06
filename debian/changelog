@@ -1,3 +1,9 @@
+libfsapfs (20240429-1ubuntu1) plucky; urgency=medium
+
+  * Build with -O2 on amd64 and ppc64el to avoid test failures.
+
+ -- Matthias Klose <doko@ubuntu.com>  Mon, 06 Jan 2025 11:02:48 +0100
+
 libfsapfs (20240429-1build1) plucky; urgency=medium
 
   * No-change rebuild for Python 3.13 as the default.

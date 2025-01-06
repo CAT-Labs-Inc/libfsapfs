@@ -6,6 +6,11 @@
 
 export DEB_BUILD_MAINT_OPTIONS = hardening=+all
 
+ifneq (,$(filter $(DEB_HOST_ARCH), amd64 ppc64el))
+  export DEB_CFLAGS_MAINT_STRIP  = -O3
+  export DEB_CFLAGS_MAINT_APPEND = -O2
+endif
+
 export SKIP_PYTHON_TESTS=1
 
 %:
